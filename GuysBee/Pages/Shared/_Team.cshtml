@@ -1,0 +1,36 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@model (string Title, string Intro, IReadOnlyList<TeamMember> Members)
+
+<section class="gb-section gb-team" aria-labelledby="gb-team-title">
+    <div class="gb-container">
+        <h2 id="gb-team-title" class="gb-section-title">@Model.Title</h2>
+        @if (!string.IsNullOrWhiteSpace(Model.Intro))
+        {
+            <p class="gb-team-intro">@Model.Intro</p>
+        }
+        <ul class="gb-team-grid">
+            @foreach (var m in Model.Members)
+            {
+                var role = SiteText.Pick(m.Role, m.RoleEn);
+                var bio = SiteText.Pick(m.Bio, m.BioEn);
+                <li class="gb-team-card">
+                    @if (m.Media is { } photo)
+                    {
+                        <img class="gb-team-photo" src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 700px) 240px, 60vw"
+                             alt="@(string.IsNullOrWhiteSpace(role) ? m.Name : $"{m.Name}, {role}")" loading="lazy" width="480" height="480" />
+                    }
+                    <h3 class="gb-team-name">@m.Name</h3>
+                    @if (!string.IsNullOrWhiteSpace(role))
+                    {
+                        <p class="gb-team-role">@role</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(bio))
+                    {
+                        <p class="gb-team-bio">@bio</p>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+</section>

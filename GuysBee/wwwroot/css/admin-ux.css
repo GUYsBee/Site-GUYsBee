@@ -1,0 +1,51 @@
+/* Composants communs de l'administration simplifiée : onglets, listes, fiches et barre d'enregistrement. */
+
+.gb-admin.theme-modern .gb-ux-tabs { margin-bottom: 1.25rem; }
+.gb-admin.theme-modern .gb-ux-tabs .nav-link { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+
+.gb-admin.theme-modern .gb-ux-head-action { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .9rem; }
+
+.gb-admin.theme-modern .gb-ux-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .85rem; align-items: start; margin-bottom: 1rem; }
+.gb-admin.theme-modern .gb-ux-grid > .gb-admin-card { margin: 0; }
+
+.gb-admin.theme-modern .gb-ux-item-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .75rem; }
+.gb-admin.theme-modern .gb-ux-item-head h2 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.gb-admin.theme-modern .gb-ux-item-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gb-admin.theme-modern .gb-ux-thumb { flex: none; width: 4.5rem; height: 4.5rem; border-radius: .75rem; object-fit: cover; background: #f4e9d8; }
+.gb-admin.theme-modern .gb-ux-thumb-empty { display: grid; place-items: center; color: #694710; font-size: .72rem; line-height: 1.2; text-align: center; }
+.gb-admin.theme-modern .gb-ux-wide-btn { display: flex; justify-content: center; align-items: center; min-height: 2.75rem; margin-top: .75rem; }
+
+.gb-admin.theme-modern .gb-admin-chip.gb-ux-chip-on { background: #e6f4ea; color: #1e5133; }
+.gb-admin.theme-modern .gb-admin-chip.gb-ux-chip-off { background: #ece8e1; color: #4d463c; }
+.gb-admin.theme-modern .gb-admin-chip.gb-ux-chip-warn { background: #fdecea; color: #8c261b; }
+
+.gb-admin.theme-modern .gb-ux-pots { width: 100%; border-collapse: collapse; }
+.gb-admin.theme-modern .gb-ux-pots th { padding: .25rem .25rem .35rem; font-size: .85rem; font-weight: 700; color: #594018; }
+.gb-admin.theme-modern .gb-ux-pots tbody th { color: var(--gb-brown); font-size: .95rem; }
+.gb-admin.theme-modern .gb-ux-pots td { padding: .25rem; width: 6.5rem; }
+.gb-admin.theme-modern .gb-ux-pots .form-control { min-height: 2.75rem; }
+.gb-admin.theme-modern .gb-ux-pots-off th small { display: block; color: #6b6253; font-weight: 500; }
+
+.gb-admin.theme-modern .gb-ux-pot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .6rem; align-items: end; padding-block: .75rem; border-top: 1px solid var(--gb-motion-border); }
+.gb-admin.theme-modern .gb-ux-pot:first-of-type { border-top: 0; padding-top: 0; }
+.gb-admin.theme-modern .gb-ux-pot .form-check { align-self: center; margin: 0; }
+
+.gb-admin.theme-modern .gb-ux-stack > * + * { margin-top: .85rem; }
+.gb-admin.theme-modern .gb-ux-fold { margin-bottom: 1rem; }
+
+.gb-admin.theme-modern .gb-ux-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .6rem; }
+.gb-admin.theme-modern .gb-ux-photo { position: relative; cursor: pointer; text-align: center; font-size: .8rem; overflow-wrap: anywhere; }
+.gb-admin.theme-modern .gb-ux-photo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.gb-admin.theme-modern .gb-ux-photo-frame { display: grid; place-items: center; aspect-ratio: 1; border: 3px solid transparent; border-radius: .85rem; background: #f4e9d8; overflow: hidden; }
+.gb-admin.theme-modern .gb-ux-photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+.gb-admin.theme-modern .gb-ux-photo input:checked + .gb-ux-photo-frame { border-color: #956924; box-shadow: 0 0 0 3px #f5b700; }
+.gb-admin.theme-modern .gb-ux-photo input:focus-visible + .gb-ux-photo-frame { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+
+.gb-admin.theme-modern .gb-ux-savebar { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; padding: .75rem; margin-top: 1rem; border: 1px solid #decdb2; border-radius: .9rem; background: #fffaf0f2; box-shadow: 0 -8px 20px -14px #63452266; }
+.gb-admin.theme-modern .gb-ux-savebar .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; }
+.gb-admin.theme-modern .gb-ux-savebar .btn-warning { padding-inline: 1.75rem; }
+
+@media (max-width: 575.98px) {
+    .gb-admin.theme-modern .gb-ux-savebar .btn { flex: 1 1 8rem; }
+    .gb-admin.theme-modern .gb-ux-pots td { width: 5.25rem; }
+}

@@ -83,7 +83,7 @@ public class CartService
         var variantIds = cart.Keys.Where(k => int.TryParse(k, out _)).Select(int.Parse).ToList();
         var variants = await _db.ProductVariants.AsNoTracking().Include(v => v.Product)
             .Where(v => variantIds.Contains(v.Id) && v.IsActive && v.Product!.IsActive && v.Stock > 0).ToListAsync();
-        result.AddRange(variants.Select(v => new CartItem(v.Id, $"{v.Product!.Name} - {v.Label}", v.Price,
+        result.AddRange(variants.Select(v => new CartItem(v.Id, $"{v.Product!.Name} - {v.Label}", v.EffectivePrice(DateTime.Now),
             Math.Min(cart[v.Id.ToString()], v.Stock), v.ShippingWeightGrams)));
 
         var sessionIds = cart.Keys.Where(k => k.StartsWith("w:") && int.TryParse(k[2..], out _))

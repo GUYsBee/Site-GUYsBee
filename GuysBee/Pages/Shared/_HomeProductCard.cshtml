@@ -3,7 +3,9 @@
 @model Product
 @{
     var name = SiteText.Pick(Model.Name, Model.NameEn);
-    var minPrice = Model.Variants.Where(v => v.IsActive).Select(v => (decimal?)v.Price).Min();
+    var now = DateTime.Now;
+    var minPrice = Model.Variants.Where(v => v.IsActive).Select(v => (decimal?)v.EffectivePrice(now)).Min();
+    var onPromo = Model.Variants.Any(v => v.IsActive && v.IsOnPromo(now));
 }
 <article class="gb-card gb-card-product">
     <div class="gb-card-media">
@@ -26,6 +28,10 @@
         @if (minPrice is { } price)
         {
             <p class="gb-price">@(SiteText.IsEnglish ? "From" : "À partir de") @price.ToString("0.00") €</p>
+        }
+        @if (onPromo)
+        {
+            <p><a class="gb-promo-tag" href="/Promotions">@SiteText.Pick("Offre en cours", "Special offer")</a></p>
         }
     </div>
 </article>

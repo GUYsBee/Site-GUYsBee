@@ -22,6 +22,7 @@ public class IndexModel : PageModel
         "Calendrier" => SiteText.Pick("Le mois à la ruche", "This month at the hive"),
         "Actualites" => SiteText.Pick("Actualités", "News"),
         "PointsDeVente" => SiteText.Pick("Points de vente", "Stockists"),
+        "Equipe" => SiteText.Pick("L'équipe", "The team"),
         _ => SiteText.Pick("Texte libre", "Text block")
     };
 

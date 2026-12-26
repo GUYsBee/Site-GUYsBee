@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model GuysBee.Areas.Admin.Pages.Prestations.IndexModel
 @using GuysBee.Services
 @{
@@ -6,61 +6,12 @@
 }
 <header class="gb-admin-head gb-admin-section-head">
     <h1>@ViewData["Title"]</h1>
-    <p class="gb-admin-help">@SiteText.Pick("Gérez la présentation de la page « Prestations » et vos offres : animations, événements, pots personnalisés…", "Edit the Services page and manage your offers, such as workshops, events and personalised jars.") <a href="/Prestations" target="_blank" rel="noopener">@SiteText.Pick("Voir la page sur le site", "View page on the site")</a></p>
+    <p class="gb-admin-help">@SiteText.Pick("Vos offres : animations, événements, pots personnalisés…", "Your offers, such as workshops, events and personalised jars.") <a href="/Prestations" target="_blank" rel="noopener">@SiteText.Pick("Voir la page sur le site", "View page on the site")</a></p>
 </header>
 
-@if (Model.PageData is { } pg)
-{
-    <section class="gb-admin-card mb-4">
-        <h2>@SiteText.Pick("1. Présentation de la page", "1. Page introduction")</h2>
-        <form method="post" asp-page-handler="SavePage" enctype="multipart/form-data">
-            <fieldset class="mb-3">
-                <legend class="h6">@SiteText.Pick("Contenu en français", "French content")</legend>
-                <label class="form-label" for="pg-title">@SiteText.Pick("Titre de la page", "Page title")</label>
-                <input id="pg-title" name="title" class="form-control mb-2" value="@pg.Title" lang="fr" maxlength="150" required />
-
-                <label class="form-label" for="pg-lead">@SiteText.Pick("Phrase d'accroche sous le titre", "Tagline below the title")</label>
-                <input id="pg-lead" name="lead" class="form-control mb-1" value="@pg.MetaDescription" lang="fr" maxlength="300" />
-                <div class="gb-admin-help mb-2">@SiteText.Pick("Elle sert aussi de résumé pour Google.", "It also serves as a summary for Google.")</div>
-
-                <label class="form-label" for="pg-intro">@SiteText.Pick("Texte d'introduction", "Introduction")</label>
-                <textarea id="pg-intro" name="intro" class="form-control mb-1 gb-richtext" lang="fr" rows="4">@Model.IntroText</textarea>
-                <div class="gb-admin-help mb-2">@SiteText.Pick("Mettez en forme le texte ici, tel qu'il s'affichera sur le site.", "Format the text here as you want it to appear on the site.")</div>
-            </fieldset>
-            <fieldset class="mb-3">
-                <legend class="h6">@SiteText.Pick("Contenu en anglais (facultatif)", "English content (optional)")</legend>
-                <label class="form-label" for="pg-title-en">@SiteText.Pick("Titre de la page", "Page title")</label>
-                <input id="pg-title-en" name="titleEn" class="form-control mb-2" value="@pg.TitleEn" lang="en-GB" maxlength="150" />
-                <label class="form-label" for="pg-lead-en">@SiteText.Pick("Phrase d'accroche sous le titre", "Tagline below the title")</label>
-                <input id="pg-lead-en" name="leadEn" class="form-control mb-2" value="@pg.MetaDescriptionEn" lang="en-GB" maxlength="300" />
-                <label class="form-label" for="pg-intro-en">@SiteText.Pick("Texte d'introduction", "Introduction")</label>
-                <textarea id="pg-intro-en" name="introEn" class="form-control mb-1 gb-richtext" lang="en-GB" rows="4">@pg.BodyHtmlEn</textarea>
-            </fieldset>
-
-            <label class="form-label" for="pg-hero">@SiteText.Pick("Grande photo d'en-tête (facultatif)", "Header photo (optional)")</label>
-            @if (pg.HeroMedia is { } hero)
-            {
-                <div class="mb-2"><img class="gb-admin-thumb" src="@MediaUrls.Src(hero, 480)" alt="@SiteText.Pick("Photo actuelle", "Current photo")" /></div>
-                <div class="form-check mb-2">
-                    <input id="pg-rm" name="removeHero" type="checkbox" value="true" class="form-check-input" />
-                    <label class="form-check-label" for="pg-rm">@SiteText.Pick("Retirer la photo", "Remove photo")</label>
-                </div>
-            }
-            <input id="pg-hero" name="heroPhoto" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-
-            <div class="form-check mb-3">
-                <input id="pg-pub" name="isPublished" type="checkbox" value="true" class="form-check-input" checked="@pg.IsPublished" />
-                <input type="hidden" name="isPublished" value="false" />
-                <label class="form-check-label" for="pg-pub">@SiteText.Pick("Page visible sur le site", "Show the page on the site")</label>
-            </div>
-            <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer la présentation", "Save introduction")</button>
-        </form>
-    </section>
-}
-
 <section>
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h4 mb-0">@SiteText.Pick("2. Les prestations", "2. Services") (@Model.Items.Count)</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h4 mb-0">@SiteText.Pick("Mes prestations", "My services") (@Model.Items.Count)</h2>
         <form method="post" asp-page-handler="Add"><button type="submit" class="btn btn-warning">@SiteText.Pick("+ Ajouter une prestation", "+ Add a service")</button></form>
     </div>
     @if (Model.Items.Count == 0)
@@ -76,6 +27,17 @@
             <gb-edit-popup id="gb-service-edit-@p.Id" label="@SiteText.Pick("Modifier la prestation", "Edit service")" heading="@SiteText.Pick(p.Title, p.TitleEn)" form-id="gb-service-form-@p.Id">
             <form id="gb-service-form-@p.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="@p.Id" />
+                <div class="form-check form-switch mb-3">
+                    <input id="v-@p.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@p.IsVisible" />
+                    <input type="hidden" name="isVisible" value="false" />
+                    <label class="form-check-label" for="v-@p.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label>
+                </div>
+                <label class="form-label" for="ti-@p.Id">@SiteText.Pick("Titre", "Title")</label>
+                <input id="ti-@p.Id" name="title" class="form-control mb-2" value="@p.Title" lang="fr" maxlength="150" required />
+                <label class="form-label" for="de-@p.Id">@SiteText.Pick("Description", "Description")</label>
+                <textarea id="de-@p.Id" name="description" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="5">@p.Description</textarea>
+                <label class="form-label" for="pr-@p.Id">@SiteText.Pick("Tarif ou précision", "Price or details")</label>
+                <input id="pr-@p.Id" name="priceInfo" class="form-control mb-2" value="@p.PriceInfo" lang="fr" maxlength="80" />
                 @if (p.Media is { } photo)
                 {
                     <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(photo, 480)" alt="@SiteText.Pick("Photo de la prestation", "Service photo")" />
@@ -84,34 +46,22 @@
                         <label class="form-check-label" for="rp-@p.Id">@SiteText.Pick("Retirer la photo", "Remove photo")</label>
                     </div>
                 }
-                <label class="form-label" for="ph-@p.Id">@SiteText.Pick("Photo (facultatif)", "Photo (optional)")</label>
-                <input id="ph-@p.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-                <fieldset class="mb-3">
-                    <legend class="h6">@SiteText.Pick("Contenu en français", "French content")</legend>
-                    <label class="form-label" for="ti-@p.Id">@SiteText.Pick("Titre", "Title")</label>
-                    <input id="ti-@p.Id" name="title" class="form-control mb-2" value="@p.Title" lang="fr" maxlength="150" required />
-                    <label class="form-label" for="de-@p.Id">@SiteText.Pick("Description", "Description")</label>
-                    <textarea id="de-@p.Id" name="description" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="5">@p.Description</textarea>
-                    <label class="form-label" for="pr-@p.Id">@SiteText.Pick("Tarif ou précision", "Price or details")</label>
-                    <input id="pr-@p.Id" name="priceInfo" class="form-control mb-2" value="@p.PriceInfo" lang="fr" maxlength="80" />
-                </fieldset>
-                <fieldset class="mb-3">
-                    <legend class="h6">@SiteText.Pick("Contenu en anglais (facultatif)", "English content (optional)")</legend>
-                    <label class="form-label" for="ti-en-@p.Id">@SiteText.Pick("Titre", "Title")</label>
-                    <input id="ti-en-@p.Id" name="titleEn" class="form-control mb-2" value="@p.TitleEn" lang="en-GB" maxlength="150" />
-                    <label class="form-label" for="de-en-@p.Id">@SiteText.Pick("Description", "Description")</label>
-                    <textarea id="de-en-@p.Id" name="descriptionEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="5">@p.DescriptionEn</textarea>
-                    <label class="form-label" for="pr-en-@p.Id">@SiteText.Pick("Tarif ou précision", "Price or details")</label>
-                    <input id="pr-en-@p.Id" name="priceInfoEn" class="form-control mb-2" value="@p.PriceInfoEn" lang="en-GB" maxlength="80" />
-                </fieldset>
-                <div class="form-check mb-2">
-                    <input id="v-@p.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@p.IsVisible" />
-                    <input type="hidden" name="isVisible" value="false" />
-                    <label class="form-check-label" for="v-@p.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label>
-                </div>
+                <label class="form-label d-block" for="ph-@p.Id">@SiteText.Pick("Photo (facultatif)", "Photo (optional)")</label>
+                <input id="ph-@p.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-3" />
+                <details class="gb-admin-module" id="gb-service-english-@p.Id">
+                    <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                    <div class="gb-admin-module-content">
+                        <label class="form-label" for="ti-en-@p.Id">@SiteText.Pick("Titre", "Title")</label>
+                        <input id="ti-en-@p.Id" name="titleEn" class="form-control mb-2" value="@p.TitleEn" lang="en-GB" maxlength="150" />
+                        <label class="form-label" for="de-en-@p.Id">@SiteText.Pick("Description", "Description")</label>
+                        <textarea id="de-en-@p.Id" name="descriptionEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="5">@p.DescriptionEn</textarea>
+                        <label class="form-label" for="pr-en-@p.Id">@SiteText.Pick("Tarif ou précision", "Price or details")</label>
+                        <input id="pr-en-@p.Id" name="priceInfoEn" class="form-control" value="@p.PriceInfoEn" lang="en-GB" maxlength="80" />
+                    </div>
+                </details>
             </form>
             </gb-edit-popup>
-            <div class="d-flex gap-2 mt-2">
+            <div class="d-flex flex-wrap gap-2 mt-2">
                 <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="direction" value="-1" />
                     <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == 0)" aria-label="@SiteText.Pick("Monter", "Move up")">&uarr; @SiteText.Pick("Monter", "Move up")</button></form>
                 <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="direction" value="1" />
@@ -124,6 +74,55 @@
     }
     </div>
 </section>
+
+@if (Model.PageData is { } pg)
+{
+    <details class="gb-admin-module gb-ux-fold mt-3" id="gb-service-page">
+        <summary>@SiteText.Pick("Texte et photo en haut de la page « Prestations »", "Copy and photo at the top of the Services page")</summary>
+        <div class="gb-admin-module-content">
+            <form method="post" asp-page-handler="SavePage" enctype="multipart/form-data">
+                <div class="form-check form-switch mb-3">
+                    <input id="pg-pub" name="isPublished" type="checkbox" value="true" class="form-check-input" checked="@pg.IsPublished" />
+                    <input type="hidden" name="isPublished" value="false" />
+                    <label class="form-check-label" for="pg-pub">@SiteText.Pick("Page visible sur le site", "Show the page on the site")</label>
+                </div>
+                <label class="form-label" for="pg-title">@SiteText.Pick("Titre de la page", "Page title")</label>
+                <input id="pg-title" name="title" class="form-control mb-2" value="@pg.Title" lang="fr" maxlength="150" required />
+
+                <label class="form-label" for="pg-lead">@SiteText.Pick("Phrase d'accroche sous le titre", "Tagline below the title")</label>
+                <input id="pg-lead" name="lead" class="form-control mb-1" value="@pg.MetaDescription" lang="fr" maxlength="300" />
+                <div class="gb-admin-help mb-2">@SiteText.Pick("Elle sert aussi de résumé pour Google.", "It also serves as a summary for Google.")</div>
+
+                <label class="form-label" for="pg-intro">@SiteText.Pick("Texte d'introduction", "Introduction")</label>
+                <textarea id="pg-intro" name="intro" class="form-control mb-1 gb-richtext" lang="fr" rows="4">@Model.IntroText</textarea>
+
+                <label class="form-label d-block mt-2" for="pg-hero">@SiteText.Pick("Grande photo d'en-tête (facultatif)", "Header photo (optional)")</label>
+                @if (pg.HeroMedia is { } hero)
+                {
+                    <div class="mb-2"><img class="gb-admin-thumb" src="@MediaUrls.Src(hero, 480)" alt="@SiteText.Pick("Photo actuelle", "Current photo")" /></div>
+                    <div class="form-check mb-2">
+                        <input id="pg-rm" name="removeHero" type="checkbox" value="true" class="form-check-input" />
+                        <label class="form-check-label" for="pg-rm">@SiteText.Pick("Retirer la photo", "Remove photo")</label>
+                    </div>
+                }
+                <input id="pg-hero" name="heroPhoto" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-3" />
+
+                <details class="gb-admin-module mb-3" id="gb-service-page-english">
+                    <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                    <div class="gb-admin-module-content">
+                        <label class="form-label" for="pg-title-en">@SiteText.Pick("Titre de la page", "Page title")</label>
+                        <input id="pg-title-en" name="titleEn" class="form-control mb-2" value="@pg.TitleEn" lang="en-GB" maxlength="150" />
+                        <label class="form-label" for="pg-lead-en">@SiteText.Pick("Phrase d'accroche sous le titre", "Tagline below the title")</label>
+                        <input id="pg-lead-en" name="leadEn" class="form-control mb-2" value="@pg.MetaDescriptionEn" lang="en-GB" maxlength="300" />
+                        <label class="form-label" for="pg-intro-en">@SiteText.Pick("Texte d'introduction", "Introduction")</label>
+                        <textarea id="pg-intro-en" name="introEn" class="form-control gb-richtext" lang="en-GB" rows="4">@pg.BodyHtmlEn</textarea>
+                    </div>
+                </details>
+                <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer la présentation", "Save introduction")</button>
+            </form>
+        </div>
+    </details>
+}
 
 @section Scripts {
     <partial name="_RichTextEditor" />

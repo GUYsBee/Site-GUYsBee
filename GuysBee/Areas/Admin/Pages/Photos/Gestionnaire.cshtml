@@ -110,14 +110,10 @@
                         </div>
                         <form id="gb-photo-form-@m.Id" class="col-lg-7" method="post" asp-page-handler="Save" asp-route-q="@Model.Q" asp-route-theme="@Model.Theme">
                             <input type="hidden" name="id" value="@m.Id" />
-                            <label class="form-label" for="cap-@m.Id">@SiteText.Pick("Légende en français", "French caption")</label>
+                            <label class="form-label" for="cap-@m.Id">@SiteText.Pick("Légende", "Caption")</label>
                             <input id="cap-@m.Id" name="caption" class="form-control mb-2" value="@m.Caption" maxlength="200" />
-                            <label class="form-label" for="alt-@m.Id">@SiteText.Pick("Description pour malvoyants en français", "French alt text")</label>
+                            <label class="form-label" for="alt-@m.Id">@SiteText.Pick("Description pour les malvoyants", "Description for screen readers")</label>
                             <input id="alt-@m.Id" name="alt" class="form-control mb-2" value="@m.AltText" maxlength="200" />
-                            <label class="form-label" for="capEn-@m.Id">@SiteText.Pick("Légende en anglais", "English caption")</label>
-                            <input id="capEn-@m.Id" name="captionEn" class="form-control mb-2" value="@m.CaptionEn" maxlength="200" />
-                            <label class="form-label" for="altEn-@m.Id">@SiteText.Pick("Description pour malvoyants en anglais", "English alt text")</label>
-                            <input id="altEn-@m.Id" name="altEn" class="form-control mb-2" value="@m.AltTextEn" maxlength="200" />
                             <label class="form-label" for="th-@m.Id">@SiteText.Pick("Thème", "Theme")</label>
                             <select id="th-@m.Id" name="photoTheme" class="form-select mb-2">
                                 @foreach (var t in Model.Themes)
@@ -132,6 +128,15 @@
                                     <option value="@s" selected="@(s == (m.Season ?? ""))">@(s == "" ? SiteText.Pick("(aucune)", "(none)") : PhotoUi.Season(s))</option>
                                 }
                             </select>
+                            <details class="gb-admin-module mt-3" id="gb-manager-english-@m.Id">
+                                <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                                <div class="gb-admin-module-content">
+                                    <label class="form-label" for="capEn-@m.Id">@SiteText.Pick("Légende", "Caption")</label>
+                                    <input id="capEn-@m.Id" name="captionEn" class="form-control mb-2" value="@m.CaptionEn" maxlength="200" lang="en-GB" />
+                                    <label class="form-label" for="altEn-@m.Id">@SiteText.Pick("Description pour les malvoyants", "Description for screen readers")</label>
+                                    <input id="altEn-@m.Id" name="altEn" class="form-control" value="@m.AltTextEn" maxlength="200" lang="en-GB" />
+                                </div>
+                            </details>
                         </form>
                     </div>
                 </gb-edit-popup>

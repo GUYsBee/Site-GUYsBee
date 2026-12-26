@@ -20,7 +20,7 @@
     @foreach (var workshop in Model.Workshops)
     {
         <article class="gb-admin-card">
-            <h3 class="h5">@SiteText.Pick(workshop.Name, workshop.NameEn) @if (!workshop.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h3>
+            <h3 class="h5">@SiteText.Pick(workshop.Name, workshop.NameEn) @if (workshop.IsFamilyFriendly) { <span class="badge text-bg-warning">@SiteText.Pick("en famille", "family")</span> } @if (!workshop.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h3>
             <gb-edit-popup id="gb-workshop-edit-@workshop.Id" label="@SiteText.Pick("Modifier l’animation", "Edit workshop")" heading="@SiteText.Pick(workshop.Name, workshop.NameEn)" form-id="gb-workshop-form-@workshop.Id" submit-label="@SiteText.Pick("Enregistrer l’animation", "Save workshop")">
             <form id="gb-workshop-form-@workshop.Id" method="post" asp-page-handler="SaveWorkshop" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="@workshop.Id" />
@@ -29,17 +29,20 @@
                 <input id="photo-@workshop.Id" class="form-control mb-2" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
                 <label class="form-label" for="price-@workshop.Id">@SiteText.Pick("Tarif par personne (€)", "Price per person (€)")</label><input id="price-@workshop.Id" class="form-control mb-2" name="price" value="@workshop.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" required />
                 <fieldset class="mb-3">
-                    <legend class="h6">@SiteText.Pick("Contenu en français", "French content")</legend>
+                    <legend class="h6">@SiteText.Pick("L’animation", "The workshop")</legend>
                     <label class="form-label" for="name-@workshop.Id">@SiteText.Pick("Nom", "Name")</label><input id="name-@workshop.Id" class="form-control mb-2" name="name" value="@workshop.Name" lang="fr" required />
                     <label class="form-label" for="desc-@workshop.Id">@SiteText.Pick("Description", "Description")</label><textarea id="desc-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="description" lang="fr" rows="5">@workshop.Description</textarea>
                     <label class="form-label" for="cond-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-@workshop.Id" class="form-control mb-2" name="conditions" lang="fr" rows="3">@workshop.Conditions</textarea>
                 </fieldset>
-                <fieldset class="mb-3">
-                    <legend class="h6">@SiteText.Pick("Contenu en anglais (facultatif)", "English content (optional)")</legend>
-                    <label class="form-label" for="name-en-@workshop.Id">@SiteText.Pick("Nom", "Name")</label><input id="name-en-@workshop.Id" class="form-control mb-2" name="nameEn" value="@workshop.NameEn" lang="en-GB" />
-                    <label class="form-label" for="desc-en-@workshop.Id">@SiteText.Pick("Description", "Description")</label><textarea id="desc-en-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="descriptionEn" lang="en-GB" rows="5">@workshop.DescriptionEn</textarea>
-                    <label class="form-label" for="cond-en-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-en-@workshop.Id" class="form-control mb-2" name="conditionsEn" lang="en-GB" rows="3">@workshop.ConditionsEn</textarea>
-                </fieldset>
+                <details class="gb-admin-module mb-3" id="gb-workshop-english-@workshop.Id">
+                    <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                    <div class="gb-admin-module-content">
+                        <label class="form-label" for="name-en-@workshop.Id">@SiteText.Pick("Nom", "Name")</label><input id="name-en-@workshop.Id" class="form-control mb-2" name="nameEn" value="@workshop.NameEn" lang="en-GB" />
+                        <label class="form-label" for="desc-en-@workshop.Id">@SiteText.Pick("Description", "Description")</label><textarea id="desc-en-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="descriptionEn" lang="en-GB" rows="5">@workshop.DescriptionEn</textarea>
+                        <label class="form-label" for="cond-en-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-en-@workshop.Id" class="form-control" name="conditionsEn" lang="en-GB" rows="3">@workshop.ConditionsEn</textarea>
+                    </div>
+                </details>
+                <div class="form-check mb-2"><input id="family-@workshop.Id" class="form-check-input" type="checkbox" name="isFamilyFriendly" value="true" checked="@workshop.IsFamilyFriendly" /><input type="hidden" name="isFamilyFriendly" value="false" /><label class="form-check-label" for="family-@workshop.Id">@SiteText.Pick("À faire en famille (mise en avant sur le site)", "Family friendly (highlighted on the site)")</label></div>
                 <div class="form-check mb-2"><input id="suit-@workshop.Id" class="form-check-input" type="checkbox" name="requiresSuit" value="true" checked="@workshop.RequiresSuit" /><input type="hidden" name="requiresSuit" value="false" /><label class="form-check-label" for="suit-@workshop.Id">@SiteText.Pick("Combinaison obligatoire", "Beekeeping suit required")</label></div>
                 <div class="form-check mb-3"><input id="vis-@workshop.Id" class="form-check-input" type="checkbox" name="isVisible" value="true" checked="@workshop.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label class="form-check-label" for="vis-@workshop.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label></div>
             </form>

@@ -1,0 +1,22 @@
+@using GuysBee.Services
+@using GuysBee.Data.Entities
+@model ProductVariant
+@if (Model.IsOnPromo(DateTime.Now))
+{
+    var label = SiteText.Pick(Model.PromoLabel, Model.PromoLabelEn);
+    <span class="gb-promo-prices">
+        <span class="gb-visually-hidden">@SiteText.Pick("Prix habituel :", "Usual price:")</span>
+        <del class="gb-price-old">@Model.Price.ToString("0.00") €</del>
+        <span class="gb-visually-hidden">@SiteText.Pick("Prix réduit :", "Offer price:")</span>
+        <span class="gb-price gb-price-promo">@Model.PromoPrice!.Value.ToString("0.00") €</span>
+        <span class="gb-promo-tag">@(string.IsNullOrWhiteSpace(label) ? SiteText.Pick("Promo", "Offer") : label)</span>
+        @if (Model.PromoEndsOn is { } end)
+        {
+            <span class="gb-promo-until">@SiteText.Pick($"jusqu'au {end:dd/MM}", $"until {end:dd/MM}")</span>
+        }
+    </span>
+}
+else
+{
+    <span class="gb-price">@Model.Price.ToString("0.00") €</span>
+}

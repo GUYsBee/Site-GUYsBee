@@ -69,6 +69,15 @@ public static class DbInitializer
             };
             foreach (var (table, column) in englishColumns)
                 await AddColumnIfMissingAsync(db, table, column, "TEXT NULL");
+
+            foreach (var column in new[] { "PromoPrice", "PromoStartsOn", "PromoEndsOn", "PromoLabel", "PromoLabelEn" })
+                await AddColumnIfMissingAsync(db, "ProductVariants", column, "TEXT NULL");
+            await AddColumnIfMissingAsync(db, "ProductVariants", "PromoStopAtStock", "INTEGER NULL");
+            if (await AddColumnIfMissingAsync(db, "Workshops", "IsFamilyFriendly", "INTEGER NOT NULL DEFAULT 0"))
+                await db.Database.ExecuteSqlRawAsync("UPDATE Workshops SET IsFamilyFriendly = 1 WHERE Name IN ('Visite au rucher avec ouverture d’une ruche', 'Présentation de l’apiculture en groupe')");
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS TeamMembers (Id INTEGER NOT NULL CONSTRAINT PK_TeamMembers PRIMARY KEY AUTOINCREMENT, Name TEXT NOT NULL, Role TEXT NOT NULL, RoleEn TEXT NULL, Bio TEXT NOT NULL, BioEn TEXT NULL, MediaId INTEGER NULL, IsVisible INTEGER NOT NULL, SortOrder INTEGER NOT NULL, CONSTRAINT FK_TeamMembers_MediaAssets_MediaId FOREIGN KEY (MediaId) REFERENCES MediaAssets (Id) ON DELETE SET NULL)");
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS NewsletterSubscribers (Id INTEGER NOT NULL CONSTRAINT PK_NewsletterSubscribers PRIMARY KEY AUTOINCREMENT, Email TEXT NOT NULL, Language TEXT NOT NULL, ConsentUtc TEXT NOT NULL, UnsubscribedUtc TEXT NULL)");
+            await db.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS IX_NewsletterSubscribers_Email ON NewsletterSubscribers (Email)");
         }
 
         await DbSeeder.SeedAsync(db);
@@ -83,7 +92,57 @@ public static class DbInitializer
         await SeedWorkshopsAsync(db);
         await MigrateMenuHierarchyAsync(db);
         await MigratePublicNavigationAsync(db);
+        await RunOnceAsync(db, "content.sponsorshipSample", AddSponsorshipSampleAsync);
+        await RunOnceAsync(db, "content.teamBlock", AddTeamBlockAsync);
+        await RunOnceAsync(db, "content.promotionsMenu", AddPromotionsMenuAsync);
         await SeedAdminAsync(services, logger);
+    }
+
+    private static async Task RunOnceAsync(AppDbContext db, string key, Func<AppDbContext, Task> action)
+    {
+        if (await db.SiteSettings.AnyAsync(s => s.Key == key)) return;
+        await action(db);
+        db.SiteSettings.Add(new SiteSetting { Key = key, Value = "1" });
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task AddSponsorshipSampleAsync(AppDbContext db)
+    {
+        foreach (var plan in await db.SponsorshipPlans.ToListAsync())
+        {
+            plan.Benefits = WithSample(plan.Benefits, "chantillon", "Un petit échantillon de miel de la ruche");
+            if (!string.IsNullOrWhiteSpace(plan.BenefitsEn))
+                plan.BenefitsEn = WithSample(plan.BenefitsEn, "sample", "A small sample of honey from the hive");
+        }
+    }
+
+    // L'échantillon est placé juste après la première contrepartie (le nom sur la ruche).
+    private static string WithSample(string benefits, string marker, string line)
+    {
+        if (benefits.Contains(marker, StringComparison.OrdinalIgnoreCase)) return benefits;
+        var lines = benefits.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        lines.Insert(Math.Min(1, lines.Count), line);
+        return string.Join('\n', lines);
+    }
+
+    private static async Task AddTeamBlockAsync(AppDbContext db)
+    {
+        if (await db.HomeSections.AnyAsync(s => s.Kind == "Equipe")) return;
+        var order = (await db.HomeSections.MaxAsync(s => (int?)s.SortOrder) ?? 0) + 1;
+        db.HomeSections.Add(new HomeSection
+        {
+            Kind = "Equipe", Title = "Les visages de la ruche", TitleEn = "The faces behind the hive",
+            Subtitle = "Celles et ceux qui prennent soin des abeilles et de votre miel.",
+            SubtitleEn = "The people who look after the bees and your honey.",
+            SortOrder = order
+        });
+    }
+
+    private static async Task AddPromotionsMenuAsync(AppDbContext db)
+    {
+        if (await db.MenuItems.AnyAsync(m => m.Url == "/Promotions")) return;
+        var order = (await db.MenuItems.Where(m => !m.IsFooter && m.ParentId == null).MaxAsync(m => (int?)m.SortOrder) ?? 0) + 1;
+        db.MenuItems.Add(new MenuItem { Label = "Promotions", LabelEn = "Offers", Url = "/Promotions", IsVisible = true, SortOrder = order });
     }
 
     private const string MenuHierarchyKey = "Menu.Hierarchy";
@@ -92,8 +151,8 @@ public static class DbInitializer
     {
         if (!await db.Workshops.AnyAsync())
         {
-            var suitVisit = new Workshop { Name = "Visite au rucher avec ouverture d’une ruche", Description = "Découvrez le travail des abeilles et approchez-vous d’une colonie avec l’accompagnement de l’apiculteur.", Conditions = "Combinaison intégrale et gants fournis. Activité dépendante de la météo et de l’état des colonies. À partir de 8 ans avec autorisation d’un responsable.", RequiresSuit = true, Price = 18m, IsVisible = true, SortOrder = 1 };
-            var groupVisit = new Workshop { Name = "Présentation de l’apiculture en groupe", Description = "Une rencontre autour de l’abeille, du rucher et du miel, sans combinaison nécessaire. Adaptée aux écoles, entreprises et groupes.", Conditions = "Observation de matériel, photos et démonstration extérieure selon la météo. Le nombre maximal de participants est défini pour chaque date.", RequiresSuit = false, Price = 9m, IsVisible = true, SortOrder = 2 };
+            var suitVisit = new Workshop { IsFamilyFriendly = true, Name = "Visite au rucher avec ouverture d’une ruche", Description = "Découvrez le travail des abeilles et approchez-vous d’une colonie avec l’accompagnement de l’apiculteur.", Conditions = "Combinaison intégrale et gants fournis. Activité dépendante de la météo et de l’état des colonies. À partir de 8 ans avec autorisation d’un responsable.", RequiresSuit = true, Price = 18m, IsVisible = true, SortOrder = 1 };
+            var groupVisit = new Workshop { IsFamilyFriendly = true, Name = "Présentation de l’apiculture en groupe", Description = "Une rencontre autour de l’abeille, du rucher et du miel, sans combinaison nécessaire. Adaptée aux écoles, entreprises et groupes.", Conditions = "Observation de matériel, photos et démonstration extérieure selon la météo. Le nombre maximal de participants est défini pour chaque date.", RequiresSuit = false, Price = 9m, IsVisible = true, SortOrder = 2 };
             db.Workshops.AddRange(suitVisit, groupVisit);
             await db.SaveChangesAsync();
 
@@ -128,21 +187,21 @@ public static class DbInitializer
             {
                 Name = "La butineuse", Subtitle = "Un premier pas aux côtés de la colonie",
                 Description = "Suivez simplement une ruche au fil de la saison.", MonthlyPrice = 12m, YearlyPrice = 140m,
-                Benefits = "Votre nom inscrit sur la ruche\nDes nouvelles de la colonie par e-mail\nDes photos au fil de la saison",
+                Benefits = "Votre nom inscrit sur la ruche\nUn petit échantillon de miel de la ruche\nDes nouvelles de la colonie par e-mail\nDes photos au fil de la saison",
                 IsVisible = true, SortOrder = 1
             },
             new SponsorshipPlan
             {
                 Name = "La travailleuse", Subtitle = "Une découverte partagée du rucher",
                 Description = "Entretenez un lien plus proche avec la ruche et son apiculteur.", MonthlyPrice = 22m, YearlyPrice = 250m,
-                Benefits = "Votre nom inscrit sur la ruche\nDes nouvelles régulières avec photos\nUne visite guidée en petit groupe\n2 pots de miel de la ruche selon la récolte",
+                Benefits = "Votre nom inscrit sur la ruche\nUn petit échantillon de miel de la ruche\nDes nouvelles régulières avec photos\nUne visite guidée en petit groupe\n2 pots de miel de la ruche selon la récolte",
                 IsFeatured = true, IsVisible = true, SortOrder = 2
             },
             new SponsorshipPlan
             {
                 Name = "La gardienne", Subtitle = "Une expérience privilégiée au cœur du rucher",
                 Description = "Partagez une saison complète avec une contrepartie plus personnelle.", MonthlyPrice = 38m, YearlyPrice = 430m,
-                Benefits = "Votre nom ou celui d'un proche sur la ruche\nDes nouvelles régulières avec photos\nUne visite privée avec combinaison fournie\n4 pots de miel de la ruche selon la récolte",
+                Benefits = "Votre nom ou celui d'un proche sur la ruche\nUn petit échantillon de miel de la ruche\nDes nouvelles régulières avec photos\nUne visite privée avec combinaison fournie\n4 pots de miel de la ruche selon la récolte",
                 IsVisible = true, SortOrder = 3
             });
 
@@ -229,7 +288,8 @@ public static class DbInitializer
         await db.SaveChangesAsync();
     }
 
-    private static async Task AddColumnIfMissingAsync(AppDbContext db, string table, string column, string definition)
+    /// <summary>Retourne vrai si la colonne vient d'être ajoutée.</summary>
+    private static async Task<bool> AddColumnIfMissingAsync(AppDbContext db, string table, string column, string definition)
     {
         var exists = await db.Database
             .SqlQuery<int>($"SELECT COUNT(*) AS Value FROM pragma_table_info({table}) WHERE name = {column}")
@@ -241,6 +301,7 @@ public static class DbInitializer
             await db.Database.ExecuteSqlRawAsync($"ALTER TABLE {table} ADD COLUMN {column} {definition}");
 #pragma warning restore EF1002
         }
+        return !exists;
     }
 
     private static async Task SeedAdminAsync(IServiceProvider services, ILogger logger)

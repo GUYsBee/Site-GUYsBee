@@ -28,6 +28,10 @@ public class MenuViewComponent : ViewComponent
                 || string.Equals(item.Url?.TrimEnd('/'), "/Prestations", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(item.Url?.TrimEnd('/'), "/p/prestations", StringComparison.OrdinalIgnoreCase));
 
+        // Le lien « Promotions » n'apparaît que lorsqu'une offre est en cours.
+        if (items.Any(IsPromotionsLink) && !await Services.Shop.PromotionQueries.AnyActiveAsync(_db))
+            items.RemoveAll(IsPromotionsLink);
+
         var categories = footer
             ? new List<Category>()
             : await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync();
@@ -147,6 +151,9 @@ public class MenuViewComponent : ViewComponent
 
     public static bool HasContactLabel(MenuItem item) =>
         (item.Label ?? string.Empty).Contains("contact", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsPromotionsLink(MenuItem item) =>
+        string.Equals(item.Url?.TrimEnd('/'), "/Promotions", StringComparison.OrdinalIgnoreCase);
 
     public static bool IsRangeLink(MenuItem item)
     {

@@ -1,0 +1,6 @@
+/* Résumés repliables des pages « Boutique en ligne » et « Paiement, facturation et livraison ». */
+
+.gb-admin.theme-modern .gb-admin-module > summary.gb-boutique-summary { position: relative; flex-wrap: wrap; row-gap: .3rem; padding-inline-end: 2.5rem; overflow-wrap: anywhere; }
+.gb-admin.theme-modern .gb-admin-module > summary.gb-boutique-summary::after { position: absolute; inset-inline-end: 1rem; top: calc(50% - .35rem); margin: 0; }
+.gb-admin.theme-modern .gb-boutique-summary :is(h2, h3) { margin: 0; color: inherit; font-size: 1.05rem; }
+.gb-admin.theme-modern .gb-boutique-summary-detail { flex-basis: 100%; color: #594018; font-size: .92rem; font-weight: 500; }

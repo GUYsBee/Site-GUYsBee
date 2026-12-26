@@ -34,9 +34,8 @@
         <form id="gb-home-form-@s.Id" method="post" asp-page-handler="Save">
             <input type="hidden" name="id" value="@s.Id" />
             <input type="hidden" name="sortOrder" value="@s.SortOrder" />
-            <div class="@(s.Kind == "Texte" ? "" : "gb-admin-editor-grid")">
             <fieldset class="gb-admin-language-fields mb-3">
-            <legend class="h6" lang="fr">Français</legend>
+            <legend class="h6">@Pick("Ce que voient vos visiteurs", "What visitors see")</legend>
             <div class="row g-2">
                 <div class="col-md-6">
                     <label class="form-label" for="t-@s.Id">@Pick("Titre", "Title")</label>
@@ -62,8 +61,11 @@
                 }
             </div>
             </fieldset>
-            <fieldset class="gb-admin-language-fields mb-3">
-                <legend class="h6" lang="en">English</legend>
+            <details class="gb-admin-module mb-3" id="gb-home-english-@s.Id">
+                <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                <div class="gb-admin-module-content">
+            <fieldset>
+                <legend class="visually-hidden">@Pick("Textes anglais", "English copy")</legend>
                 <p class="gb-admin-help">@Pick("Facultatif : le texte français est affiché si le champ anglais reste vide.", "Optional: if an English field is blank, the French text is displayed.")</p>
                 <div class="row g-2">
                     <div class="col-md-6">
@@ -90,7 +92,8 @@
                     }
                 </div>
             </fieldset>
-            </div>
+                </div>
+            </details>
             <div class="row g-2">
                 @if (s.Kind == "Hero")
                 {
@@ -99,6 +102,10 @@
                         <input id="bu-@s.Id" name="buttonUrl" class="form-control" value="@s.ButtonUrl" maxlength="200" />
                     </div>
                     <div class="col-12 gb-admin-help">@Pick("Les photos du bandeau se choisissent dans la rubrique Photos.", "Choose banner photos in the Photos section.")</div>
+                }
+                @if (s.Kind == "Equipe")
+                {
+                    <div class="col-12 gb-admin-help">@Pick("Les personnes et leurs photos se gèrent dans", "People and photos are managed in") <a asp-page="/Equipe/Index">@Pick("L’équipe", "The team")</a>.</div>
                 }
                 @if (s.Kind == "ProduitsDeSaison")
                 {

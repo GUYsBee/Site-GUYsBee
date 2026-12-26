@@ -16,6 +16,7 @@ public class IndexModel : PageModel
     public MediaAsset? HeroMedia { get; private set; }
     public List<MediaAsset> HeroMedias { get; private set; } = new();
     public List<MediaAsset> GalleryTeaser { get; private set; } = new();
+    public List<TeamMember> Team { get; private set; } = new();
     public string FarmLocation { get; private set; } = "";
     public string? FarmPageSlug { get; private set; }
 
@@ -33,6 +34,10 @@ public class IndexModel : PageModel
 
         GalleryTeaser = await _db.MediaAssets.AsNoTracking()
             .Where(m => m.Status == MediaStatus.Published).OrderBy(m => m.SortOrder).Take(6).ToListAsync();
+
+        if (Sections.Any(s => s.Kind == "Equipe"))
+            Team = await _db.TeamMembers.AsNoTracking().Include(m => m.Media)
+                .Where(m => m.IsVisible).OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
 
         var hero = Sections.FirstOrDefault(s => s.Kind == "Hero");
         if (hero is not null)

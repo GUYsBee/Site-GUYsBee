@@ -58,6 +58,20 @@ public class ProductVariant
     public int ShippingWeightGrams { get; set; }
     public int Stock { get; set; }
     public bool IsActive { get; set; } = true;
+    public decimal? PromoPrice { get; set; }
+    public DateTime? PromoStartsOn { get; set; }
+    public DateTime? PromoEndsOn { get; set; }
+    /// <summary>L'offre s'arrête quand il ne reste que ce nombre de pots.</summary>
+    public int? PromoStopAtStock { get; set; }
+    public string? PromoLabel { get; set; }
+    public string? PromoLabelEn { get; set; }
+
+    public bool IsOnPromo(DateTime now) => PromoPrice is { } promo && promo > 0 && promo < Price
+        && Stock > (PromoStopAtStock ?? 0)
+        && (PromoStartsOn is null || now.Date >= PromoStartsOn.Value.Date)
+        && (PromoEndsOn is null || now.Date <= PromoEndsOn.Value.Date);
+
+    public decimal EffectivePrice(DateTime now) => IsOnPromo(now) ? PromoPrice!.Value : Price;
 }
 
 public enum MediaKind { Image = 0, Video = 1 }

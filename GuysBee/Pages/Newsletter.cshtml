@@ -1,0 +1,32 @@
+@page
+@using GuysBee.Services
+@model GuysBee.Pages.NewsletterModel
+@{
+    var title = SiteText.Pick(Model.Config.Title, Model.Config.TitleEn);
+    var text = SiteText.Pick(Model.Config.Text, Model.Config.TextEn);
+    ViewData["Title"] = title;
+    ViewData["Description"] = text;
+    ViewData["HideFooterNewsletter"] = true;
+}
+<section class="gb-section">
+    <div class="gb-container gb-prose gb-newsletter-page">
+        <h1>@title</h1>
+        @if (Model.Message is not null) { <p class="gb-shop-notice" role="status">@Model.Message</p> }
+        @if (Model.Error is not null) { <p class="gb-form-errors" role="alert">@Model.Error</p> }
+
+        @if (Model.Config.Enabled)
+        {
+            <p>@text</p>
+            <partial name="_NewsletterForm" model="Model.Config" />
+        }
+
+        <h2 id="desinscription">@SiteText.Pick("Se désinscrire", "Unsubscribe")</h2>
+        <form method="post" asp-page-handler="Unsubscribe" class="gb-newsletter-form" data-gb-noajax>
+            <label for="gb-unsubscribe-email">@SiteText.Pick("Adresse à retirer", "Address to remove")</label>
+            <div class="gb-newsletter-row">
+                <input id="gb-unsubscribe-email" name="email" type="email" required maxlength="200" autocomplete="email" />
+                <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Me désinscrire", "Unsubscribe me")</button>
+            </div>
+        </form>
+    </div>
+</section>

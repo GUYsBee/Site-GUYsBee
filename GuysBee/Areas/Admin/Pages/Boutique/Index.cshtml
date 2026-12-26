@@ -4,13 +4,9 @@
 @model GuysBee.Areas.Admin.Pages.Boutique.IndexModel
 @{
     ViewData["Title"] = SiteText.Pick("Boutique en ligne", "Online shop");
-    string KindLabel(ShippingKind k) => k switch
-    {
-        ShippingKind.Pickup => SiteText.Pick("Retrait sur place", "Collection in person"),
-        ShippingKind.Parcel => SiteText.Pick("Colissimo à domicile", "Colissimo home delivery"),
-        ShippingKind.Relay => SiteText.Pick("Point relais", "Collection point"),
-        _ => SiteText.Pick("Tournée locale", "Local delivery"),
-    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-boutique.css" asp-append-version="true" />
 }
 <header class="gb-admin-section-head"><h1 class="h3 mb-3">@ViewData["Title"]</h1></header>
 <form method="post">
@@ -38,41 +34,67 @@
         {
             <p class="gb-admin-help">@SiteText.Pick("Aucun mode de livraison configuré.", "No delivery methods have been set up.")</p>
         }
-        @for (var i = 0; i < Model.ShippingMethods.Count; i++)
+        else
         {
-            var m = Model.ShippingMethods[i];
-            <fieldset class="gb-admin-fieldset mb-4">
-                <legend class="h6">@KindLabel(m.Kind) <span class="gb-admin-chip">@(m.IsActive ? SiteText.Pick("Actif", "Active") : SiteText.Pick("Inactif", "Inactive"))</span></legend>
-                <input type="hidden" name="Methods[@i].Id" value="@m.Id" />
-                <div class="form-check form-switch mb-2">
-                    <input class="form-check-input" type="checkbox" role="switch" id="m-active-@m.Id" name="Methods[@i].IsActive" value="true" checked="@m.IsActive" />
-                    <label class="form-check-label" for="m-active-@m.Id">@SiteText.Pick("Proposer ce mode de livraison", "Offer this delivery method")</label>
-                </div>
-                <div class="mb-2"><label class="form-label" for="m-name-@m.Id">@SiteText.Pick("Nom affiché au client", "Name shown to customers")</label><input class="form-control" id="m-name-@m.Id" name="Methods[@i].Name" value="@m.Name" /></div>
-                <div class="mb-2"><label class="form-label" for="m-msg-@m.Id">@SiteText.Pick("Message affiché au client", "Message shown to customers")</label><input class="form-control" id="m-msg-@m.Id" name="Methods[@i].CustomerMessage" value="@m.CustomerMessage" /></div>
-                <div class="row g-2 mb-2">
-                    <div class="col-sm-6"><label class="form-label" for="m-free-@m.Id">@SiteText.Pick("Livraison offerte à partir de (€)", "Free delivery from (€)")</label><input class="form-control" id="m-free-@m.Id" inputmode="decimal" name="Methods[@i].FreeAboveAmount" value="@(m.FreeAboveAmount?.ToString("0.00"))" /></div>
-                    <div class="col-sm-6"><label class="form-label" for="m-prep-@m.Id">@SiteText.Pick("Jours de préparation", "Preparation time (days)")</label><input class="form-control" id="m-prep-@m.Id" type="number" min="0" name="Methods[@i].PreparationDays" value="@m.PreparationDays" /></div>
-                </div>
-                @foreach (var z in m.Zones)
-                {
-                    <div class="mb-2">
-                        <strong>@z.Name</strong>@if (!string.IsNullOrWhiteSpace(z.PostalPrefixes)) { <span> (@SiteText.Pick("départements :", "French departments:") @z.PostalPrefixes)</span> }
-                        @if (z.Rates.Count == 0)
+            <p class="gb-admin-help">@SiteText.Pick("Touchez un mode de livraison pour voir et modifier ses réglages.", "Select a delivery method to view and change its settings.")</p>
+        }
+        <div class="gb-ux-stack mb-3">
+            @for (var i = 0; i < Model.ShippingMethods.Count; i++)
+            {
+                var m = Model.ShippingMethods[i];
+                // Après une saisie refusée, on réaffiche ce qui a été tapé plutôt que les valeurs enregistrées.
+                var typed = Model.Methods.FirstOrDefault(x => x.Id == m.Id);
+                var freeId = $"m-free-{m.Id}";
+                var prepId = $"m-prep-{m.Id}";
+                var hasError = Model.Invalid.Contains(freeId) || Model.Invalid.Contains(prepId)
+                    || m.Zones.Any(z => Model.Invalid.Contains($"z-{z.Id}") || z.Rates.Any(r => Model.Invalid.Contains($"r-{r.Id}")));
+                <details class="gb-admin-module" id="gb-delivery-@m.Id" open="@(hasError ? "open" : null)">
+                    <summary class="gb-boutique-summary">
+                        <h3>@GuysBee.Areas.Admin.Pages.Boutique.IndexModel.KindLabel(m.Kind)</h3>
+                        <span class="gb-admin-chip @(m.IsActive ? "gb-ux-chip-on" : "gb-ux-chip-off")">@(m.IsActive ? SiteText.Pick("Actif", "Active") : SiteText.Pick("Inactif", "Inactive"))</span>
+                        @if (hasError)
                         {
-                            <div class="mt-1"><label class="form-label" for="z-@z.Id">@SiteText.Pick("Tarif forfaitaire (€)", "Flat rate (€)")</label><input class="form-control" id="z-@z.Id" inputmode="decimal" name="ZonePrices[@z.Id]" value="@(z.FlatPrice?.ToString("0.00"))" /></div>
+                            <span class="gb-admin-chip gb-ux-chip-warn">@SiteText.Pick("À vérifier", "Please check")</span>
                         }
-                        @foreach (var r in z.Rates.OrderBy(r => r.MinGrams))
+                        <span class="gb-boutique-summary-detail">@GuysBee.Areas.Admin.Pages.Boutique.IndexModel.PriceSummary(m)</span>
+                    </summary>
+                    <div class="gb-admin-module-content gb-ux-stack">
+                        <input type="hidden" name="Methods[@i].Id" value="@m.Id" />
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="m-active-@m.Id" name="Methods[@i].IsActive" value="true" checked="@(typed?.IsActive ?? m.IsActive)" />
+                            <label class="form-check-label" for="m-active-@m.Id">@SiteText.Pick("Proposer ce mode de livraison", "Offer this delivery method")</label>
+                        </div>
+                        <div><label class="form-label" for="m-name-@m.Id">@SiteText.Pick("Nom affiché au client", "Name shown to customers")</label><input class="form-control" id="m-name-@m.Id" name="Methods[@i].Name" value="@(typed is null ? m.Name : typed.Name)" /></div>
+                        <div><label class="form-label" for="m-msg-@m.Id">@SiteText.Pick("Message affiché au client", "Message shown to customers")</label><input class="form-control" id="m-msg-@m.Id" name="Methods[@i].CustomerMessage" value="@(typed is null ? m.CustomerMessage : typed.CustomerMessage)" /></div>
+                        <div class="row g-2">
+                            <div class="col-sm-6"><label class="form-label" for="@freeId">@SiteText.Pick("Livraison offerte à partir de (€)", "Free delivery from (€)")</label><input class="form-control @(Model.Invalid.Contains(freeId) ? "is-invalid" : "")" aria-invalid="@(Model.Invalid.Contains(freeId) ? "true" : null)" id="@freeId" inputmode="decimal" name="Methods[@i].FreeAboveAmount" value="@(typed is null ? m.FreeAboveAmount?.ToString("0.00") : typed.FreeAboveAmount)" /></div>
+                            <div class="col-sm-6"><label class="form-label" for="@prepId">@SiteText.Pick("Jours de préparation", "Preparation time (days)")</label><input class="form-control @(Model.Invalid.Contains(prepId) ? "is-invalid" : "")" aria-invalid="@(Model.Invalid.Contains(prepId) ? "true" : null)" id="@prepId" inputmode="numeric" name="Methods[@i].PreparationDays" value="@(typed is null ? m.PreparationDays.ToString() : typed.PreparationDays)" /></div>
+                        </div>
+                        @foreach (var z in m.Zones)
                         {
-                            <div class="mt-1"><label class="form-label" for="r-@r.Id">@SiteText.Pick($"De {r.MinGrams} g à {r.MaxGrams} g (€)", $"From {r.MinGrams} g to {r.MaxGrams} g (€)")</label><input class="form-control" id="r-@r.Id" inputmode="decimal" name="RatePrices[@r.Id]" value="@r.Price.ToString("0.00")" /></div>
+                            <div>
+                                <strong>@z.Name</strong>@if (!string.IsNullOrWhiteSpace(z.PostalPrefixes)) { <span> (@SiteText.Pick("départements :", "French departments:") @z.PostalPrefixes)</span> }
+                                @if (z.Rates.Count == 0)
+                                {
+                                    var zoneId = $"z-{z.Id}";
+                                    var zoneValue = Model.ZonePrices.TryGetValue(z.Id, out var zoneText) ? zoneText : z.FlatPrice?.ToString("0.00");
+                                    <div class="mt-1"><label class="form-label" for="@zoneId">@SiteText.Pick("Prix de la livraison (€)", "Delivery price (€)")</label><input class="form-control @(Model.Invalid.Contains(zoneId) ? "is-invalid" : "")" aria-invalid="@(Model.Invalid.Contains(zoneId) ? "true" : null)" id="@zoneId" inputmode="decimal" name="ZonePrices[@z.Id]" value="@zoneValue" /></div>
+                                }
+                                @foreach (var r in z.Rates.OrderBy(r => r.MinGrams))
+                                {
+                                    var rateId = $"r-{r.Id}";
+                                    var rateValue = Model.RatePrices.TryGetValue(r.Id, out var rateText) ? rateText : r.Price.ToString("0.00");
+                                    <div class="mt-1"><label class="form-label" for="@rateId">@SiteText.Pick($"Colis de {r.MinGrams} g à {r.MaxGrams} g (€)", $"Parcel from {r.MinGrams} g to {r.MaxGrams} g (€)")</label><input class="form-control @(Model.Invalid.Contains(rateId) ? "is-invalid" : "")" aria-invalid="@(Model.Invalid.Contains(rateId) ? "true" : null)" id="@rateId" inputmode="decimal" name="RatePrices[@r.Id]" value="@rateValue" /></div>
+                                }
+                            </div>
                         }
                     </div>
-                }
-            </fieldset>
-        }
-        <div class="gb-admin-help">@SiteText.Pick("Réglez le lien de recherche de point relais et les options Colissimo dans la section suivante :", "Set the collection point finder link and Colissimo options in:") <a href="/Admin/Integrations#colissimo">@SiteText.Pick("Paiement, facturation et livraison", "Payments, invoicing and delivery")</a>.</div>
+                </details>
+            }
+        </div>
+        <div class="gb-admin-help">@SiteText.Pick("La carte des points relais et les options Colissimo se règlent ici :", "The collection point map and Colissimo options are set in:") <a asp-area="Admin" asp-page="/Integrations/Index" asp-route-onglet="colissimo" asp-fragment="colissimo">@SiteText.Pick("Paiement, facturation et livraison", "Payments, invoicing and delivery")</a>.</div>
     </div>
-    <div class="gb-admin-editor-actions">
+    <div class="gb-ux-savebar">
         <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
     </div>
 </form>

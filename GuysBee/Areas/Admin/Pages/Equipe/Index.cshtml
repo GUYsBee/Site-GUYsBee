@@ -1,0 +1,79 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Equipe.IndexModel
+@{
+    ViewData["Title"] = Pick("L’équipe", "The team");
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Les personnes affichées avec leur photo sur l’accueil et sur la page « L’exploitation ». Demandez l’accord de chacun avant de publier sa photo.", "People shown with their photo on the home page and on the ‘The farm’ page. Ask each person’s permission before publishing their photo.") <a href="/p/histoire" target="_blank" rel="noopener">@Pick("Voir la page", "View page")</a></p>
+    <p class="gb-admin-help">@Pick("Le titre du bloc d’accueil et son affichage se règlent dans", "The home page block title and visibility are set in") <a asp-page="/Accueil/Index">@Pick("Page d’accueil", "Home page")</a>.</p>
+</header>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h4 mb-0">@Pick("Les personnes", "People") (@Model.Members.Count)</h2>
+    <form method="post" asp-page-handler="Add"><button type="submit" class="btn btn-warning">@Pick("+ Ajouter une personne", "+ Add a person")</button></form>
+</div>
+@if (Model.Members.Count == 0)
+{
+    <p class="gb-admin-help">@Pick("Personne pour le moment. Tant que la liste est vide, rien n’apparaît sur le site.", "Nobody yet. Nothing is shown on the site while the list is empty.")</p>
+}
+<div class="gb-cal-grid">
+@for (var i = 0; i < Model.Members.Count; i++)
+{
+    var m = Model.Members[i];
+    <div class="gb-admin-card">
+        <h3 class="h5">@m.Name @if (!m.IsVisible) { <span class="badge text-bg-secondary">@Pick("masquée", "hidden")</span> }</h3>
+        @if (m.Media is { } photo)
+        {
+            <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(photo, 480)" alt="@Pick($"Photo de {m.Name}", $"Photo of {m.Name}")" />
+        }
+        else
+        {
+            <p class="gb-admin-help">@Pick("Pas encore de photo.", "No photo yet.")</p>
+        }
+        <gb-edit-popup id="gb-team-edit-@m.Id" label="@Pick("Modifier la fiche", "Edit profile")" heading="@m.Name" form-id="gb-team-form-@m.Id">
+            <form id="gb-team-form-@m.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
+                <input type="hidden" name="id" value="@m.Id" />
+                <div class="form-check form-switch mb-3">
+                    <input id="team-v-@m.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@m.IsVisible" />
+                    <input type="hidden" name="isVisible" value="false" />
+                    <label class="form-check-label" for="team-v-@m.Id">@Pick("Visible sur le site", "Show on the site")</label>
+                </div>
+                <label class="form-label" for="team-n-@m.Id">@Pick("Prénom (et nom)", "Name")</label>
+                <input id="team-n-@m.Id" name="name" class="form-control mb-2" value="@m.Name" maxlength="100" required />
+                <label class="form-label" for="team-r-@m.Id">@Pick("Rôle", "Role")</label>
+                <input id="team-r-@m.Id" name="role" class="form-control mb-2" value="@m.Role" lang="fr" maxlength="100" placeholder="@Pick("Ex. Apiculteur", "E.g. Beekeeper")" />
+                <label class="form-label" for="team-b-@m.Id">@Pick("Quelques mots (facultatif)", "A few words (optional)")</label>
+                <textarea id="team-b-@m.Id" name="bio" class="form-control mb-2" lang="fr" rows="4" maxlength="600">@m.Bio</textarea>
+                @if (m.Media is not null)
+                {
+                    <div class="form-check mb-2">
+                        <input id="team-rm-@m.Id" name="removePhoto" type="checkbox" value="true" class="form-check-input" />
+                        <label class="form-check-label" for="team-rm-@m.Id">@Pick("Retirer la photo", "Remove photo")</label>
+                    </div>
+                }
+                <label class="form-label d-block" for="team-p-@m.Id">@Pick("Photo", "Photo")</label>
+                <input id="team-p-@m.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-3" />
+                <details class="gb-admin-module" id="gb-team-english-@m.Id">
+                    <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                    <div class="gb-admin-module-content">
+                        <label class="form-label" for="team-re-@m.Id">@Pick("Rôle", "Role")</label>
+                        <input id="team-re-@m.Id" name="roleEn" class="form-control mb-2" value="@m.RoleEn" lang="en-GB" maxlength="100" />
+                        <label class="form-label" for="team-be-@m.Id">@Pick("Quelques mots", "A few words")</label>
+                        <textarea id="team-be-@m.Id" name="bioEn" class="form-control" lang="en-GB" rows="4" maxlength="600">@m.BioEn</textarea>
+                    </div>
+                </details>
+            </form>
+        </gb-edit-popup>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@m.Id" /><input type="hidden" name="direction" value="-1" />
+                <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == 0)">&uarr; @Pick("Monter", "Move up")</button></form>
+            <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@m.Id" /><input type="hidden" name="direction" value="1" />
+                <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == Model.Members.Count - 1)">&darr; @Pick("Descendre", "Move down")</button></form>
+            <form method="post" asp-page-handler="Delete" class="ms-auto" data-gb-confirm="@Pick("Supprimer cette personne ?", "Delete this person?")">
+                <input type="hidden" name="id" value="@m.Id" />
+                <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button></form>
+        </div>
+    </div>
+}
+</div>

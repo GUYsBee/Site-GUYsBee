@@ -37,6 +37,8 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
+    public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
+    public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -71,6 +73,9 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
         b.Entity<WorkshopBooking>().HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<WorkshopBooking>().HasOne(x => x.OrderLine).WithMany().HasForeignKey(x => x.OrderLineId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<ProductVariant>().Property(x => x.Price).HasPrecision(18, 2);
+        b.Entity<ProductVariant>().Property(x => x.PromoPrice).HasPrecision(18, 2);
+        b.Entity<TeamMember>().HasOne(x => x.Media).WithMany().HasForeignKey(x => x.MediaId).OnDelete(DeleteBehavior.SetNull);
+        b.Entity<NewsletterSubscriber>().HasIndex(x => x.Email).IsUnique();
         b.Entity<OrderLine>().Property(x => x.UnitPrice).HasPrecision(18, 2);
         b.Entity<Order>().Property(x => x.ItemsTotal).HasPrecision(18, 2);
         b.Entity<Order>().Property(x => x.ShippingCost).HasPrecision(18, 2);

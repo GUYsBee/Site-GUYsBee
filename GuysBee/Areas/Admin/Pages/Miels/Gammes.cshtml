@@ -1,0 +1,51 @@
+@page
+@using GuysBee.Services
+@model GuysBee.Areas.Admin.Pages.Miels.GammesModel
+@{
+    ViewData["Title"] = SiteText.Pick("Gammes de produits", "Product ranges");
+    var editedCategoryId = TempData["EditedCategoryId"] as int?;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-catalog.css" asp-append-version="true" />
+}
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Une gamme est un rayon de la boutique (Miels, Cire, Propolis…). Les visiteurs peuvent trier les produits dès qu'il y en a plusieurs.", "A range is a shop shelf (honey, wax, propolis…). Visitors can filter products once there is more than one.")</p>
+</header>
+<partial name="_CatalogTabs" />
+
+<section class="gb-admin-card gb-catalog-ranges" id="gb-catalog-ranges" aria-label="@ViewData["Title"]">
+    <details class="gb-catalog-fold gb-catalog-create" open="@(Model.Categories.Count == 0 || editedCategoryId == 0 ? "open" : null)">
+        <summary id="gb-catalog-new-range"><span class="gb-catalog-symbol" aria-hidden="true">+</span>@SiteText.Pick("Nouvelle gamme", "New range")</summary>
+        <form method="post" asp-page-handler="AddCategory" class="gb-catalog-fold-content">
+            <partial name="_RangeFields" model="new GuysBee.Data.Entities.Category()" />
+            <div class="gb-catalog-save"><button id="gb-catalog-add-range" type="submit" class="btn btn-warning">@SiteText.Pick("Ajouter la gamme", "Add range")</button></div>
+        </form>
+    </details>
+
+    @for (var index = 0; index < Model.Categories.Count; index++)
+    {
+        var c = Model.Categories[index];
+        var name = SiteText.Pick(c.Name, c.NameEn);
+        var products = Model.ProductCounts.GetValueOrDefault(c.Id);
+        <article class="gb-catalog-range" aria-labelledby="gb-range-title-@c.Id">
+            <div class="gb-catalog-heading">
+                <span class="gb-catalog-symbol" aria-hidden="true">@(index + 1)</span>
+                <h2 class="h5" id="gb-range-title-@c.Id">@name</h2>
+                <span class="gb-catalog-chip">@products @SiteText.Pick(products > 1 ? "produits" : "produit", products > 1 ? "products" : "product")</span>
+            </div>
+            <gb-edit-popup id="gb-range-edit-@c.Id" label="@SiteText.Pick("Modifier la gamme", "Edit range")" heading="@name" form-id="gb-range-form-@c.Id" submit-label="@SiteText.Pick("Enregistrer la gamme", "Save range")">
+                <form id="gb-range-form-@c.Id" method="post" asp-page-handler="SaveCategory">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <partial name="_RangeFields" model="c" />
+                </form>
+            </gb-edit-popup>
+            <div class="gb-card-actions gb-catalog-actions">
+                <form method="post" asp-page-handler="MoveCategory"><input type="hidden" name="id" value="@c.Id" /><button id="gb-range-up-@c.Id" name="direction" value="-1" class="btn btn-outline-dark btn-sm" disabled="@(index == 0)"><span aria-hidden="true">&uarr;</span> @SiteText.Pick("Monter", "Move up")</button></form>
+                <form method="post" asp-page-handler="MoveCategory"><input type="hidden" name="id" value="@c.Id" /><button id="gb-range-down-@c.Id" name="direction" value="1" class="btn btn-outline-dark btn-sm" disabled="@(index == Model.Categories.Count - 1)"><span aria-hidden="true">&darr;</span> @SiteText.Pick("Descendre", "Move down")</button></form>
+                <form method="post" asp-page-handler="AddCategoryMenu"><input type="hidden" name="id" value="@c.Id" /><button id="gb-range-menu-@c.Id" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Ajouter au menu", "Add to menu")</button></form>
+                <form method="post" asp-page-handler="DeleteCategory" class="gb-catalog-delete"><input type="hidden" name="id" value="@c.Id" /><button class="btn btn-outline-danger btn-sm" data-gb-confirm="@SiteText.Pick($"Supprimer la gamme « {name} » ?", $"Delete the ‘{name}’ range?")">@SiteText.Pick("Supprimer", "Delete")</button></form>
+            </div>
+        </article>
+    }
+</section>

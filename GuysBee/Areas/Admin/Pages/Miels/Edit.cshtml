@@ -1,0 +1,214 @@
+@page "{id:int}"
+@using GuysBee.Services
+@model GuysBee.Areas.Admin.Pages.Miels.EditModel
+@{
+    var p = Model.Product;
+    var name = SiteText.Pick(p.Name, p.NameEn);
+    ViewData["Title"] = name;
+    var current = Model.Medias.FirstOrDefault(m => m.Id == Model.Input.MainMediaId);
+}
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-1">@name</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Un seul bouton « Enregistrer », en bas de l'écran, garde tous vos changements.", "A single ‘Save’ button at the bottom keeps all your changes.")</p>
+    <a class="gb-admin-back" asp-page="/Miels/Index">&larr; @SiteText.Pick("Tous les produits", "All products")</a>
+    @if (p.IsActive)
+    {
+        <a class="gb-admin-back ms-3" asp-area="" asp-page="/Produits/Detail" asp-route-slug="@p.Slug" target="_blank" rel="noopener">@SiteText.Pick("Voir sur le site", "View on the website") &#8599;</a>
+    }
+</header>
+
+<form method="post" id="gb-product-form">
+    <section class="gb-admin-card" aria-labelledby="gb-essential-title">
+        <h2 id="gb-essential-title">@SiteText.Pick("L'essentiel", "The essentials")</h2>
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" role="switch" asp-for="Input.IsActive" />
+                    <label class="form-check-label" asp-for="Input.IsActive">@SiteText.Pick("Visible sur le site", "Visible on the website")</label>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <label class="form-label" for="name-@p.Id">@SiteText.Pick("Nom du produit", "Product name")</label>
+                <input id="name-@p.Id" class="form-control" asp-for="Input.Name" maxlength="120" lang="fr" required />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="cat-@p.Id">@SiteText.Pick("Gamme (rayon)", "Range")</label>
+                <select id="cat-@p.Id" class="form-select" asp-for="Input.CategoryId">
+                    <option value="">@SiteText.Pick("Aucune", "None")</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id">@SiteText.Pick(c.Name, c.NameEn)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="short-@p.Id">@SiteText.Pick("Description courte", "Short description")</label>
+                <input id="short-@p.Id" class="form-control" asp-for="Input.ShortDescription" maxlength="250" lang="fr" required />
+                <p class="gb-admin-help mb-0 mt-1">@SiteText.Pick("Une phrase affichée sous le nom, dans la boutique.", "One sentence shown under the name in the shop.")</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="gb-admin-card" aria-labelledby="gb-photo-title">
+        <h2 id="gb-photo-title">@SiteText.Pick("Photo", "Photo")</h2>
+        <div class="gb-ux-item-head">
+            @if (current is not null)
+            {
+                <img class="gb-ux-thumb" src="@MediaUrls.Src(current, 480)" alt="@SiteText.Pick("Photo actuelle", "Current photo")" />
+            }
+            else
+            {
+                <span class="gb-ux-thumb gb-ux-thumb-empty">@SiteText.Pick("Sans photo", "No photo")</span>
+            }
+            <p class="gb-admin-help gb-ux-item-text mb-0">
+                @SiteText.Pick("Pour ajouter une nouvelle photo à la liste, passez par", "To add a new photo to the list, use")
+                <a asp-page="/Photos/Gestionnaire">@SiteText.Pick("le gestionnaire photo", "the photo manager")</a>.
+            </p>
+        </div>
+        <details class="gb-admin-module" id="gb-product-photos">
+            <summary>@SiteText.Pick("Choisir une autre photo", "Choose another photo")</summary>
+            <fieldset class="gb-admin-module-content">
+                <legend class="visually-hidden">@SiteText.Pick("Photo du produit", "Product photo")</legend>
+                <div class="gb-ux-photos">
+                    <label class="gb-ux-photo">
+                        <input type="radio" name="Input.MainMediaId" value="" checked="@(current is null)" />
+                        <span class="gb-ux-photo-frame">@SiteText.Pick("Aucune", "None")</span>
+                    </label>
+                    @foreach (var m in Model.Medias)
+                    {
+                        var caption = SiteText.Pick(m.Caption, m.CaptionEn);
+                        var text = string.IsNullOrWhiteSpace(caption) ? m.SourceFileName : caption;
+                        <label class="gb-ux-photo" title="@text">
+                            <input type="radio" name="Input.MainMediaId" value="@m.Id" checked="@(m.Id == Model.Input.MainMediaId)" />
+                            <span class="gb-ux-photo-frame"><img src="@MediaUrls.Src(m, 480)" alt="@text" loading="lazy" /></span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+        </details>
+    </section>
+
+    <section class="gb-admin-card" aria-labelledby="gb-pots-title">
+        <h2 id="gb-pots-title">@SiteText.Pick("Pots, prix et stocks", "Sizes, prices and stock")</h2>
+        @for (var i = 0; i < Model.Pots.Count; i++)
+        {
+            var id = Model.Pots[i].Id;
+            <div class="gb-ux-pot">
+                <input type="hidden" asp-for="Pots[i].Id" />
+                <input type="hidden" asp-for="Pots[i].OriginalPrice" />
+                <input type="hidden" asp-for="Pots[i].OriginalStock" />
+                <div>
+                    <label class="form-label" for="variant-label-@id">@SiteText.Pick("Format", "Size")</label>
+                    <input id="variant-label-@id" class="form-control" asp-for="Pots[i].Label" maxlength="60" lang="fr" required />
+                </div>
+                <div>
+                    <label class="form-label" for="price-@id">@SiteText.Pick("Prix (€)", "Price (€)")</label>
+                    <input id="price-@id" class="form-control" asp-for="Pots[i].Price" inputmode="decimal" pattern="\s*[0-9]+([.,][0-9]{1,2})?\s*" required />
+                </div>
+                <div>
+                    <label class="form-label" for="stock-@id">@SiteText.Pick("En stock", "In stock")</label>
+                    <input id="stock-@id" class="form-control" asp-for="Pots[i].Stock" type="number" min="0" step="1" inputmode="numeric" required />
+                </div>
+                <div>
+                    <label class="form-label" for="weight-@id">@SiteText.Pick("Poids du colis (g)", "Parcel weight (g)")</label>
+                    <input id="weight-@id" class="form-control" asp-for="Pots[i].Weight" type="number" min="0" step="1" inputmode="numeric" required />
+                </div>
+                <div class="form-check">
+                    <input id="vactive-@id" class="form-check-input" asp-for="Pots[i].IsActive" />
+                    <label class="form-check-label" for="vactive-@id">@SiteText.Pick("En vente", "For sale")</label>
+                </div>
+            </div>
+        }
+        <p class="gb-admin-help">@SiteText.Pick("Le poids du colis (pot et emballage) sert à calculer les frais de livraison.", "Parcel weight (jar and packaging) is used to calculate delivery costs.")</p>
+        <details class="gb-admin-module gb-admin-module-create" id="gb-product-new-size">
+            <summary>@SiteText.Pick("+ Ajouter un autre format", "+ Add another size")</summary>
+            <div class="gb-admin-module-content">
+                <div class="gb-ux-pot">
+                    <div>
+                        <label class="form-label" for="new-size-@p.Id">@SiteText.Pick("Format", "Size")</label>
+                        <input id="new-size-@p.Id" class="form-control" asp-for="NewPot.Label" maxlength="60" lang="fr" placeholder="@SiteText.Pick("Ex. Pot 250 g", "E.g. Pot 250 g")" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="new-price-@p.Id">@SiteText.Pick("Prix (€)", "Price (€)")</label>
+                        <input id="new-price-@p.Id" class="form-control" asp-for="NewPot.Price" inputmode="decimal" pattern="\s*[0-9]+([.,][0-9]{1,2})?\s*" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="new-stock-@p.Id">@SiteText.Pick("En stock", "In stock")</label>
+                        <input id="new-stock-@p.Id" class="form-control" asp-for="NewPot.Stock" type="number" min="0" step="1" inputmode="numeric" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="new-weight-@p.Id">@SiteText.Pick("Poids du colis (g)", "Parcel weight (g)")</label>
+                        <input id="new-weight-@p.Id" class="form-control" asp-for="NewPot.Weight" type="number" min="0" step="1" inputmode="numeric" />
+                    </div>
+                </div>
+                <p class="gb-admin-help mb-0">@SiteText.Pick("Le nouveau format sera créé quand vous enregistrerez.", "The new size is created when you save.")</p>
+            </div>
+        </details>
+    </section>
+
+    <details class="gb-admin-module gb-ux-fold" id="gb-product-texts">
+        <summary>@SiteText.Pick("Textes de la fiche : description, origine, dégustation (facultatif)", "Product page copy: description, source, serving (optional)")</summary>
+        <div class="gb-admin-module-content gb-ux-stack">
+            <div>
+                <label class="form-label" for="origin-@p.Id">@SiteText.Pick("Origine florale ou récolte", "Floral source or harvest")</label>
+                <input id="origin-@p.Id" class="form-control" asp-for="Input.Origin" maxlength="200" lang="fr" />
+            </div>
+            <div>
+                <label class="form-label" for="long-@p.Id">@SiteText.Pick("Description détaillée", "Full description")</label>
+                <textarea id="long-@p.Id" class="form-control gb-richtext-compact" asp-for="Input.LongDescription" rows="3" lang="fr"></textarea>
+            </div>
+            <div>
+                <label class="form-label" for="tips-@p.Id">@SiteText.Pick("Conseils de dégustation", "Serving suggestions")</label>
+                <textarea id="tips-@p.Id" class="form-control gb-richtext-compact" asp-for="Input.UsageTips" rows="2" lang="fr"></textarea>
+            </div>
+        </div>
+    </details>
+
+    <details class="gb-admin-module gb-ux-fold" id="gb-product-english">
+        <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+        <div class="gb-admin-module-content gb-ux-stack">
+            <p class="gb-admin-help">@SiteText.Pick("Laissez vide : le site affichera alors le texte français.", "Leave blank to show the French copy.")</p>
+            <div>
+                <label class="form-label" for="name-en-@p.Id">@SiteText.Pick("Nom", "Name")</label>
+                <input id="name-en-@p.Id" class="form-control" asp-for="Input.NameEn" maxlength="120" lang="en-GB" />
+            </div>
+            <div>
+                <label class="form-label" for="short-en-@p.Id">@SiteText.Pick("Description courte", "Short description")</label>
+                <input id="short-en-@p.Id" class="form-control" asp-for="Input.ShortDescriptionEn" maxlength="250" lang="en-GB" />
+            </div>
+            @for (var i = 0; i < Model.Pots.Count; i++)
+            {
+                var id = Model.Pots[i].Id;
+                <div>
+                    <label class="form-label" for="variant-label-en-@id">@SiteText.Pick("Nom du format", "Size name") « @Model.Pots[i].Label »</label>
+                    <input id="variant-label-en-@id" class="form-control" asp-for="Pots[i].LabelEn" maxlength="60" lang="en-GB" />
+                </div>
+            }
+            <div>
+                <label class="form-label" for="new-size-en-@p.Id">@SiteText.Pick("Nom du nouveau format", "New size name")</label>
+                <input id="new-size-en-@p.Id" class="form-control" asp-for="NewPot.LabelEn" maxlength="60" lang="en-GB" />
+            </div>
+            <div>
+                <label class="form-label" for="origin-en-@p.Id">@SiteText.Pick("Origine florale ou récolte", "Floral source or harvest")</label>
+                <input id="origin-en-@p.Id" class="form-control" asp-for="Input.OriginEn" maxlength="200" lang="en-GB" />
+            </div>
+            <div>
+                <label class="form-label" for="long-en-@p.Id">@SiteText.Pick("Description détaillée", "Full description")</label>
+                <textarea id="long-en-@p.Id" class="form-control gb-richtext-compact" asp-for="Input.LongDescriptionEn" rows="3" lang="en-GB"></textarea>
+            </div>
+            <div>
+                <label class="form-label" for="tips-en-@p.Id">@SiteText.Pick("Conseils de dégustation", "Serving suggestions")</label>
+                <textarea id="tips-en-@p.Id" class="form-control gb-richtext-compact" asp-for="Input.UsageTipsEn" rows="2" lang="en-GB"></textarea>
+            </div>
+        </div>
+    </details>
+
+    <div class="gb-ux-savebar">
+        <a class="btn btn-outline-secondary" asp-page="/Miels/Index">@SiteText.Pick("Retour à la liste", "Back to the list")</a>
+        <button type="submit" class="btn btn-warning" id="gb-product-save">@SiteText.Pick("Enregistrer", "Save")</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

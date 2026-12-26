@@ -164,7 +164,7 @@
                     @foreach (var step in setup)
                     {
                         <li class="@(step.Done ? "gb-done" : "")">
-                            <a asp-page="@step.Page" asp-fragment="@step.Fragment">
+                            <a asp-page="@step.Page" asp-route-onglet="@step.Fragment" asp-fragment="@step.Fragment">
                                 <span class="visually-hidden">@(step.Done ? Pick("Terminé : ", "Done: ") : Pick("À faire : ", "To do: "))</span>@step.Label
                             </a>
                         </li>
@@ -176,10 +176,10 @@
                 <summary>@Pick("État de la boutique", "Shop status") <span class="gb-dashboard-badge">@shopStatus</span></summary>
                 <ul class="gb-dashboard-status">
                     <li><a asp-page="/Boutique/Index">@Pick("Boutique", "Shop")</a><span>@shopStatus</span></li>
-                    <li><a asp-page="/Integrations/Index" asp-fragment="paypal">PayPal</a><span>@(Model.PayPalReady ? (Model.PayPal.IsLive ? Pick("Connecté (mode réel)", "Connected (live mode)") : Pick("Connecté (mode test)", "Connected (test mode)")) : Pick("À configurer", "Setup required"))</span></li>
+                    <li><a asp-page="/Integrations/Index" asp-route-onglet="paypal" asp-fragment="paypal">PayPal</a><span>@(Model.PayPalReady ? (Model.PayPal.IsLive ? Pick("Connecté (mode réel)", "Connected (live mode)") : Pick("Connecté (mode test)", "Connected (test mode)")) : Pick("À configurer", "Setup required"))</span></li>
                     <li><a asp-page="/Boutique/Index">@Pick("Livraison", "Delivery")</a><span>@Pick($"{Model.ActiveShippingMethods} mode(s) proposé(s)", $"{Model.ActiveShippingMethods} available delivery option(s)")</span></li>
-                    <li><a asp-page="/Integrations/Index" asp-fragment="colissimo">Colissimo</a><span>@(Model.ColissimoReady ? Pick("Identifiants renseignés", "Credentials entered") : Pick("À configurer si utilisé", "Set up if used"))</span></li>
-                    <li><a asp-page="/Integrations/Index" asp-fragment="facturation">@Pick("Facturation", "Invoicing")</a><span>@(Model.InvoiceReady ? Pick("Complète", "Complete") : Pick("À compléter", "Incomplete"))</span></li>
+                    <li><a asp-page="/Integrations/Index" asp-route-onglet="colissimo" asp-fragment="colissimo">Colissimo</a><span>@(Model.ColissimoReady ? Pick("Identifiants renseignés", "Credentials entered") : Pick("À configurer si utilisé", "Set up if used"))</span></li>
+                    <li><a asp-page="/Integrations/Index" asp-route-onglet="facturation" asp-fragment="facturation">@Pick("Facturation", "Invoicing")</a><span>@(Model.InvoiceReady ? Pick("Complète", "Complete") : Pick("À compléter", "Incomplete"))</span></li>
                 </ul>
             </details>
         </div>

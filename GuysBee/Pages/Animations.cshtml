@@ -21,12 +21,20 @@
 
     <section class="gb-section">
         <div class="gb-container">
+            @if (Model.Workshops.Any(w => w.IsFamilyFriendly))
+            {
+                <p class="gb-family-legend"><span class="gb-family-badge">@(english ? "Family friendly" : "En famille")</span> @(english ? "Activities to enjoy together, children and adults." : "Des activités à partager entre petits et grands.")</p>
+            }
             <div class="gb-workshops-grid">
                 @foreach (var workshop in Model.Workshops)
                 {
-                    <article class="gb-workshop-card">
+                    <article class="gb-workshop-card@(workshop.IsFamilyFriendly ? " gb-workshop-family" : "")">
                         @if (workshop.Media is { } media) { <img src="@MediaUrls.Src(media, 800)" srcset="@MediaUrls.SrcSet(media)" sizes="(min-width: 900px) 50vw, 100vw" alt="@MediaUrls.Alt(media)" loading="lazy" /> }
                         <div class="gb-workshop-body">
+                            @if (workshop.IsFamilyFriendly)
+                            {
+                                <p><span class="gb-family-badge">@(english ? "Family friendly" : "En famille")</span></p>
+                            }
                             <p class="gb-workshop-type">@(workshop.RequiresSuit ? (english ? "Protective suit required" : "Combinaison obligatoire") : (english ? "Group presentation" : "Présentation en groupe"))</p>
                             <h2>@SiteText.Pick(workshop.Name, workshop.NameEn)</h2>
                             <div class="gb-workshop-copy">@Html.Raw(SiteText.Pick(workshop.Description, workshop.DescriptionEn))</div>
@@ -48,6 +56,10 @@
             <section data-gb-session-panel="sessions-@workshop.Id" hidden>
                 <p class="gb-workshops-kicker">@(english ? "Available dates" : "Créneaux disponibles")</p>
                 <h2>@SiteText.Pick(workshop.Name, workshop.NameEn)</h2>
+                @if (workshop.IsFamilyFriendly)
+                {
+                    <p><span class="gb-family-badge">@(english ? "Family friendly" : "En famille")</span></p>
+                }
                 @if (workshop.Sessions.Count == 0) { <p>@(english ? "The next dates are being prepared." : "Les prochaines dates sont en cours de préparation.")</p> }
                 <div class="gb-session-list">
                     @foreach (var session in workshop.Sessions)

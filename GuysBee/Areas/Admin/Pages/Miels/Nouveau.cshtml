@@ -1,0 +1,54 @@
+@page
+@using GuysBee.Services
+@model GuysBee.Areas.Admin.Pages.Miels.NouveauModel
+@{
+    ViewData["Title"] = SiteText.Pick("Ajouter un produit", "Add a product");
+}
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Quelques informations suffisent. La photo et les textes détaillés viennent ensuite, et rien n'apparaît sur le site tant que vous ne le décidez pas.", "A few details are enough. Add the photo and copy afterwards; nothing shows on the website until you decide.")</p>
+    <a class="gb-admin-back" asp-page="/Miels/Index">&larr; @SiteText.Pick("Tous les produits", "All products")</a>
+</header>
+
+<form method="post" id="gb-catalog-create-product" class="gb-admin-card" data-gb-noajax>
+    <div class="row g-3">
+        <div class="col-md-7">
+            <label class="form-label" for="np-name">@SiteText.Pick("Nom du produit", "Product name")</label>
+            <input id="np-name" class="form-control" asp-for="Input.Name" maxlength="120" lang="fr" required placeholder="@SiteText.Pick("Ex. Miel de châtaignier", "E.g. Miel de châtaignier")" />
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="np-cat">@SiteText.Pick("Gamme (rayon)", "Range")</label>
+            <select id="np-cat" class="form-select" asp-for="Input.CategoryId">
+                <option value="">@SiteText.Pick("Aucune", "None")</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id">@SiteText.Pick(c.Name, c.NameEn)</option>
+                }
+            </select>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="np-short">@SiteText.Pick("Description courte", "Short description")</label>
+            <input id="np-short" class="form-control" asp-for="Input.ShortDescription" maxlength="250" lang="fr" required />
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label class="form-label" for="np-var">@SiteText.Pick("Format", "Size")</label>
+            <input id="np-var" class="form-control" asp-for="Pot.Label" maxlength="60" lang="fr" placeholder="@SiteText.Pick("Ex. Pot 500 g", "E.g. Pot 500 g")" />
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label class="form-label" for="np-price">@SiteText.Pick("Prix (€)", "Price (€)")</label>
+            <input id="np-price" class="form-control" asp-for="Pot.Price" inputmode="decimal" pattern="\s*[0-9]+([.,][0-9]{1,2})?\s*" required />
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label class="form-label" for="np-stock">@SiteText.Pick("En stock", "In stock")</label>
+            <input id="np-stock" class="form-control" asp-for="Pot.Stock" type="number" min="0" step="1" inputmode="numeric" />
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label class="form-label" for="np-weight">@SiteText.Pick("Poids du colis (g)", "Parcel weight (g)")</label>
+            <input id="np-weight" class="form-control" asp-for="Pot.Weight" type="number" min="0" step="1" inputmode="numeric" />
+        </div>
+    </div>
+    <div class="gb-ux-savebar">
+        <a class="btn btn-outline-secondary" asp-page="/Miels/Index">@SiteText.Pick("Annuler", "Cancel")</a>
+        <button type="submit" class="btn btn-warning">@SiteText.Pick("Créer le produit", "Create product")</button>
+    </div>
+</form>

@@ -124,7 +124,7 @@ public class IndexModel : PageModel
             TempData["Message"] = SiteText.Pick("Photo retirée du carrousel.", "Photo removed from the carousel.");
         }
         await _db.SaveChangesAsync();
-        return RedirectToPage();
+        return RedirectToPage(new { Filter });
     }
 
     public async Task<IActionResult> OnPostSaveAsync(int id, string? caption, string? alt, string? theme, string? season, MediaStatus status, bool showInHero, string? captionEn = null, string? altEn = null)
@@ -145,14 +145,14 @@ public class IndexModel : PageModel
         m.ShowInHero = showInHero;
         await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick("Photo enregistrée.", "Photo saved.");
-        return RedirectToPage();
+        return RedirectToPage(new { Filter });
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
         await _media.DeleteAsync(id);
         TempData["Message"] = SiteText.Pick("Photo supprimée.", "Photo deleted.");
-        return RedirectToPage();
+        return RedirectToPage(new { Filter });
     }
 
     public async Task<IActionResult> OnPostPublishAllAsync()

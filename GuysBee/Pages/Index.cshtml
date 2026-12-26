@@ -94,6 +94,13 @@
             }
             break;
 
+        case "Equipe":
+            if (Model.Team.Count > 0)
+            {
+                <partial name="_Team" model="@((blockTitle, SiteText.Pick(block.Subtitle, block.SubtitleEn), (IReadOnlyList<GuysBee.Data.Entities.TeamMember>)Model.Team))" />
+            }
+            break;
+
         default:
             <section class="gb-section">
                 <div class="gb-container gb-prose">

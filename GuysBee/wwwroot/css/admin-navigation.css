@@ -1,0 +1,28 @@
+/* Page « Menu du site » : une ligne courte par lien, les champs s'ouvrent dans une fenêtre. */
+
+.gb-admin.theme-modern .gb-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.gb-admin.theme-modern .gb-menu-row .gb-menu-move { flex: none; }
+.gb-admin.theme-modern .gb-menu-row .gb-menu-move-btn { width: 2.75rem; height: 2rem; }
+.gb-admin.theme-modern .gb-menu-row-text { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.gb-admin.theme-modern .gb-menu-row-label { margin-inline-end: .4rem; }
+.gb-admin.theme-modern .gb-menu-row-target { display: block; color: #6b6253; font-size: .88rem; }
+.gb-admin.theme-modern .gb-menu-row-actions { margin-inline-start: auto; }
+.gb-admin.theme-modern .gb-menu-edit { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 6rem; }
+
+/* Un lien masqué reste lisible, et sa fenêtre n'est pas retenue derrière le voile. */
+.gb-admin.theme-modern .gb-menu-entry-off { opacity: 1; border-style: dashed; }
+
+.gb-admin.theme-modern .gb-menu-row-actions .gb-admin-modal { --bs-modal-width: min(34rem, calc(100vw - 1rem)); }
+.gb-admin.theme-modern .gb-admin-modal .gb-menu-visible { white-space: normal; }
+.gb-admin.theme-modern .gb-menu-delete { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--gb-motion-border); }
+.gb-admin.theme-modern .gb-menu-delete .btn { min-height: 2.75rem; }
+
+.gb-admin.theme-modern .gb-menu-add > :is(details, .gb-menu-add-help) { flex: 1 1 100%; margin: 0; }
+.gb-admin.theme-modern .gb-menu-add .btn { min-height: 2.75rem; }
+.gb-admin.theme-modern .gb-menu-unused { margin: 0 0 0 2.5rem; }
+
+@media (max-width: 575.98px) {
+    .gb-admin.theme-modern .gb-menu-entry-child { margin-left: 1rem; }
+    .gb-admin.theme-modern .gb-menu-sub { margin-left: 1rem; padding: .5rem; }
+    .gb-admin.theme-modern .gb-menu-unused { margin-left: 1rem; }
+}

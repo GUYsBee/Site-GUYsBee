@@ -17,10 +17,14 @@ public class IndexModel : PageModel
 [BindProperty] public bool AccountsEnabled { get; set; }
     [BindProperty] public bool HistoryEnabled { get; set; }
     [BindProperty] public List<MethodInput> Methods { get; set; } = new();
-    [BindProperty] public Dictionary<int, decimal?> ZonePrices { get; set; } = new();
-    [BindProperty] public Dictionary<int, decimal?> RatePrices { get; set; } = new();
+    // Saisies reçues en texte : « 4,50 » et « 4.50 » sont acceptés quelle que soit la langue affichée.
+    [BindProperty] public Dictionary<int, string?> ZonePrices { get; set; } = new();
+    [BindProperty] public Dictionary<int, string?> RatePrices { get; set; } = new();
 
     public List<ShippingMethod> ShippingMethods { get; private set; } = new();
+
+    /// <summary>Identifiants des champs dont la saisie n'a pas pu être lue.</summary>
+    public HashSet<string> Invalid { get; } = new();
 
     public class MethodInput
     {
@@ -28,9 +32,45 @@ public class IndexModel : PageModel
         public string Name { get; set; } = "";
         public bool IsActive { get; set; }
         public string? CustomerMessage { get; set; }
-        public decimal? FreeAboveAmount { get; set; }
-        public int PreparationDays { get; set; }
+        public string? FreeAboveAmount { get; set; }
+        public string? PreparationDays { get; set; }
     }
+
+    public static string KindLabel(ShippingKind kind) => kind switch
+    {
+        ShippingKind.Pickup => SiteText.Pick("Retrait sur place", "Collection in person"),
+        ShippingKind.Parcel => SiteText.Pick("Colissimo à domicile", "Colissimo home delivery"),
+        ShippingKind.Relay => SiteText.Pick("Point relais", "Collection point"),
+        _ => SiteText.Pick("Tournée locale", "Local delivery"),
+    };
+
+    /// <summary>Résumé en une ligne des tarifs enregistrés d'un mode de livraison.</summary>
+    public static string PriceSummary(ShippingMethod method)
+    {
+        var prices = method.Zones
+            .SelectMany(z => z.Rates.Count > 0 ? z.Rates.Select(r => (decimal?)r.Price) : new[] { z.FlatPrice })
+            .OfType<decimal>()
+            .ToList();
+        if (method.Kind == ShippingKind.Pickup && method.Zones.Count == 0) prices.Add(0m);
+
+        if (prices.Count == 0) return SiteText.Pick("Aucun tarif indiqué", "No price set");
+        var min = prices.Min();
+        var max = prices.Max();
+        if (max == 0) return SiteText.Pick("Gratuit", "Free");
+
+        var text = min == max
+            ? Euro(min, "0.00")
+            : SiteText.Pick($"de {Euro(min, "0.00")} à {Euro(max, "0.00")}", $"from {Euro(min, "0.00")} to {Euro(max, "0.00")}");
+        if (method.FreeAboveAmount is { } free)
+        {
+            var threshold = Euro(free, free == decimal.Truncate(free) ? "0" : "0.00");
+            text += SiteText.Pick($", offerte dès {threshold}", $", free from {threshold}");
+        }
+        return text;
+    }
+
+    private static string Euro(decimal value, string format) =>
+        SiteText.Pick($"{value.ToString(format)} €", $"€{value.ToString(format)}");
 
     private Task<List<ShippingMethod>> LoadMethodsAsync() =>
         _db.ShippingMethods.AsNoTracking().Include(m => m.Zones).ThenInclude(z => z.Rates)
@@ -47,27 +87,60 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        await SetAsync(ShopKeys.Enabled, ShopEnabled ? "1" : "0");
-        await SetAsync(ShopKeys.AccountsEnabled, AccountsEnabled ? "1" : "0");
-        await SetAsync(ShopKeys.HistoryEnabled, HistoryEnabled ? "1" : "0");
-
         var methods = await _db.ShippingMethods.Include(m => m.Zones).ThenInclude(z => z.Rates).ToListAsync();
+        var errors = new List<string>();
         foreach (var input in Methods)
         {
             var m = methods.FirstOrDefault(x => x.Id == input.Id);
             if (m is null) continue;
+            var label = KindLabel(m.Kind);
+            void Reject(string inputId, string field)
+            {
+                Invalid.Add(inputId);
+                errors.Add($"{label} ({field})");
+            }
+
             if (!string.IsNullOrWhiteSpace(input.Name)) m.Name = input.Name.Trim();
             m.IsActive = input.IsActive;
             m.CustomerMessage = input.CustomerMessage?.Trim();
-            m.FreeAboveAmount = input.FreeAboveAmount is > 0 ? input.FreeAboveAmount : null;
-            m.PreparationDays = Math.Max(input.PreparationDays, 0);
+
+            if (string.IsNullOrWhiteSpace(input.FreeAboveAmount)) m.FreeAboveAmount = null;
+            else if (AdminInput.TryPrice(input.FreeAboveAmount, out var free)) m.FreeAboveAmount = free > 0 ? free : null;
+            else Reject($"m-free-{m.Id}", SiteText.Pick("livraison offerte à partir de", "free delivery from"));
+
+            if (AdminInput.TryCount(input.PreparationDays, out var days)) m.PreparationDays = days;
+            else Reject($"m-prep-{m.Id}", SiteText.Pick("jours de préparation", "preparation days"));
+
             foreach (var z in m.Zones)
             {
-                if (ZonePrices.TryGetValue(z.Id, out var zp) && zp is >= 0) z.FlatPrice = zp;
+                // Un tarif jamais renseigné peut rester vide ; un tarif existant ne peut pas être effacé.
+                if (z.Rates.Count == 0 && ZonePrices.TryGetValue(z.Id, out var zoneText)
+                    && (z.FlatPrice is not null || !string.IsNullOrWhiteSpace(zoneText)))
+                {
+                    if (AdminInput.TryPrice(zoneText, out var zonePrice)) z.FlatPrice = zonePrice;
+                    else Reject($"z-{z.Id}", SiteText.Pick($"tarif {z.Name}", $"{z.Name} price"));
+                }
                 foreach (var r in z.Rates)
-                    if (RatePrices.TryGetValue(r.Id, out var rp) && rp is >= 0) r.Price = rp.Value;
+                {
+                    if (!RatePrices.TryGetValue(r.Id, out var rateText)) continue;
+                    if (AdminInput.TryPrice(rateText, out var ratePrice)) r.Price = ratePrice;
+                    else Reject($"r-{r.Id}", SiteText.Pick($"tarif de {r.MinGrams} à {r.MaxGrams} g", $"price from {r.MinGrams} to {r.MaxGrams} g"));
+                }
             }
         }
+
+        if (errors.Count > 0)
+        {
+            ShippingMethods = await LoadMethodsAsync();
+            TempData["Error"] = SiteText.Pick(
+                $"Rien n'a été enregistré. Merci de vérifier : {string.Join(", ", errors)}. Écrivez les prix comme 4,50 et les jours en chiffres.",
+                $"Nothing was saved. Please check: {string.Join(", ", errors)}. Enter prices like 4.50 and days as whole numbers.");
+            return Page();
+        }
+
+        await SetAsync(ShopKeys.Enabled, ShopEnabled ? "1" : "0");
+        await SetAsync(ShopKeys.AccountsEnabled, AccountsEnabled ? "1" : "0");
+        await SetAsync(ShopKeys.HistoryEnabled, HistoryEnabled ? "1" : "0");
         await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick("Paramètres de la boutique enregistrés.", "Shop settings saved.");
         return RedirectToPage();

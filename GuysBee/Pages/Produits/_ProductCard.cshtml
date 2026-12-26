@@ -20,7 +20,7 @@
             <li class="gb-variant-row">
                 <div class="gb-variant-info">
                     <span class="gb-variant-label">@label</span>
-                    <span class="gb-price">@v.Price.ToString("0.00") €</span>
+                    <partial name="_VariantPrice" model="v" />
                 </div>
                 @if (v.Stock <= 0)
                 {

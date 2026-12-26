@@ -32,7 +32,8 @@ GUY's Bee, 69690 Saint-Julien-sur-Bibost, 06 50 51 12 36, GUYsBee@hotmail.com, I
 ## 4bis. Gammes de produits et menu (session récente)
 - `Category` : `Name` (libellé public), `Slug` (URL), `Description` (introduction), `MenuLabel` (libellé du lien de menu, nul = pas de lien), `SortOrder`.
 - Boutique `/Produits` : barre de gammes si plusieurs gammes utilisées, regroupement par gamme, filtre `?gamme=slug` (404 si inconnue). Cartes dans `Pages/Produits/_ProductCard.cshtml`.
-- Admin `/Admin/Miels` (« Gammes et produits ») : ajout, édition, ordre, suppression (refusée si produits rattachés) des gammes ; `SyncMenuAsync` crée/renomme/supprime le `MenuItem` `/Produits?gamme=slug` selon `MenuLabel`.
+- Admin `/Admin/Miels` : liste (prix et stocks modifiables en une fois), `Edit/{id}` (fiche, un seul bouton Enregistrer), `Nouveau` (ajout) et `Gammes` (ajout, édition, ordre, suppression refusée si produits rattachés ; `SyncMenuAsync` crée/renomme/supprime le `MenuItem` `/Produits?gamme=slug` selon `MenuLabel`).
+- Conventions d'écran admin (`wwwroot/css/admin-ux.css`) : listes courtes, anglais et options rares dans `details.gb-admin-module` avec un `id` (état conservé par `gb-forms.js`), jamais de champ `required` dans un bloc replié, saisie des prix via `AdminInput`.
 - Admin `/Admin/Navigation` : l'adresse de chaque lien est une liste déroulante groupée (pages du site, gammes, pages de contenu) ; une adresse inconnue reste proposée (« Autre : »). Plus de saisie d'URL externe.
 - Admin Photos : jusqu'à 5 photos du carrousel (`MediaAsset.ShowInHero`) ; Accueil : blocs produits liés à une gamme.
 - `DbInitializer` ajoute `Categories.MenuLabel` et `MediaAssets.ShowInHero` par `ALTER TABLE` tant qu'il n'y a pas de migration.
@@ -45,6 +46,13 @@ GUY's Bee, 69690 Saint-Julien-sur-Bibost, 06 50 51 12 36, GUYsBee@hotmail.com, I
 - Anciens `admin-focus.js` et `site-focus.js` supprimés.
 - Bugs corrigés : erreur de syntaxe dans `gb-forms.js` ; balise `<script>` manquante dans les layouts (le chemin s'affichait en texte sur `/Admin/Login`).
 - À vérifier : build après la dernière correction des layouts ; test navigateur (Ctrl+F5) du bouton OK de `/Admin/Miels` ; annulation des `confirm(...)` sur les formulaires interceptés.
+
+## 4quater. Équipe, newsletter, promotions, famille (session du 26/12/2026)
+- Entités `TeamMember` et `NewsletterSubscriber` (`Data/Entities/CommunityEntities.cs`), champs `Promo*` sur `ProductVariant`, `Workshop.IsFamilyFriendly` ; colonnes et tables créées par `DbInitializer`.
+- Ajouts faits une seule fois (clés `content.*` dans `SiteSettings`) : échantillon de miel dans le parrainage, bloc d'accueil `Equipe`, lien de menu `/Promotions`.
+- Ne pas trier par prix en SQL (`OrderBy(v => v.Price)`) : sous SQLite avec la culture française, la requête échoue. Trier en mémoire.
+- Vérifié par des requêtes HTTP sur une copie de la base et sur une base neuve. Non testé : envoi réel vers un service d'e-mail.
+- Reste à faire : ajouter un paragraphe « newsletter » à la page Confidentialité.
 
 ## 5. Limites de l'agent et points non vérifiés
 - Aucun terminal ni outil Git : **aucun build, aucun test, aucun `git push` n'a été exécuté par l'agent**. Rien n'est validé par compilation.

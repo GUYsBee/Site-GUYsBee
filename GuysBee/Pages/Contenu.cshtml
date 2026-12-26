@@ -11,3 +11,7 @@
     <h1>@title</h1>
     @Html.Raw(content)
 </article>
+@if (Model.Team.Count > 0)
+{
+    <partial name="_Team" model="@((GuysBee.Services.SiteText.Pick("L'équipe", "Our team"), "", (IReadOnlyList<GuysBee.Data.Entities.TeamMember>)Model.Team))" />
+}

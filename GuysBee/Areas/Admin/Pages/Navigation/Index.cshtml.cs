@@ -33,6 +33,23 @@ public class IndexModel : PageModel
         .Where(i => i.ParentId == id)
         .OrderBy(i => i.SortOrder).ThenBy(i => i.Id).ToList();
 
+    /// <summary>Titres sous lesquels un lien peut être rangé. Le menu des produits est écarté quand les gammes le remplissent.</summary>
+    public List<MenuItem> ParentChoices(int? itemId = null, int? currentParentId = null) => TopLevel(false)
+        .Where(p => p.Id != itemId && (Ranges.Count == 0 || !IsProductsParent(p) || p.Id == currentParentId))
+        .ToList();
+
+    /// <summary>Destination d'un lien, en mots simples.</summary>
+    public string DestinationText(MenuItem m)
+    {
+        if (IsProductsParent(m)) return SiteText.Pick("Ouvre : la boutique", "Opens: the shop");
+        var url = (m.Url ?? string.Empty).Trim();
+        var known = Links.FirstOrDefault(l => string.Equals(l.Url, url, StringComparison.OrdinalIgnoreCase));
+        if (known.Label is not null) return SiteText.Pick($"Ouvre : {known.Label}", $"Opens: {known.Label}");
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
+            return SiteText.Pick($"Ouvre un autre site : {uri.Host}", $"Opens another website: {uri.Host}");
+        return SiteText.Pick($"Ouvre l'adresse : {url}", $"Opens the address: {url}");
+    }
+
     public async Task OnGetAsync()
     {
         Items = await _db.MenuItems.AsNoTracking().OrderBy(m => m.IsFooter).ThenBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
@@ -49,6 +66,8 @@ public class IndexModel : PageModel
         Links.Add((sitePages, "Contact", "/Contact"));
         Links.Add((sitePages, SiteText.Pick("Parrainer une ruche", "Sponsor a hive"), "/Parrainage"));
         Links.Add((sitePages, SiteText.Pick("Animations", "Workshops"), "/Animations"));
+        Links.Add((sitePages, SiteText.Pick("Promotions", "Offers"), "/Promotions"));
+        Links.Add((sitePages, "Newsletter", "/Newsletter"));
         foreach (var c in Ranges)
             Links.Add((SiteText.Pick("Gammes de produits", "Product ranges"), SiteText.Pick(c.Name, c.NameEn), "/Produits?gamme=" + c.Slug));
         foreach (var p in await _db.ContentPages.AsNoTracking().OrderBy(p => p.Title).ToListAsync())

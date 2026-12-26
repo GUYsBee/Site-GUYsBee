@@ -51,6 +51,8 @@ public static class HistoryUi
         nameof(ContactMessage) => SiteText.Pick("Message de contact", "Contact message"),
         nameof(EmailTemplate) => SiteText.Pick("Modèle d'e-mail", "Email template"),
         nameof(CustomerProfile) => SiteText.Pick("Profil client", "Customer profile"),
+        nameof(TeamMember) => SiteText.Pick("Membre de l'équipe", "Team member"),
+        nameof(NewsletterSubscriber) => SiteText.Pick("Inscrit à la newsletter", "Newsletter subscriber"),
         _ => value
     };
 
@@ -59,6 +61,29 @@ public static class HistoryUi
     // The shared release notes remain the source of the French text. New notes fall back to French until translated here.
     private static readonly Dictionary<string, string> EnglishReleases = new(StringComparer.Ordinal)
     {
+        ["Équipe, newsletter, promotions et famille"] = "Team, newsletter, offers and family activities",
+        ["Une touche plus personnelle et de nouveaux outils pour fidéliser, tous réglables depuis l'administration."] =
+            "A more personal touch and new ways to keep in touch, all managed from the admin area.",
+        ["Photos de l'équipe sur l'accueil et sur la page « L'exploitation »."] =
+            "Team photos on the homepage and on ‘The farm’ page.",
+        ["Animations à faire en famille mises en avant."] = "Family-friendly activities are highlighted.",
+        ["Parrainage : un petit échantillon de miel s'ajoute au nom sur la ruche."] =
+            "Sponsorship: a small honey sample comes with your name on the hive.",
+        ["Newsletter : inscription sur le site, liste des inscrits et export pour l'envoi."] =
+            "Newsletter: sign-up on the site, subscriber list and export for sending.",
+        ["Page Promotions : prix réduits selon la saison ou le stock, appliqués au panier."] =
+            "Offers page: seasonal or stock-based prices, applied to the basket.",
+
+        ["Une administration plus simple"] = "A simpler admin area",
+        ["Des écrans plus courts : on voit d'abord l'essentiel, le reste se déplie quand on en a besoin."] =
+            "Shorter screens: the essentials come first and the rest opens when you need it.",
+        ["Produits : prix et stocks modifiables depuis la liste, une page par produit et un ajout en quelques champs."] =
+            "Products: edit prices and stock from the list, with one page per product and a short form to add one.",
+        ["Menu du site, boutique, paiement et livraison présentés en résumés, à ouvrir pour modifier."] =
+            "Site menu, shop, payments and delivery are shown as summaries you open to edit.",
+        ["Version anglaise repliée partout, photos et annonce réorganisées."] =
+            "English fields are folded away everywhere, and photos and announcements are reorganised.",
+
         ["Historique et dernières retouches"] = "History and finishing touches",
         ["Suivi des modifications faites en administration, photos du calendrier et filtre rapide sur « Où nous trouver »."] =
             "Track changes made in the admin area, see calendar photos and quickly filter ‘Where to find us’.",

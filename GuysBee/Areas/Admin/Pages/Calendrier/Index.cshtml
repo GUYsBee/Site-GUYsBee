@@ -34,9 +34,9 @@
                     <label class="form-label" for="ph-@e.Id">@SiteText.Pick("Photo du mois (facultatif)", "Photo of the month (optional)")</label>
                     <input id="ph-@e.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-3" />
                     <div class="row g-3">
-                        <div class="col-lg-6">
-                            <fieldset class="gb-admin-fieldset h-100">
-                                <legend class="h6">@SiteText.Pick("Contenu en français", "French content")</legend>
+                        <div class="col-12">
+                            <fieldset class="gb-admin-fieldset">
+                                <legend class="h6">@SiteText.Pick("Ce mois-ci", "This month")</legend>
                                 <label class="form-label" for="ti-@e.Id">@SiteText.Pick("Titre", "Title")</label>
                                 <input id="ti-@e.Id" name="title" class="form-control mb-2" value="@e.Title" lang="fr" maxlength="150" required />
                                 <label class="form-label" for="b-@e.Id">@SiteText.Pick("Les abeilles", "What the bees do")</label>
@@ -45,16 +45,18 @@
                                 <textarea id="k-@e.Id" name="whatBeekeeperDoes" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="5">@e.WhatBeekeeperDoes</textarea>
                             </fieldset>
                         </div>
-                        <div class="col-lg-6">
-                            <fieldset class="gb-admin-fieldset h-100">
-                                <legend class="h6">@SiteText.Pick("Contenu en anglais (facultatif)", "English content (optional)")</legend>
+                        <div class="col-12">
+                            <details class="gb-admin-module" id="gb-calendar-english-@e.Id">
+                                <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                                <div class="gb-admin-module-content">
                                 <label class="form-label" for="ti-en-@e.Id">@SiteText.Pick("Titre", "Title")</label>
                                 <input id="ti-en-@e.Id" name="titleEn" class="form-control mb-2" value="@e.TitleEn" lang="en-GB" maxlength="150" />
                                 <label class="form-label" for="b-en-@e.Id">@SiteText.Pick("Les abeilles", "What the bees do")</label>
                                 <textarea id="b-en-@e.Id" name="whatBeesDoEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="5">@e.WhatBeesDoEn</textarea>
                                 <label class="form-label mt-2" for="k-en-@e.Id">@SiteText.Pick("L'apiculteur", "What the beekeeper does")</label>
                                 <textarea id="k-en-@e.Id" name="whatBeekeeperDoesEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="5">@e.WhatBeekeeperDoesEn</textarea>
-                            </fieldset>
+                                                                </div>
+                                                            </details>
                         </div>
                     </div>
                     <div class="form-check mt-3">

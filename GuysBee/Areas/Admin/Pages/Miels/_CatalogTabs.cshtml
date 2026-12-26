@@ -1,0 +1,9 @@
+@using GuysBee.Services
+@{
+    var current = ViewContext.RouteData.Values["page"] as string ?? "";
+    var onRanges = current.EndsWith("/Gammes", StringComparison.OrdinalIgnoreCase);
+}
+<nav class="nav nav-tabs gb-ux-tabs" aria-label="@SiteText.Pick("Catalogue", "Catalogue")">
+    <a class="nav-link @(onRanges ? "" : "active")" aria-current="@(onRanges ? null : "page")" asp-page="/Miels/Index">@SiteText.Pick("Mes produits", "My products")</a>
+    <a class="nav-link @(onRanges ? "active" : "")" aria-current="@(onRanges ? "page" : null)" asp-page="/Miels/Gammes">@SiteText.Pick("Gammes (rayons)", "Ranges")</a>
+</nav>

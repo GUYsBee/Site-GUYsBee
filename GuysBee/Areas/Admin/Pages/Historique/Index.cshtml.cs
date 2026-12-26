@@ -54,9 +54,13 @@ public class IndexModel : PageModel
         Tab = Tab == "journal" ? "journal" : "evolutions";
 
         Releases = ChangeLog.Releases
-            .Select(r => string.IsNullOrWhiteSpace(Category)
-                ? r
-                : r with { Items = r.Items.Where(i => i.Category == Category).ToList() })
+            .Select(r => r with
+            {
+                // Les notes techniques restent disponibles par le filtre, mais n'encombrent pas la vue courante.
+                Items = r.Items.Where(i => string.IsNullOrWhiteSpace(Category)
+                    ? i.Category != ChangeLog.Tech
+                    : i.Category == Category).ToList()
+            })
             .Where(r => r.Items.Count > 0)
             .ToList();
 

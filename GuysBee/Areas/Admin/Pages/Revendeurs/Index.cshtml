@@ -26,10 +26,8 @@
         <input id="new-cp" name="postalCode" class="form-control mb-2" maxlength="10" />
         <label class="form-label" for="new-city">@SiteText.Pick("Ville", "Town or city")</label>
         <input id="new-city" name="city" class="form-control mb-2" maxlength="100" />
-        <label class="form-label" for="new-schedule">@SiteText.Pick("Horaires (français)", "Opening hours (French)")</label>
+        <label class="form-label" for="new-schedule">@SiteText.Pick("Horaires", "Opening hours")</label>
         <input id="new-schedule" name="schedule" class="form-control mb-2" maxlength="200" lang="fr" />
-        <label class="form-label" for="new-schedule-en">@SiteText.Pick("Horaires (anglais, facultatif)", "Opening hours (English, optional)")</label>
-        <input id="new-schedule-en" name="scheduleEn" class="form-control mb-2" maxlength="200" lang="en-GB" />
         <label class="form-label" for="new-phone">@SiteText.Pick("Téléphone", "Phone number")</label>
         <input id="new-phone" name="phone" class="form-control mb-2" maxlength="30" />
         <label class="form-label" for="new-map">@SiteText.Pick("Lien Google Maps", "Google Maps link")</label>
@@ -37,10 +35,17 @@
         <p class="gb-admin-help"><a href="https://www.google.com/maps" target="_blank" rel="noopener">@SiteText.Pick("Ouvrir Google Maps", "Open Google Maps")</a> — @SiteText.Pick("Cherchez le lieu, cliquez sur « Partager », puis sur « Copier le lien » et collez-le ici.", "Find the location, select ‘Share’, then ‘Copy link’, and paste it here.")</p>
         <label class="form-label" for="new-photo">@SiteText.Pick("Photo (JPG, PNG ou WebP)", "Photo (JPG, PNG or WebP)")</label>
         <input id="new-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-        <label class="form-label" for="new-details">@SiteText.Pick("Précisions (français)", "Additional details (French)")</label>
+        <label class="form-label" for="new-details">@SiteText.Pick("Précisions", "Additional details")</label>
         <textarea id="new-details" name="details" class="form-control mb-2" lang="fr" rows="2"></textarea>
-        <label class="form-label" for="new-details-en">@SiteText.Pick("Précisions (anglais, facultatif)", "Additional details (English, optional)")</label>
-        <textarea id="new-details-en" name="detailsEn" class="form-control mb-2" lang="en-GB" rows="2"></textarea>
+        <details class="gb-admin-module mb-2" id="gb-stockist-english-new">
+            <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+            <div class="gb-admin-module-content">
+                <label class="form-label" for="new-schedule-en">@SiteText.Pick("Horaires", "Opening hours")</label>
+                <input id="new-schedule-en" name="scheduleEn" class="form-control mb-2" maxlength="200" lang="en-GB" />
+                <label class="form-label" for="new-details-en">@SiteText.Pick("Précisions", "Additional details")</label>
+                <textarea id="new-details-en" name="detailsEn" class="form-control" lang="en-GB" rows="2"></textarea>
+            </div>
+        </details>
         <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Ajouter", "Add")</button>
     </form>
         </div>
@@ -67,10 +72,8 @@
             <input id="c-@s.Id" name="postalCode" class="form-control mb-2" value="@s.PostalCode" maxlength="10" />
             <label class="form-label" for="v-@s.Id">@SiteText.Pick("Ville", "Town or city")</label>
             <input id="v-@s.Id" name="city" class="form-control mb-2" value="@s.City" maxlength="100" />
-            <label class="form-label" for="s-@s.Id">@SiteText.Pick("Horaires (français)", "Opening hours (French)")</label>
+            <label class="form-label" for="s-@s.Id">@SiteText.Pick("Horaires", "Opening hours")</label>
             <input id="s-@s.Id" name="schedule" class="form-control mb-2" value="@s.Schedule" maxlength="200" lang="fr" />
-            <label class="form-label" for="s-en-@s.Id">@SiteText.Pick("Horaires (anglais, facultatif)", "Opening hours (English, optional)")</label>
-            <input id="s-en-@s.Id" name="scheduleEn" class="form-control mb-2" value="@s.ScheduleEn" maxlength="200" lang="en-GB" />
             <label class="form-label" for="p-@s.Id">@SiteText.Pick("Téléphone", "Phone number")</label>
             <input id="p-@s.Id" name="phone" class="form-control mb-2" value="@s.Phone" maxlength="30" />
             <label class="form-label" for="m-@s.Id">@SiteText.Pick("Lien Google Maps", "Google Maps link")</label>
@@ -85,10 +88,17 @@
             }
             <label class="form-label" for="ph-@s.Id">@SiteText.Pick("Photo (JPG, PNG ou WebP)", "Photo (JPG, PNG or WebP)")</label>
             <input id="ph-@s.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-            <label class="form-label" for="x-@s.Id">@SiteText.Pick("Précisions (français)", "Additional details (French)")</label>
+            <label class="form-label" for="x-@s.Id">@SiteText.Pick("Précisions", "Additional details")</label>
             <textarea id="x-@s.Id" name="details" class="form-control mb-2" lang="fr" rows="2">@s.Details</textarea>
-            <label class="form-label" for="x-en-@s.Id">@SiteText.Pick("Précisions (anglais, facultatif)", "Additional details (English, optional)")</label>
-            <textarea id="x-en-@s.Id" name="detailsEn" class="form-control mb-2" lang="en-GB" rows="2">@s.DetailsEn</textarea>
+            <details class="gb-admin-module mb-2" id="gb-stockist-english-@s.Id">
+                <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                <div class="gb-admin-module-content">
+                    <label class="form-label" for="s-en-@s.Id">@SiteText.Pick("Horaires", "Opening hours")</label>
+                    <input id="s-en-@s.Id" name="scheduleEn" class="form-control mb-2" value="@s.ScheduleEn" maxlength="200" lang="en-GB" />
+                    <label class="form-label" for="x-en-@s.Id">@SiteText.Pick("Précisions", "Additional details")</label>
+                    <textarea id="x-en-@s.Id" name="detailsEn" class="form-control" lang="en-GB" rows="2">@s.DetailsEn</textarea>
+                </div>
+            </details>
             <div class="form-check mb-2">
                 <input id="act-@s.Id" name="isActive" type="checkbox" value="true" class="form-check-input" checked="@s.IsActive" />
                 <input type="hidden" name="isActive" value="false" />

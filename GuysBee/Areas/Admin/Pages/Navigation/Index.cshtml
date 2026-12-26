@@ -5,17 +5,74 @@
 @{
     ViewData["Title"] = SiteText.Pick("Menu du site", "Site menu");
 }
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-navigation.css" asp-append-version="true" />
+}
 <header class="gb-admin-head gb-admin-section-head">
     <h1>@ViewData["Title"]</h1>
-    <p class="gb-admin-help">@SiteText.Pick("Les liens d'un menu déroulant sont en retrait sous son titre. Utilisez les flèches pour changer l'ordre et « Placé dans » pour déplacer un lien sous un titre.", "Drop-down links are indented under their heading. Use the arrows to change the order and ‘Place under’ to move a link under a heading.")</p>
+    <p class="gb-admin-help">@SiteText.Pick("Les flèches changent l'ordre des liens. Touchez « Modifier » pour changer un texte, la page ouverte ou masquer un lien. Les liens d'un menu déroulant sont décalés sous leur titre.", "The arrows change the order of the links. Select ‘Edit’ to change the text or the destination, or to hide a link. Drop-down links are indented under their heading.")</p>
 </header>
 
 @foreach (var footer in new[] { false, true })
 {
     var top = Model.TopLevel(footer);
+    var prefix = footer ? "new-footer" : "new";
+    var createId = footer ? "gb-menu-create-footer" : "gb-menu-create";
     <section class="gb-admin-card">
         <h2>@(footer ? SiteText.Pick("Bas de page", "Footer") : SiteText.Pick("Menu principal", "Main menu"))</h2>
         <p class="gb-admin-help">@(footer ? SiteText.Pick("Liens affichés tout en bas de chaque page.", "Links shown at the bottom of every page.") : SiteText.Pick("Liens affichés en haut du site, dans l'ordre ci-dessous.", "Links shown at the top of the site in the order below."))</p>
+
+        <details class="gb-admin-module gb-admin-module-create gb-ux-fold" id="@createId">
+            <summary>@(footer ? SiteText.Pick("+ Ajouter un lien en bas de page", "+ Add a footer link") : SiteText.Pick("+ Ajouter un lien au menu principal", "+ Add a main menu link"))</summary>
+            <form method="post" asp-page-handler="Add" class="gb-menu-form gb-menu-add gb-admin-module-content">
+                <input type="hidden" name="isFooter" value="@(footer ? "true" : "false")" />
+                <div class="gb-menu-field">
+                    <label for="@(prefix)-label">@SiteText.Pick("Texte du lien", "Link text (French)")</label>
+                    <input id="@(prefix)-label" name="label" class="form-control" placeholder="@SiteText.Pick("Ex. Actualités", "E.g. Actualités")" lang="fr" maxlength="60" aria-required="true" />
+                </div>
+                <div class="gb-menu-field">
+                    <label for="@(prefix)-url">@SiteText.Pick("Page ouverte", "Destination page")</label>
+                    <select id="@(prefix)-url" name="url" class="form-select">
+                        @foreach (var g in Model.Links.GroupBy(l => l.Group))
+                        {
+                            <optgroup label="@g.Key">
+                                @foreach (var l in g)
+                                {
+                                    <option value="@l.Url">@l.Label</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                </div>
+                @if (!footer)
+                {
+                    <div class="gb-menu-field">
+                        <label for="new-parent">@SiteText.Pick("Placé dans", "Place under")</label>
+                        <select id="new-parent" name="parentId" class="form-select" aria-describedby="new-parent-help">
+                            <option value="">@SiteText.Pick("Menu principal (en haut)", "Main menu (top)")</option>
+                            @foreach (var p in Model.ParentChoices())
+                            {
+                                <option value="@p.Id">@SiteText.Pick($"Sous « {p.Label} »", $"Under ‘{SiteText.Pick(p.Label, p.LabelEn)}’")</option>
+                            }
+                        </select>
+                    </div>
+                    <p class="gb-admin-help gb-menu-add-help" id="new-parent-help">@SiteText.Pick("Pour créer un menu déroulant, ajoutez d'abord son titre, puis placez les autres liens dedans.", "To create a drop-down menu, add its heading first, then place the other links under it.")</p>
+                }
+                <details class="gb-admin-module" id="@(createId)-en">
+                    <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                    <div class="gb-admin-module-content">
+                        <div class="gb-menu-field">
+                            <label for="@(prefix)-label-en">@SiteText.Pick("Texte du lien en anglais", "Link text (English)")</label>
+                            <input id="@(prefix)-label-en" name="labelEn" class="form-control" placeholder="@SiteText.Pick("Ex. News", "E.g. News")" lang="en-GB" maxlength="60" />
+                        </div>
+                    </div>
+                </details>
+                <div class="gb-menu-actions">
+                    <button type="submit" id="@(prefix)-submit" class="btn btn-warning">@SiteText.Pick("Ajouter le lien", "Add link")</button>
+                </div>
+            </form>
+        </details>
+
         @if (top.Count == 0)
         {
             <p class="gb-admin-help">@SiteText.Pick("Aucun lien pour le moment.", "There are no links yet.")</p>
@@ -41,34 +98,55 @@
                                 {
                                     var c = Model.Ranges[r];
                                     var rangeName = SiteText.Pick(c.Name, c.NameEn);
+                                    var rangeLabel = string.IsNullOrWhiteSpace(c.MenuLabel) ? c.Name : c.MenuLabel;
                                     <li class="gb-menu-sub-item">
-                                        <form method="post" asp-page-handler="SaveRange" class="gb-menu-form">
-                                            <input type="hidden" name="id" value="@c.Id" />
-                                            <div class="gb-menu-move" role="group" aria-label="@SiteText.Pick("Changer l'ordre", "Change order")">
-                                                <button type="submit" asp-page-handler="MoveRange" name="direction" value="-1" formnovalidate class="gb-menu-move-btn" aria-label="@SiteText.Pick($"Monter « {rangeName} »", $"Move ‘{rangeName}’ up")" disabled="@(r == 0)">&#9650;</button>
-                                                <button type="submit" asp-page-handler="MoveRange" name="direction" value="1" formnovalidate class="gb-menu-move-btn" aria-label="@SiteText.Pick($"Descendre « {rangeName} »", $"Move ‘{rangeName}’ down")" disabled="@(r == Model.Ranges.Count - 1)">&#9660;</button>
+                                        <div class="gb-menu-row">
+                                            <form method="post" asp-page-handler="MoveRange" class="gb-menu-move">
+                                                <input type="hidden" name="id" value="@c.Id" />
+                                                <button type="submit" id="gb-menu-range-up-@c.Id" name="direction" value="-1" class="gb-menu-move-btn" aria-label="@SiteText.Pick($"Monter « {rangeName} »", $"Move ‘{rangeName}’ up")" title="@SiteText.Pick("Monter", "Move up")" disabled="@(r == 0)">&#9650;</button>
+                                                <button type="submit" id="gb-menu-range-down-@c.Id" name="direction" value="1" class="gb-menu-move-btn" aria-label="@SiteText.Pick($"Descendre « {rangeName} »", $"Move ‘{rangeName}’ down")" title="@SiteText.Pick("Descendre", "Move down")" disabled="@(r == Model.Ranges.Count - 1)">&#9660;</button>
+                                            </form>
+                                            <div class="gb-menu-row-text">
+                                                <strong class="gb-menu-row-label" lang="fr">@rangeLabel</strong>
+                                                <span class="gb-menu-row-target">@SiteText.Pick($"Ouvre : la gamme {c.Name}", $"Opens: the {rangeName} range")</span>
                                             </div>
-                                            <div class="gb-menu-field">
-                                                <label for="range-@c.Id">@SiteText.Pick($"Texte français (gamme : {rangeName})", $"French label (range: {rangeName})")</label>
-                                                <input id="range-@c.Id" name="menuLabel" class="form-control" value="@(c.MenuLabel ?? c.Name)" lang="fr" maxlength="60" />
+                                            <div class="gb-menu-row-actions">
+                                                <gb-edit-popup id="gb-menu-range-edit-@c.Id" label="@SiteText.Pick("Modifier", "Edit")" heading="@rangeName" form-id="gb-menu-range-form-@c.Id" button-class="btn btn-outline-dark gb-menu-edit">
+                                                    <form id="gb-menu-range-form-@c.Id" method="post" asp-page-handler="SaveRange" class="gb-ux-stack">
+                                                        <input type="hidden" name="id" value="@c.Id" />
+                                                        <div class="gb-menu-field">
+                                                            <label for="range-@c.Id">@SiteText.Pick("Texte dans le menu", "Menu text (French)")</label>
+                                                            <input id="range-@c.Id" name="menuLabel" class="form-control" value="@(c.MenuLabel ?? c.Name)" lang="fr" maxlength="60" aria-describedby="range-help-@c.Id" />
+                                                            <p class="gb-admin-help" id="range-help-@c.Id">@SiteText.Pick("Laissez vide pour reprendre le nom de la gamme.", "Leave empty to use the range name.")</p>
+                                                        </div>
+                                                        <details class="gb-admin-module" id="gb-menu-range-en-@c.Id">
+                                                            <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                                                            <div class="gb-admin-module-content">
+                                                                <div class="gb-menu-field">
+                                                                    <label for="range-en-@c.Id">@SiteText.Pick("Texte dans le menu en anglais", "Menu text (English)")</label>
+                                                                    <input id="range-en-@c.Id" name="menuLabelEn" class="form-control" value="@(c.MenuLabelEn ?? c.NameEn)" lang="en-GB" maxlength="60" />
+                                                                </div>
+                                                            </div>
+                                                        </details>
+                                                    </form>
+                                                </gb-edit-popup>
                                             </div>
-                                            <div class="gb-menu-field">
-                                                <label for="range-en-@c.Id">@SiteText.Pick("Texte anglais (facultatif)", "English label (optional)")</label>
-                                                <input id="range-en-@c.Id" name="menuLabelEn" class="form-control" value="@(c.MenuLabelEn ?? c.NameEn)" lang="en-GB" maxlength="60" />
-                                            </div>
-                                            <div class="gb-menu-actions">
-                                                <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Enregistrer", "Save")</button>
-                                            </div>
-                                        </form>
+                                        </div>
                                     </li>
                                 }
                             </ul>
                         </div>
                     </li>
                 }
-                else if (children.Count > 0)
+                if (children.Count > 0)
                 {
-                    @for (var k = 0; k < children.Count; k++)
+                    if (Model.IsProductsParent(m) && Model.Ranges.Count > 0)
+                    {
+                        <li class="gb-menu-sub-wrap">
+                            <p class="gb-admin-help gb-menu-unused">@SiteText.Pick("Les liens ci-dessous n'apparaissent pas sur le site : les gammes de produits prennent leur place. Ouvrez « Modifier » pour les placer ailleurs.", "The links below do not appear on the site: the product ranges take their place. Open ‘Edit’ to move them elsewhere.")</p>
+                        </li>
+                    }
+                    for (var k = 0; k < children.Count; k++)
                     {
                         <partial name="_MenuRow" model="new MenuRowModel(Model, children[k], k, children.Count, true)" />
                     }
@@ -77,55 +155,3 @@
         </ol>
     </section>
 }
-
-<section class="gb-admin-card">
-    <h2>@SiteText.Pick("Ajouter un lien", "Add a link")</h2>
-    <p class="gb-admin-help">@SiteText.Pick("Choisissez le texte du lien, la page qu'il ouvre et son emplacement. Pour créer un menu déroulant, ajoutez d'abord son titre, puis placez les liens sous celui-ci.", "Choose the link text, destination and location. To create a drop-down menu, add its heading first, then place links under it.")</p>
-    <details class="gb-admin-module gb-admin-module-create" id="gb-menu-create">
-        <summary>@SiteText.Pick("Nouveau lien", "New link")</summary>
-    <form method="post" asp-page-handler="Add" class="gb-menu-form gb-menu-add gb-admin-module-content">
-        <div class="gb-menu-field">
-            <label for="new-label">@SiteText.Pick("Texte français", "French label")</label>
-            <input id="new-label" name="label" class="form-control" placeholder="@SiteText.Pick("Ex. Actualités", "E.g. Actualités")" lang="fr" maxlength="60" required />
-        </div>
-        <div class="gb-menu-field">
-            <label for="new-label-en">@SiteText.Pick("Texte anglais (facultatif)", "English label (optional)")</label>
-            <input id="new-label-en" name="labelEn" class="form-control" placeholder="@SiteText.Pick("Ex. News", "E.g. News")" lang="en-GB" maxlength="60" />
-        </div>
-        <div class="gb-menu-field">
-            <label for="new-url">@SiteText.Pick("Page ouverte", "Destination page")</label>
-            <select id="new-url" name="url" class="form-select">
-                @foreach (var g in Model.Links.GroupBy(l => l.Group))
-                {
-                    <optgroup label="@g.Key">
-                        @foreach (var l in g)
-                        {
-                            <option value="@l.Url">@l.Label</option>
-                        }
-                    </optgroup>
-                }
-            </select>
-        </div>
-        <div class="gb-menu-field">
-            <label for="new-footer">@SiteText.Pick("Emplacement", "Location")</label>
-            <select id="new-footer" name="isFooter" class="form-select">
-                <option value="false">@SiteText.Pick("Menu principal (en haut)", "Main menu (top)")</option>
-                <option value="true">@SiteText.Pick("Bas de page", "Footer")</option>
-            </select>
-        </div>
-        <div class="gb-menu-field">
-            <label for="new-parent">@SiteText.Pick("Placé dans (menu principal)", "Place under (main menu)")</label>
-            <select id="new-parent" name="parentId" class="form-select">
-                <option value="">@SiteText.Pick("Au premier niveau", "Top level")</option>
-                @foreach (var p in Model.TopLevel(false))
-                {
-                    <option value="@p.Id">@SiteText.Pick($"Sous « {p.Label} »", $"Under ‘{SiteText.Pick(p.Label, p.LabelEn)}’")</option>
-                }
-            </select>
-        </div>
-        <div class="gb-menu-actions">
-            <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Ajouter le lien", "Add link")</button>
-        </div>
-    </form>
-    </details>
-</section>

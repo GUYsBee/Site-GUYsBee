@@ -38,7 +38,7 @@
                 <li>
                     <span>@SiteText.Pick(v.Label, v.LabelEn)</span>
                     <span>
-                        <span class="gb-price">@v.Price.ToString("0.00") €</span>
+                        <partial name="_VariantPrice" model="v" />
                         @if (v.Stock <= 0)
                         {
                             <span class="gb-tag gb-tag-out">@SiteText.Pick("Momentanément indisponible", "Temporarily unavailable")</span>

@@ -13,6 +13,7 @@ public class ContenuModel : PageModel
     public ContenuModel(AppDbContext db) => _db = db;
 
     public ContentPage PageData { get; private set; } = null!;
+    public List<TeamMember> Team { get; private set; } = new();
 
     public async Task<IActionResult> OnGetAsync(string slug)
     {
@@ -22,6 +23,9 @@ public class ContenuModel : PageModel
             .FirstOrDefaultAsync(p => p.Slug == slug && p.IsPublished);
         if (page is null) return NotFound();
         PageData = page;
+        if (page.Key == "histoire")
+            Team = await _db.TeamMembers.AsNoTracking().Include(m => m.Media)
+                .Where(m => m.IsVisible).OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
         return Page();
     }
 }

@@ -32,7 +32,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostSaveWorkshopAsync(int id, string name, string? nameEn, string? description,
         string? descriptionEn, string? conditions, string? conditionsEn, decimal price, bool requiresSuit,
-        bool isVisible, IFormFile? photo, bool removePhoto)
+        bool isVisible, IFormFile? photo, bool removePhoto, bool isFamilyFriendly)
     {
         var workshop = await _db.Workshops.FindAsync(id);
         if (workshop is null) return NotFound();
@@ -49,6 +49,7 @@ public class IndexModel : PageModel
         workshop.ConditionsEn = NullIfWhite(conditionsEn);
         workshop.Price = price;
         workshop.RequiresSuit = requiresSuit;
+        workshop.IsFamilyFriendly = isFamilyFriendly;
         workshop.IsVisible = isVisible;
         if (removePhoto) workshop.MediaId = null;
         if (photo is { Length: > 0 })

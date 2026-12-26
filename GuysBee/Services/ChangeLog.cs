@@ -14,6 +14,24 @@ public static class ChangeLog
 
     public static readonly IReadOnlyList<ChangeRelease> Releases = new List<ChangeRelease>
     {
+        new("Équipe, newsletter, promotions et famille", new DateOnly(2026, 12, 26),
+            "Une touche plus personnelle et de nouveaux outils pour fidéliser, tous réglables depuis l'administration.",
+            new ChangeItem[]
+            {
+                new(Public, "Photos de l'équipe sur l'accueil et sur la page « L'exploitation »."),
+                new(Public, "Animations à faire en famille mises en avant."),
+                new(Public, "Parrainage : un petit échantillon de miel s'ajoute au nom sur la ruche."),
+                new(Admin, "Newsletter : inscription sur le site, liste des inscrits et export pour l'envoi."),
+                new(Shop, "Page Promotions : prix réduits selon la saison ou le stock, appliqués au panier.")
+            }),
+        new("Une administration plus simple", new DateOnly(2026, 12, 26),
+            "Des écrans plus courts : on voit d'abord l'essentiel, le reste se déplie quand on en a besoin.",
+            new ChangeItem[]
+            {
+                new(Admin, "Produits : prix et stocks modifiables depuis la liste, une page par produit et un ajout en quelques champs."),
+                new(Admin, "Menu du site, boutique, paiement et livraison présentés en résumés, à ouvrir pour modifier."),
+                new(Admin, "Version anglaise repliée partout, photos et annonce réorganisées.")
+            }),
         new("Historique et dernières retouches", new DateOnly(2026, 11, 14),
             "Suivi des modifications faites en administration, photos du calendrier et filtre rapide sur « Où nous trouver ».",
             new ChangeItem[]

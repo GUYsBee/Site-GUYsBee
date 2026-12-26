@@ -1,0 +1,88 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Newsletter.IndexModel
+@{
+    ViewData["Title"] = Pick("Newsletter", "Newsletter");
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Les visiteurs s’inscrivent en bas de chaque page. Pour envoyer une lettre, téléchargez la liste puis importez-la dans un service d’envoi (Brevo, par exemple).", "Visitors subscribe at the bottom of every page. To send a newsletter, download the list and import it into a mailing service (Brevo, for example).") <a href="/Newsletter" target="_blank" rel="noopener">@Pick("Voir la page", "View page")</a></p>
+</header>
+
+<section class="gb-admin-card mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 class="h4 mb-0">@Pick("Inscrits", "Subscribers") (@Model.Active.Count)</h2>
+        @if (Model.Active.Count > 0)
+        {
+            <a class="btn btn-warning" asp-page-handler="Export">@Pick("Télécharger la liste (CSV)", "Download list (CSV)")</a>
+        }
+    </div>
+    @if (Model.Active.Count == 0)
+    {
+        <p class="gb-admin-help">@Pick("Personne n’est encore inscrit.", "Nobody has subscribed yet.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th scope="col">@Pick("Adresse", "Address")</th><th scope="col">@Pick("Inscrit le", "Subscribed on")</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.Active)
+                    {
+                        <tr>
+                            <td>@s.Email</td>
+                            <td>@s.ConsentUtc.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                            <td class="text-end">
+                                <form method="post" asp-page-handler="Delete" data-gb-confirm="@Pick($"Supprimer {s.Email} ?", $"Delete {s.Email}?")">
+                                    <input type="hidden" name="id" value="@s.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@Pick($"Supprimer {s.Email}", $"Delete {s.Email}")">@Pick("Supprimer", "Delete")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    @if (Model.Unsubscribed.Count > 0)
+    {
+        <details class="gb-admin-module" id="gb-newsletter-unsubscribed">
+            <summary>@Pick("Désinscrits", "Unsubscribed") (@Model.Unsubscribed.Count)</summary>
+            <div class="gb-admin-module-content">
+                <p class="gb-admin-help">@Pick("Retirez aussi ces adresses de votre service d’envoi.", "Remove these addresses from your mailing service too.")</p>
+                <ul>
+                    @foreach (var s in Model.Unsubscribed)
+                    {
+                        <li>@s.Email — @s.UnsubscribedUtc!.Value.ToLocalTime().ToString("dd/MM/yyyy")</li>
+                    }
+                </ul>
+            </div>
+        </details>
+    }
+</section>
+
+<details class="gb-admin-module" id="gb-newsletter-settings">
+    <summary>@Pick("Formulaire d’inscription (affichage et texte)", "Sign-up form (visibility and wording)")</summary>
+    <div class="gb-admin-module-content">
+        <form method="post" asp-page-handler="Save">
+            <div class="form-check form-switch mb-3">
+                <input id="nl-enabled" name="enabled" type="checkbox" value="true" class="form-check-input" checked="@Model.Config.Enabled" />
+                <input type="hidden" name="enabled" value="false" />
+                <label class="form-check-label" for="nl-enabled">@Pick("Proposer l’inscription sur le site", "Offer sign-up on the site")</label>
+            </div>
+            <label class="form-label" for="nl-title">@Pick("Titre", "Title")</label>
+            <input id="nl-title" name="title" class="form-control mb-2" value="@Model.Config.Title" lang="fr" maxlength="100" />
+            <label class="form-label" for="nl-text">@Pick("Phrase d’invitation", "Invitation text")</label>
+            <input id="nl-text" name="text" class="form-control mb-2" value="@Model.Config.Text" lang="fr" maxlength="300" />
+            <details class="gb-admin-module mb-3" id="gb-newsletter-english">
+                <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                <div class="gb-admin-module-content">
+                    <label class="form-label" for="nl-title-en">@Pick("Titre", "Title")</label>
+                    <input id="nl-title-en" name="titleEn" class="form-control mb-2" value="@Model.Config.TitleEn" lang="en-GB" maxlength="100" />
+                    <label class="form-label" for="nl-text-en">@Pick("Phrase d’invitation", "Invitation text")</label>
+                    <input id="nl-text-en" name="textEn" class="form-control" value="@Model.Config.TextEn" lang="en-GB" maxlength="300" />
+                </div>
+            </details>
+            <button type="submit" class="btn btn-warning">@Pick("Enregistrer", "Save")</button>
+        </form>
+    </div>
+</details>

@@ -36,7 +36,7 @@
             </div>
 
             <fieldset class="mb-3">
-                <legend class="h6">@SiteText.Pick("Contenu en français", "French content")</legend>
+                <legend class="h6">@SiteText.Pick("La formule", "The plan")</legend>
                 <label class="form-label" for="name-@plan.Id">@SiteText.Pick("Nom", "Name")</label>
                 <input id="name-@plan.Id" name="name" value="@plan.Name" class="form-control mb-2" lang="fr" maxlength="120" required />
                 <label class="form-label" for="subtitle-@plan.Id">@SiteText.Pick("Phrase courte", "Short tagline")</label>
@@ -46,8 +46,9 @@
                 <label class="form-label" for="benefits-@plan.Id">@SiteText.Pick("Contreparties (une par ligne)", "Benefits (one per line)")</label>
                 <textarea id="benefits-@plan.Id" name="benefits" class="form-control mb-2" lang="fr" rows="7">@plan.Benefits</textarea>
             </fieldset>
-            <fieldset class="mb-3">
-                <legend class="h6">@SiteText.Pick("Contenu en anglais (facultatif)", "English content (optional)")</legend>
+            <details class="gb-admin-module mb-3" id="gb-sponsorship-english-@plan.Id">
+                <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                <div class="gb-admin-module-content">
                 <label class="form-label" for="name-en-@plan.Id">@SiteText.Pick("Nom", "Name")</label>
                 <input id="name-en-@plan.Id" name="nameEn" value="@plan.NameEn" class="form-control mb-2" lang="en-GB" maxlength="120" />
                 <label class="form-label" for="subtitle-en-@plan.Id">@SiteText.Pick("Phrase courte", "Short tagline")</label>
@@ -56,7 +57,8 @@
                 <textarea id="description-en-@plan.Id" name="descriptionEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="5">@plan.DescriptionEn</textarea>
                 <label class="form-label" for="benefits-en-@plan.Id">@SiteText.Pick("Contreparties (une par ligne)", "Benefits (one per line)")</label>
                 <textarea id="benefits-en-@plan.Id" name="benefitsEn" class="form-control mb-2" lang="en-GB" rows="7">@plan.BenefitsEn</textarea>
-            </fieldset>
+                                </div>
+                            </details>
 
             <div class="form-check mb-2"><input id="featured-@plan.Id" name="isFeatured" value="true" type="checkbox" class="form-check-input" checked="@plan.IsFeatured" /><input type="hidden" name="isFeatured" value="false" /><label for="featured-@plan.Id" class="form-check-label">@SiteText.Pick("Mettre cette formule en avant", "Feature this plan")</label></div>
             <div class="form-check mb-3"><input id="visible-@plan.Id" name="isVisible" value="true" type="checkbox" class="form-check-input" checked="@plan.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label for="visible-@plan.Id" class="form-check-label">@SiteText.Pick("Afficher la formule sur le site", "Show this plan on the site")</label></div>

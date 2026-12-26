@@ -10,6 +10,7 @@ public class Workshop
     public string Conditions { get; set; } = "";
     public string? ConditionsEn { get; set; }
     public bool RequiresSuit { get; set; }
+    public bool IsFamilyFriendly { get; set; }
     public decimal Price { get; set; }
     public int? MediaId { get; set; }
     public MediaAsset? Media { get; set; }

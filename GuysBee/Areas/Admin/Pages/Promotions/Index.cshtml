@@ -1,0 +1,121 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Promotions.IndexModel
+@using GuysBee.Areas.Admin.Pages.Promotions
+@{
+    ViewData["Title"] = Pick("Promotions", "Offers");
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Baissez le prix d’un pot pour une saison ou pour écouler du stock. Le prix réduit s’applique automatiquement au panier, et le lien « Promotions » n’apparaît dans le menu que lorsqu’une offre est en cours.", "Lower the price of a jar for a season or to clear stock. The offer price applies to the basket automatically, and the ‘Offers’ menu link only shows while an offer is live.") <a href="/Promotions" target="_blank" rel="noopener">@Pick("Voir la page", "View page")</a></p>
+    <p class="gb-admin-help">@Pick("Rappel légal : le prix barré (prix habituel du pot) doit être le plus bas pratiqué au cours des 30 jours précédant l’offre.", "Legal reminder: the crossed-out price must be the lowest price charged in the 30 days before the offer.")</p>
+</header>
+
+<h2 class="h4">@Pick("Les offres", "Offers") (@Model.Offers.Count)</h2>
+@if (Model.Offers.Count == 0)
+{
+    <p class="gb-admin-help">@Pick("Aucune offre pour le moment.", "No offers yet.")</p>
+}
+<div class="gb-cal-grid mb-3">
+@foreach (var v in Model.Offers)
+{
+    var (status, css) = IndexModel.Status(v);
+    var heading = $"{Pick(v.Product!.Name, v.Product.NameEn)} - {Pick(v.Label, v.LabelEn)}";
+    <div class="gb-admin-card">
+        <h3 class="h5">@heading</h3>
+        <p><span class="badge @css">@status</span></p>
+        <p><del>@v.Price.ToString("0.00") €</del> → <strong>@v.PromoPrice!.Value.ToString("0.00") €</strong> · @Pick("Stock", "Stock") : @v.Stock</p>
+        <p class="gb-admin-help">
+            @(v.PromoStartsOn is { } s ? Pick($"Du {s:dd/MM/yyyy}", $"From {s:dd/MM/yyyy}") : Pick("Dès maintenant", "From now"))
+            @(v.PromoEndsOn is { } e ? Pick($" au {e:dd/MM/yyyy}", $" to {e:dd/MM/yyyy}") : Pick(", sans date de fin", ", no end date"))
+            @if (v.PromoStopAtStock is { } stop)
+            {
+                <text>@Pick($" · s’arrête quand il reste {stop} pot(s)", $" · stops when {stop} jar(s) remain")</text>
+            }
+        </p>
+        <gb-edit-popup id="gb-promo-edit-@v.Id" label="@Pick("Modifier l’offre", "Edit offer")" heading="@heading" form-id="gb-promo-form-@v.Id">
+            <form id="gb-promo-form-@v.Id" method="post" asp-page-handler="Save">
+                <input type="hidden" name="variantId" value="@v.Id" />
+                <label class="form-label" for="promo-price-@v.Id">@Pick("Prix réduit (€)", "Offer price (€)")</label>
+                <input id="promo-price-@v.Id" name="promoPrice" class="form-control mb-2" inputmode="decimal" pattern="\s*[0-9]+([.,][0-9]{1,2})?\s*" value="@v.PromoPrice.Value.ToString("0.00")" required />
+                <div class="row g-2 mb-2">
+                    <div class="col-sm-6"><label class="form-label" for="promo-start-@v.Id">@Pick("Début (facultatif)", "Start (optional)")</label><input id="promo-start-@v.Id" name="startsOn" type="date" class="form-control" value="@v.PromoStartsOn?.ToString("yyyy-MM-dd")" /></div>
+                    <div class="col-sm-6"><label class="form-label" for="promo-end-@v.Id">@Pick("Fin (facultatif)", "End (optional)")</label><input id="promo-end-@v.Id" name="endsOn" type="date" class="form-control" value="@v.PromoEndsOn?.ToString("yyyy-MM-dd")" /></div>
+                </div>
+                <label class="form-label" for="promo-stop-@v.Id">@Pick("Arrêter quand il reste (pots, facultatif)", "Stop when this many jars remain (optional)")</label>
+                <input id="promo-stop-@v.Id" name="stopAtStock" type="number" min="0" step="1" class="form-control mb-2" value="@v.PromoStopAtStock" />
+                <label class="form-label" for="promo-label-@v.Id">@Pick("Étiquette (facultatif)", "Label (optional)")</label>
+                <input id="promo-label-@v.Id" name="label" class="form-control mb-2" lang="fr" maxlength="40" value="@v.PromoLabel" placeholder="@Pick("Ex. Offre de printemps", "E.g. Spring offer")" />
+                <details class="gb-admin-module" id="gb-promo-english-@v.Id">
+                    <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                    <div class="gb-admin-module-content">
+                        <label class="form-label" for="promo-label-en-@v.Id">@Pick("Étiquette", "Label")</label>
+                        <input id="promo-label-en-@v.Id" name="labelEn" class="form-control" lang="en-GB" maxlength="40" value="@v.PromoLabelEn" />
+                    </div>
+                </details>
+            </form>
+        </gb-edit-popup>
+        <form method="post" asp-page-handler="Remove" class="mt-2" data-gb-confirm="@Pick("Retirer cette offre ?", "Remove this offer?")">
+            <input type="hidden" name="variantId" value="@v.Id" />
+            <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Retirer l’offre", "Remove offer")</button>
+        </form>
+    </div>
+}
+</div>
+
+@if (Model.Available.Count == 0)
+{
+    if (Model.Offers.Count == 0)
+    {
+        <p class="gb-admin-help">@Pick("Aucun pot n’est en vente : activez d’abord un pot dans", "No jar is on sale yet: first enable one in") <a asp-page="/Miels/Index">@Pick("Produits, prix et stocks", "Products, prices and stock")</a>.</p>
+    }
+}
+else
+{
+    <details class="gb-admin-module gb-admin-module-create mb-3" id="gb-promo-new">
+        <summary>@Pick("+ Nouvelle offre", "+ New offer")</summary>
+        <div class="gb-admin-module-content">
+            <form method="post" asp-page-handler="Save">
+                <label class="form-label" for="promo-new-variant">@Pick("Pot concerné", "Jar")</label>
+                <select id="promo-new-variant" name="variantId" class="form-select mb-2">
+                    @foreach (var v in Model.Available)
+                    {
+                        <option value="@v.Id">@($"{Pick(v.Product!.Name, v.Product.NameEn)} - {Pick(v.Label, v.LabelEn)} · {v.Price:0.00} € · " + Pick($"stock {v.Stock}", $"stock {v.Stock}"))</option>
+                    }
+                </select>
+                <label class="form-label" for="promo-new-price">@Pick("Prix réduit (€)", "Offer price (€)")</label>
+                <input id="promo-new-price" name="promoPrice" class="form-control mb-2" inputmode="decimal" pattern="\s*[0-9]+([.,][0-9]{1,2})?\s*" />
+                <div class="row g-2 mb-2">
+                    <div class="col-sm-6"><label class="form-label" for="promo-new-start">@Pick("Début (facultatif)", "Start (optional)")</label><input id="promo-new-start" name="startsOn" type="date" class="form-control" /></div>
+                    <div class="col-sm-6"><label class="form-label" for="promo-new-end">@Pick("Fin (facultatif)", "End (optional)")</label><input id="promo-new-end" name="endsOn" type="date" class="form-control" /></div>
+                </div>
+                <label class="form-label" for="promo-new-stop">@Pick("Arrêter quand il reste (pots, facultatif)", "Stop when this many jars remain (optional)")</label>
+                <input id="promo-new-stop" name="stopAtStock" type="number" min="0" step="1" class="form-control mb-2" />
+                <label class="form-label" for="promo-new-label">@Pick("Étiquette (facultatif)", "Label (optional)")</label>
+                <input id="promo-new-label" name="label" class="form-control mb-2" lang="fr" maxlength="40" placeholder="@Pick("Ex. Offre de printemps", "E.g. Spring offer")" />
+                <button type="submit" class="btn btn-warning">@Pick("Créer l’offre", "Create offer")</button>
+            </form>
+        </div>
+    </details>
+}
+
+<details class="gb-admin-module" id="gb-promo-texts">
+    <summary>@Pick("Titre et texte de la page « Promotions »", "Title and copy of the Offers page")</summary>
+    <div class="gb-admin-module-content">
+        <form method="post" asp-page-handler="SaveTexts">
+            <label class="form-label" for="promo-title">@Pick("Titre", "Title")</label>
+            <input id="promo-title" name="title" class="form-control mb-2" lang="fr" maxlength="100" value="@Model.Texts.Title" />
+            <label class="form-label" for="promo-intro">@Pick("Phrase d’introduction", "Introduction")</label>
+            <input id="promo-intro" name="intro" class="form-control mb-2" lang="fr" maxlength="300" value="@Model.Texts.Intro" />
+            <details class="gb-admin-module mb-3" id="gb-promo-texts-english">
+                <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                <div class="gb-admin-module-content">
+                    <label class="form-label" for="promo-title-en">@Pick("Titre", "Title")</label>
+                    <input id="promo-title-en" name="titleEn" class="form-control mb-2" lang="en-GB" maxlength="100" value="@Model.Texts.TitleEn" />
+                    <label class="form-label" for="promo-intro-en">@Pick("Phrase d’introduction", "Introduction")</label>
+                    <input id="promo-intro-en" name="introEn" class="form-control" lang="en-GB" maxlength="300" value="@Model.Texts.IntroEn" />
+                </div>
+            </details>
+            <button type="submit" class="btn btn-warning">@Pick("Enregistrer", "Save")</button>
+        </form>
+    </div>
+</details>
