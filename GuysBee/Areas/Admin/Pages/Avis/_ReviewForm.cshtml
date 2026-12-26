@@ -1,0 +1,42 @@
+@model (GuysBee.Data.Entities.Testimonial? Review, IReadOnlyList<GuysBee.Data.Entities.Product> Products)
+@{
+    var r = Model.Review;
+    var key = r?.Id.ToString() ?? "new";
+}
+<form id="gb-review-form-@key" method="post" asp-page="/Avis/Index" asp-page-handler="Save">
+    <input type="hidden" name="id" value="@r?.Id" />
+    <label class="form-label" for="ra-@key">@Pick("Prénom (et initiale)", "First name (and initial)")</label>
+    <input id="ra-@key" name="author" class="form-control mb-2" value="@r?.Author" maxlength="60" required placeholder="@Pick("Ex. Marie D.", "E.g. Marie D.")" />
+    <label class="form-label" for="rc-@key">@Pick("Où ? (facultatif)", "Where? (optional)")</label>
+    <input id="rc-@key" name="context" class="form-control mb-2" value="@r?.Context" maxlength="100" placeholder="@Pick("Ex. Marché de Monplaisir", "E.g. Monplaisir market")" />
+    <label class="form-label" for="rt-@key">@Pick("Son avis, avec ses mots", "Their comment, in their own words")</label>
+    <textarea id="rt-@key" name="text" class="form-control mb-2" rows="3" maxlength="500" required>@r?.Text</textarea>
+    <label class="form-label" for="rp-@key">@Pick("Produit concerné (facultatif)", "Product (optional)")</label>
+    <select id="rp-@key" name="productId" class="form-select mb-2">
+        <option value="">@Pick("L’exploitation en général", "The farm in general")</option>
+        @foreach (var p in Model.Products)
+        {
+            <option value="@p.Id" selected="@(r?.ProductId == p.Id)">@p.Name</option>
+        }
+    </select>
+    <div class="form-check mb-2">
+        <input id="rk-@key" name="hasConsent" type="checkbox" value="true" class="form-check-input" checked="@(r?.HasConsent ?? false)" />
+        <label class="form-check-label" for="rk-@key">@Pick("Le client m’a donné son accord pour publier cet avis", "The customer agreed to have this comment published")</label>
+    </div>
+    <div class="form-check form-switch mb-3">
+        <input id="rv-@key" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@(r?.IsVisible ?? true)" />
+        <input type="hidden" name="isVisible" value="false" />
+        <label class="form-check-label" for="rv-@key">@Pick("Visible sur le site", "Show on the site")</label>
+    </div>
+    <details class="gb-admin-module mb-2" id="gb-review-en-@key">
+        <summary>@Pick("Traduction anglaise (facultative)", "English translation (optional)")</summary>
+        <div class="gb-admin-module-content">
+            <label class="form-label" for="rte-@key">@Pick("Avis en anglais", "Comment in English")</label>
+            <textarea id="rte-@key" name="textEn" class="form-control" rows="3" maxlength="500" lang="en-GB">@r?.TextEn</textarea>
+        </div>
+    </details>
+    @if (r is null)
+    {
+        <button type="submit" class="btn btn-warning">@Pick("Ajouter l’avis", "Add review")</button>
+    }
+</form>

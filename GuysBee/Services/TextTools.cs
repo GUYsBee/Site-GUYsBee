@@ -17,6 +17,15 @@ public static class TextTools
         return slug.Trim('-');
     }
 
+    /// <summary>Adresse complète d'un site web (https ou http).</summary>
+    public static bool IsWebAddress(string? url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+
+    /// <summary>Un lien vers « localhost » copié pendant les essais devient un lien interne au site.</summary>
+    public static string LocalPath(string url) =>
+        IsWebAddress(url) && new Uri(url.Trim()) is { IsLoopback: true } uri ? uri.PathAndQuery : url.Trim();
+
     /// <summary>Adresse interne au site (commence par un seul « / »), ou adresse web http(s).</summary>
     public static bool IsSafeUrl(string? url, bool allowExternal = true)
     {

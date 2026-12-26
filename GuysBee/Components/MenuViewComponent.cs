@@ -23,18 +23,17 @@ public class MenuViewComponent : ViewComponent
             .OrderBy(m => m.SortOrder).ThenBy(m => m.Id)
             .ToListAsync();
         if (!footer)
-            items.RemoveAll(item => IsHomeLink(item) || HasContactLabel(item) || HasPrestationsLabel(item)
-                || string.Equals(item.Url?.TrimEnd('/'), "/Contact", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(item.Url?.TrimEnd('/'), "/Prestations", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(item.Url?.TrimEnd('/'), "/p/prestations", StringComparison.OrdinalIgnoreCase));
+            items.RemoveAll(item => IsHomeLink(item) || HasContactLabel(item)
+                || string.Equals(item.Url?.TrimEnd('/'), "/Contact", StringComparison.OrdinalIgnoreCase));
 
         // Le lien « Promotions » n'apparaît que lorsqu'une offre est en cours.
         if (items.Any(IsPromotionsLink) && !await Services.Shop.PromotionQueries.AnyActiveAsync(_db))
             items.RemoveAll(IsPromotionsLink);
 
+        // Une gamme encore vide (ex. « Idées cadeaux ») reste hors du menu tant qu'elle n'a aucun produit.
         var categories = footer
             ? new List<Category>()
-            : await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync();
+            : await _db.Categories.AsNoTracking().Where(c => c.Products.Any(p => p.IsActive)).OrderBy(c => c.SortOrder).ToListAsync();
 
         foreach (var category in categories)
         {

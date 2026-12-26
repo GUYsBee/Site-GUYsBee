@@ -5,8 +5,13 @@
 @{
     var shopOn = (await Shop.GetAsync()).Enabled;
     var name = SiteText.Pick(Model.Name, Model.NameEn);
+    var badge = ProductBadges.For(Model);
 }
 <article class="gb-card">
+    @if (badge is not null)
+    {
+        <span class="gb-badge @badge.Css">@badge.Label</span>
+    }
     @if (Model.MainMedia is { } img)
     {
         <img src="@MediaUrls.Src(img, 480)" alt="@MediaUrls.Alt(img)" loading="lazy" width="480" height="480" />

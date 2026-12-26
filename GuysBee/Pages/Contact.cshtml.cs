@@ -3,6 +3,7 @@ using GuysBee.Data;
 using GuysBee.Data.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Pages;
 
@@ -14,6 +15,8 @@ public class ContactModel : PageModel
     [BindProperty] public InputModel Input { get; set; } = new();
     [BindProperty] public string? Website { get; set; }
     public bool Sent { get; private set; }
+    public string Email { get; private set; } = "contact@guysbee.com";
+    public string Address { get; private set; } = "69690 Saint-Julien-sur-Bibost";
 
     public class InputModel
     {
@@ -30,10 +33,20 @@ public class ContactModel : PageModel
         public string Body { get; set; } = "";
     }
 
-    public void OnGet() { }
+    public Task OnGetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var s = await _db.SiteSettings.AsNoTracking().Where(x => x.Key.StartsWith("business."))
+            .ToDictionaryAsync(x => x.Key, x => x.Value);
+        if (!string.IsNullOrWhiteSpace(s.GetValueOrDefault("business.email"))) Email = s["business.email"];
+        var city = $"{s.GetValueOrDefault("business.postalCode")} {s.GetValueOrDefault("business.city")}".Trim();
+        if (city.Length > 0) Address = city;
+    }
 
     public async Task<IActionResult> OnPostAsync()
     {
+        await LoadAsync();
         // Anti-spam : un robot remplit le champ caché.
         if (!string.IsNullOrEmpty(Website))
         {

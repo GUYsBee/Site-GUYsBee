@@ -1,0 +1,21 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@model (string Title, string Subtitle, IReadOnlyList<MarketOccurrence> Markets, IReadOnlyList<SalePoint> Shops)
+<section class="gb-section gb-section-alt gb-week" aria-labelledby="gb-week-title">
+    <div class="gb-container">
+        <header class="gb-block-head">
+            <h2 id="gb-week-title" class="gb-section-title">@Model.Title</h2>
+            <p class="gb-block-lead">@Model.Subtitle</p>
+        </header>
+        <partial name="_MarketList" model="Model.Markets" />
+        @if (Model.Shops.Count > 0)
+        {
+            <p class="gb-week-shops">
+                <partial name="_HomeIcon" model="@("jar")" />
+                <span>@SiteText.Pick("Aussi en boutique chez", "Also in the shop at") @string.Join(", ", Model.Shops.Select(s => $"{s.Name} ({s.City})"))</span>
+            </p>
+        }
+        <p class="gb-week-note">@SiteText.Pick("Sous réserve de jours fériés et de météo.", "Subject to public holidays and weather.")</p>
+        <p class="gb-week-more"><a class="gb-btn gb-btn-secondary" href="/OuNousTrouver">@SiteText.Pick("Tous les points de vente", "All our stockists")</a></p>
+    </div>
+</section>

@@ -57,21 +57,7 @@ public class IndexModel : PageModel
         var mainTop = Items.Where(i => !i.IsFooter && i.IsVisible && i.ParentId is null);
         ProductsParentId = MenuViewComponent.FindProductsRoot(mainTop)?.Id;
 
-        var sitePages = SiteText.Pick("Pages du site", "Site pages");
-        Links.Add((sitePages, SiteText.Pick("Accueil", "Home"), "/"));
-        Links.Add((sitePages, SiteText.Pick("Boutique (toutes les gammes)", "Shop (all ranges)"), "/Produits"));
-        Links.Add((sitePages, SiteText.Pick("La ruche au fil des saisons", "The hive through the seasons"), "/Calendrier"));
-        Links.Add((sitePages, SiteText.Pick("Galerie", "Gallery"), "/Galerie"));
-        Links.Add((sitePages, SiteText.Pick("Où nous trouver", "Where to find us"), "/OuNousTrouver"));
-        Links.Add((sitePages, "Contact", "/Contact"));
-        Links.Add((sitePages, SiteText.Pick("Parrainer une ruche", "Sponsor a hive"), "/Parrainage"));
-        Links.Add((sitePages, SiteText.Pick("Animations", "Workshops"), "/Animations"));
-        Links.Add((sitePages, SiteText.Pick("Promotions", "Offers"), "/Promotions"));
-        Links.Add((sitePages, "Newsletter", "/Newsletter"));
-        foreach (var c in Ranges)
-            Links.Add((SiteText.Pick("Gammes de produits", "Product ranges"), SiteText.Pick(c.Name, c.NameEn), "/Produits?gamme=" + c.Slug));
-        foreach (var p in await _db.ContentPages.AsNoTracking().OrderBy(p => p.Title).ToListAsync())
-            Links.Add((SiteText.Pick("Pages de contenu", "Content pages"), SiteText.Pick(p.Title, p.TitleEn), p.Slug == "prestations" ? "/Prestations" : "/p/" + p.Slug));
+        Links.AddRange((await SiteLinks.LoadAsync(_db)).Select(l => (l.Group, l.Label, l.Url)));
     }
 
     private static bool ValidUrl(string url) => TextTools.IsSafeUrl(url);

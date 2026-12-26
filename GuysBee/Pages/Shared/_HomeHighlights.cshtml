@@ -1,0 +1,43 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@model (string Title, string Subtitle, IReadOnlyList<HomeHighlight> Cards)
+<section class="gb-section gb-highlights" aria-labelledby="gb-highlights-title">
+    <div class="gb-container">
+        <header class="gb-block-head">
+            <h2 id="gb-highlights-title" class="gb-section-title">@Model.Title</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <p class="gb-block-lead">@Model.Subtitle</p>
+            }
+        </header>
+        <div class="gb-highlight-grid">
+            @foreach (var card in Model.Cards)
+            {
+                var title = SiteText.Pick(card.Title, card.TitleEn);
+                <article class="gb-highlight-card">
+                    <div class="gb-highlight-media">
+                        @if (card.Media is { Kind: MediaKind.Image } photo)
+                        {
+                            <img src="@MediaUrls.Src(photo, 800)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 861px) 33vw, 100vw" alt="" loading="lazy" width="800" height="600" />
+                        }
+                        else
+                        {
+                            <span class="gb-highlight-placeholder"><partial name="_HomeIcon" model="@("flower")" /></span>
+                        }
+                    </div>
+                    <div class="gb-highlight-body">
+                        <h3 class="gb-highlight-title">@title</h3>
+                        <p>@SiteText.Pick(card.Text, card.TextEn)</p>
+                        @if (!string.IsNullOrWhiteSpace(card.Url))
+                        {
+                            <a class="gb-highlight-link" href="@card.Url">
+                                @SiteText.Pick(card.ButtonLabel, card.ButtonLabelEn) <span class="gb-visually-hidden">: @title</span>
+                                <partial name="_HomeIcon" model="@("arrow")" />
+                            </a>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>

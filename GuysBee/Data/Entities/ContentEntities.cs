@@ -33,7 +33,7 @@ public class ContentPage
 public class HomeSection
 {
     public int Id { get; set; }
-    /// <summary>Type : Hero, Etapes, ProduitsDeSaison, Calendrier, Actualites, PointsDeVente, Texte.</summary>
+    /// <summary>Type : Hero, Cartes, Offre, ProduitsDeSaison, Marche, Calendrier, Avis, Actualites, Equipe, Texte (Etapes est masqué).</summary>
     public string Kind { get; set; } = "Texte";
     public string? Title { get; set; }
     public string? TitleEn { get; set; }
@@ -133,7 +133,9 @@ public class FaqItem
 {
     public int Id { get; set; }
     public string Question { get; set; } = "";
+    public string? QuestionEn { get; set; }
     public string AnswerHtml { get; set; } = "";
+    public string? AnswerHtmlEn { get; set; }
     public bool IsVisible { get; set; } = true;
     public int SortOrder { get; set; }
 }

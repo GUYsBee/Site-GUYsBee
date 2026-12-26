@@ -1,0 +1,59 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Faq.IndexModel
+@{
+    ViewData["Title"] = Pick("Questions fréquentes", "Frequently asked questions");
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Les questions qu’on vous pose au marché : répondez-y une fois, le site s’en charge ensuite. Évitez toute promesse sur la santé.", "The questions you hear at the market: answer them once and the site does the rest. Avoid health claims.") <a href="/Faq" target="_blank" rel="noopener">@Pick("Voir la page", "View page")</a></p>
+</header>
+
+<form method="post" asp-page-handler="Add" class="mb-3">
+    <button type="submit" class="btn btn-warning">@Pick("+ Ajouter une question", "+ Add a question")</button>
+</form>
+
+<ul class="gb-season-list">
+    @for (var i = 0; i < Model.Items.Count; i++)
+    {
+        var f = Model.Items[i];
+        <li class="gb-season-item">
+            <span class="gb-season-text"><strong>@f.Question</strong> @if (!f.IsVisible) { <span class="badge text-bg-secondary">@Pick("masquée", "hidden")</span> }</span>
+            <gb-edit-popup id="gb-faq-@f.Id" button-class="btn btn-outline-dark btn-sm" label="@Pick("Modifier", "Edit")" heading="@f.Question" form-id="gb-faq-form-@f.Id">
+                <form id="gb-faq-form-@f.Id" method="post" asp-page-handler="Save">
+                    <input type="hidden" name="id" value="@f.Id" />
+                    <div class="form-check form-switch mb-3">
+                        <input id="fv-@f.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@f.IsVisible" />
+                        <input type="hidden" name="isVisible" value="false" />
+                        <label class="form-check-label" for="fv-@f.Id">@Pick("Visible sur le site", "Show on the site")</label>
+                    </div>
+                    <label class="form-label" for="fq-@f.Id">@Pick("Question", "Question")</label>
+                    <input id="fq-@f.Id" name="question" class="form-control mb-2" value="@f.Question" maxlength="200" required lang="fr" />
+                    <label class="form-label" for="fa-@f.Id">@Pick("Réponse", "Answer")</label>
+                    <textarea id="fa-@f.Id" name="answer" class="form-control mb-2 gb-richtext-compact" rows="5" lang="fr">@f.AnswerHtml</textarea>
+                    <details class="gb-admin-module" id="gb-faq-en-@f.Id">
+                        <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                        <div class="gb-admin-module-content">
+                            <label class="form-label" for="fqe-@f.Id">@Pick("Question", "Question")</label>
+                            <input id="fqe-@f.Id" name="questionEn" class="form-control mb-2" value="@f.QuestionEn" maxlength="200" lang="en-GB" />
+                            <label class="form-label" for="fae-@f.Id">@Pick("Réponse", "Answer")</label>
+                            <textarea id="fae-@f.Id" name="answerEn" class="form-control gb-richtext-compact" rows="5" lang="en-GB">@f.AnswerHtmlEn</textarea>
+                        </div>
+                    </details>
+                </form>
+            </gb-edit-popup>
+            <span class="d-flex gap-2">
+                <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@f.Id" /><input type="hidden" name="direction" value="-1" />
+                    <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == 0)" aria-label="@Pick("Monter", "Move up")">&uarr;</button></form>
+                <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@f.Id" /><input type="hidden" name="direction" value="1" />
+                    <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == Model.Items.Count - 1)" aria-label="@Pick("Descendre", "Move down")">&darr;</button></form>
+                <form method="post" asp-page-handler="Delete" data-gb-confirm="@Pick("Supprimer cette question ?", "Delete this question?")">
+                    <input type="hidden" name="id" value="@f.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button></form>
+            </span>
+        </li>
+    }
+</ul>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

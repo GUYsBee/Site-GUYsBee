@@ -1,0 +1,162 @@
+/* Mises en avant : cartes d'accueil, offre, marchés, avis, actualités, FAQ, étiquettes (classes ajoutées uniquement). */
+
+body.theme-modern .gb-block-head { text-align: center; max-width: 62ch; margin: 0 auto 1.75rem; }
+body.theme-modern .gb-block-head .gb-section-title { margin-bottom: .35rem; }
+body.theme-modern .gb-block-lead { margin: 0; color: var(--gb-muted, #5e5648); }
+
+/* Cartes à la une */
+body.theme-modern .gb-highlight-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+body.theme-modern .gb-highlight-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #eae0cb;
+    border-radius: 22px;
+    background: #fffaf1;
+    box-shadow: 0 6px 18px rgba(43, 33, 24, .08);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+body.theme-modern .gb-highlight-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(43, 33, 24, .14); }
+body.theme-modern .gb-highlight-card:focus-within { outline: 3px solid var(--gb-amber); outline-offset: 2px; }
+body.theme-modern .gb-highlight-media { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #ffe08a, #f5b700); }
+body.theme-modern .gb-highlight-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.theme-modern .gb-highlight-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--gb-brown); }
+body.theme-modern .gb-highlight-placeholder .gb-icon { width: 4rem; height: 4rem; }
+body.theme-modern .gb-highlight-body { display: flex; flex: 1; flex-direction: column; gap: .5rem; padding: 1.15rem 1.25rem 1.35rem; }
+body.theme-modern .gb-highlight-body p { margin: 0; }
+body.theme-modern .gb-highlight-title { margin: 0; font-size: 1.25rem; }
+body.theme-modern .gb-highlight-link {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.75rem;
+    margin-top: auto;
+    padding: .5rem 1.1rem;
+    border-radius: 999px;
+    background: var(--gb-sun, #ffca31);
+    color: var(--gb-brown);
+    font-weight: 800;
+    text-decoration: none;
+}
+body.theme-modern .gb-highlight-link::after { content: ""; position: absolute; inset: 0; }
+body.theme-modern .gb-highlight-link .gb-icon { width: 1.1rem; height: 1.1rem; }
+
+/* Offre du moment */
+body.theme-modern .gb-offer-box {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    border-radius: 24px;
+    background: linear-gradient(135deg, #ffe39a, #ffca31);
+    color: #2b2118;
+}
+body.theme-modern .gb-offer-box .gb-section-title { margin-top: 0; text-align: left; }
+body.theme-modern .gb-offer-box .gb-section-title::after { margin-inline: 0; }
+body.theme-modern .gb-main .gb-offer-box .gb-btn { background: #2b2118; color: #fff8e1; }
+body.theme-modern .gb-offer-box .gb-price-promo { color: #9b2c1f; }
+body.theme-modern .gb-offer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+body.theme-modern .gb-offer-item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .85rem 1rem; border-radius: 16px; background: #fffaf1; }
+body.theme-modern .gb-offer-item a { color: inherit; font-weight: 700; }
+@media (min-width: 861px) { body.theme-modern .gb-offer-box { grid-template-columns: 1fr 1.2fr; } }
+
+/* Marchés de la semaine */
+body.theme-modern .gb-week-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+body.theme-modern .gb-week-card { display: flex; gap: .9rem; padding: .9rem; border: 1px solid #eae0cb; border-radius: 18px; background: #fffaf1; }
+body.theme-modern .gb-week-date {
+    display: flex;
+    flex: 0 0 5.4rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: .5rem .25rem;
+    border-radius: 14px;
+    background: var(--gb-brown);
+    color: #fff8e1;
+    text-align: center;
+    line-height: 1.15;
+}
+body.theme-modern .gb-week-day { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+body.theme-modern .gb-week-number { font-size: 1.9rem; font-weight: 800; color: #ffca31; }
+body.theme-modern .gb-week-month { font-size: .8rem; }
+body.theme-modern .gb-week-info { display: flex; flex-direction: column; gap: .15rem; min-width: 0; font-size: .92rem; }
+body.theme-modern .gb-week-name { font-size: 1.05rem; }
+body.theme-modern .gb-week-place { color: var(--gb-muted, #5e5648); }
+body.theme-modern .gb-week-route { font-weight: 700; color: #7a5200; }
+body.theme-modern .gb-week-shops { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 1.25rem 0 0; text-align: center; }
+body.theme-modern .gb-week-note { margin: .5rem 0 0; font-size: .82rem; text-align: center; color: var(--gb-muted, #5e5648); }
+body.theme-modern .gb-week-more { margin: 1rem 0 0; text-align: center; }
+
+/* Avis */
+body.theme-modern .gb-review-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 400px)); justify-content: center; }
+body.theme-modern .gb-review { position: relative; margin: 0; padding: 2.25rem 1.35rem 1.25rem; border: 1px solid #eae0cb; border-radius: 20px; background: #fffaf1; }
+body.theme-modern .gb-review::before { content: "“"; position: absolute; top: .1rem; left: 1rem; font-family: Georgia, serif; font-size: 3.5rem; line-height: 1; color: var(--gb-amber); }
+body.theme-modern .gb-review blockquote { margin: 0 0 .75rem; font-size: 1.05rem; }
+body.theme-modern .gb-review figcaption { display: flex; flex-direction: column; font-size: .9rem; }
+body.theme-modern .gb-review-note { margin: 1rem 0 0; font-size: .8rem; text-align: center; color: var(--gb-muted, #5e5648); }
+
+/* Actualités */
+body.theme-modern .gb-news-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+body.theme-modern .gb-news-card { overflow: hidden; border: 1px solid #eae0cb; border-radius: 20px; background: #fffaf1; }
+body.theme-modern .gb-news-card img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+body.theme-modern .gb-news-body { padding: 1rem 1.2rem 1.2rem; }
+body.theme-modern .gb-news-body h3 { margin: .25rem 0 .5rem; }
+body.theme-modern .gb-news-body time,
+body.theme-modern .gb-article-date { font-size: .85rem; color: var(--gb-muted, #5e5648); }
+body.theme-modern .gb-article-cover { width: 100%; height: auto; border-radius: 20px; }
+body.theme-modern .gb-article-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+body.theme-modern .gb-empty { max-width: 48ch; margin: 0 auto; text-align: center; }
+
+/* Questions fréquentes */
+body.theme-modern .gb-faq { max-width: 52rem; }
+body.theme-modern .gb-faq-item { margin-bottom: .75rem; border: 1px solid #eae0cb; border-radius: 16px; background: #fffaf1; }
+body.theme-modern .gb-faq-item summary { padding: 1rem 1.25rem; font-weight: 800; cursor: pointer; }
+body.theme-modern .gb-faq-item[open] summary { border-bottom: 1px solid #eae0cb; }
+body.theme-modern .gb-faq-answer { padding: .25rem 1.25rem; }
+body.theme-modern .gb-faq-more { margin-top: 2rem; text-align: center; }
+
+/* Étiquettes produits */
+body.theme-modern .gb-badge { display: inline-block; padding: .25rem .8rem; border-radius: 999px; font-size: .8rem; font-weight: 800; }
+body.theme-modern .gb-badge-new { background: #2f6a3b; color: #fff; }
+body.theme-modern .gb-badge-favorite { background: #2b2118; color: #ffca31; }
+body.theme-modern .gb-badge-last { background: #9b2c1f; color: #fff; }
+body.theme-modern .gb-main .gb-card-media { position: relative; }
+body.theme-modern .gb-badge-over { position: absolute; top: .6rem; left: .6rem; z-index: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
+
+/* Passerelles des fiches produit */
+body.theme-modern .gb-week > .gb-container > .gb-section-title,
+body.theme-modern .gb-reviews .gb-section-title { text-align: center; }
+body.theme-modern .gb-main .gb-also .gb-section-title { margin-bottom: 1.25rem; }
+body.theme-modern .gb-also-links { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin: 1.5rem 0 0; padding: 0; }
+body.theme-modern .gb-also-links a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1.1rem; border: 2px solid var(--gb-brown); border-radius: 999px; color: var(--gb-brown); font-weight: 700; text-decoration: none; }
+body.theme-modern .gb-also-links a:hover { background: var(--gb-sun, #ffca31); border-color: var(--gb-sun, #ffca31); }
+
+/* Bouton « Nous écrire » de l'en-tête */
+body.theme-modern .gb-header .gb-header-contact {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: .35rem 1rem;
+    border: 2px solid var(--gb-brown);
+    border-radius: 999px;
+    color: var(--gb-brown);
+    font-size: .86rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+body.theme-modern .gb-header .gb-header-contact:is(:hover, :focus-visible, [aria-current="page"]) { background: var(--gb-brown); color: #fff8e1; }
+@media (max-width: 860px) { body.theme-modern .gb-header .gb-header-contact { margin: .5rem 0; } }
+
+/* Une gamme avec peu de produits (ex. un premier coffret) garde des vignettes de taille normale. */
+@media (min-width: 1100px) {
+    body.theme-modern .gb-home-public .gb-featured .gb-featured-grid:not(:has(> :nth-child(4))) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.theme-modern .gb-highlight-card { transition: none; }
+    body.theme-modern .gb-highlight-card:hover { transform: none; }
+}

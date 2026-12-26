@@ -1,4 +1,5 @@
 using System.Globalization;
+using GuysBee.Data.Entities;
 
 namespace GuysBee.Services;
 
@@ -55,6 +56,7 @@ public static class AnnouncementResolver
         var style = Array.IndexOf(Styles, V(AnnouncementKeys.Style)) >= 0 ? V(AnnouncementKeys.Style) : "info";
         var display = Array.IndexOf(Displays, V(AnnouncementKeys.Display)) >= 0 ? V(AnnouncementKeys.Display) : "bandeau";
         var link = V(AnnouncementKeys.LinkUrl);
+        if (link.Length > 0) link = TextTools.LocalPath(link);
         var label = V(AnnouncementKeys.LinkLabel);
         if (string.IsNullOrWhiteSpace(label)) label = "En savoir plus";
         var days = int.TryParse(V(AnnouncementKeys.CookieDays), out var d) ? Math.Clamp(d, 0, 365) : 7;
@@ -67,4 +69,28 @@ public static class AnnouncementResolver
 
     public static bool TryDate(string value, out DateTime date) =>
         DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+
+    /// <summary>Vrai si la date tombe dans la période, y compris quand elle chevauche le Nouvel An.</summary>
+    public static bool InPeriod(SeasonalMessage m, DateTime date)
+    {
+        var day = date.Month * 100 + date.Day;
+        var start = m.StartMonth * 100 + m.StartDay;
+        var end = m.EndMonth * 100 + m.EndDay;
+        return start <= end ? day >= start && day <= end : day >= start || day <= end;
+    }
+
+    /// <summary>Bandeau de saison à afficher quand aucune annonce manuelle n'est en cours.</summary>
+    public static AnnouncementView? Seasonal(IEnumerable<SeasonalMessage> messages, DateTime now)
+    {
+        var m = messages.Where(x => x.IsActive && !string.IsNullOrWhiteSpace(x.Message) && InPeriod(x, now))
+            .OrderBy(x => x.Id).FirstOrDefault();
+        if (m is null) return null;
+        var message = SiteText.Pick(m.Message, m.MessageEn);
+        var label = SiteText.Pick(m.LinkLabel, m.LinkLabelEn);
+        if (string.IsNullOrWhiteSpace(label)) label = SiteText.Pick("En savoir plus", "Find out more");
+        // Une nouvelle année ou un nouveau texte fait réapparaître le bandeau aux visiteurs qui l'avaient fermé.
+        var version = $"s{m.Id}-{now.Year}-{m.Message.Length}";
+        return new AnnouncementView(SiteText.Pick(m.Title, m.TitleEn), message, m.LinkUrl ?? "", label,
+            "info", "bandeau", true, 30, 0, version);
+    }
 }

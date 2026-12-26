@@ -1,0 +1,21 @@
+/* Écrans de mise en avant : choix de photo, aperçus et conseils (classes ajoutées uniquement). */
+.gb-photo-grid { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+.gb-photo-option { position: relative; display: block; cursor: pointer; }
+.gb-photo-option input { position: absolute; opacity: 0; }
+.gb-photo-option img,
+.gb-photo-none { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 3px solid transparent; border-radius: 10px; }
+.gb-photo-none { border-color: #ddd; background: #f6f2e9; font-size: .85rem; }
+.gb-photo-option input:checked + img,
+.gb-photo-option input:checked + .gb-photo-none { border-color: #c98a00; box-shadow: 0 0 0 2px #2b2118; }
+.gb-photo-option input:focus-visible + img,
+.gb-photo-option input:focus-visible + .gb-photo-none { outline: 3px solid #0d6efd; outline-offset: 2px; }
+.gb-card-preview { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; margin-bottom: .75rem; }
+.gb-season-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.gb-season-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: .85rem 1rem; border: 1px solid #e8dfc9; border-radius: 12px; background: #fff; }
+.gb-season-now { border: 2px solid #2f6a3b; }
+.gb-season-text { flex: 1 1 18rem; }
+.gb-live-banner { padding: .9rem 1rem; border-left: 5px solid #c98a00; border-radius: 10px; background: #fff6d9; }
+.gb-marketing-tip { padding: 1.1rem 1.25rem; border-radius: 14px; background: linear-gradient(135deg, #ffe39a, #ffca31); color: #2b2118; }
+.gb-marketing-tip h2 { font-size: 1.15rem; }
+.gb-marketing-tip a { color: #2b2118; font-weight: 700; }
+.gb-marketing-warnings li { margin-bottom: .35rem; }

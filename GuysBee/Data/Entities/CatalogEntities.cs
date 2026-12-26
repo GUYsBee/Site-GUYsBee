@@ -35,6 +35,7 @@ public class Product
     public string? UsageTipsEn { get; set; }
     public bool IsSeasonal { get; set; }
     public bool IsActive { get; set; } = true;
+    public ProductBadge Badge { get; set; }
     public int SortOrder { get; set; }
     public int? CategoryId { get; set; }
     public Category? Category { get; set; }
@@ -106,9 +107,12 @@ public class Post
 {
     public int Id { get; set; }
     public string Title { get; set; } = "";
+    public string? TitleEn { get; set; }
     public string Slug { get; set; } = "";
     public string Summary { get; set; } = "";
+    public string? SummaryEn { get; set; }
     public string Body { get; set; } = "";
+    public string? BodyEn { get; set; }
     public int? CoverMediaId { get; set; }
     public MediaAsset? CoverMedia { get; set; }
     public bool IsPublished { get; set; }

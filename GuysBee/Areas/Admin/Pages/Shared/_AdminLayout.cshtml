@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="~/css/admin-cropper.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/gb-dialog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-ux.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-marketing.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="gb-admin theme-modern @(showShell ? "gb-admin-shell" : "gb-admin-bare")" data-gb-admin-motion>
@@ -34,6 +35,14 @@
     ];
     (string Label, (string Page, string Label)[] Links)[] groups =
     [
+        (Pick("Mettre en avant", "Promote"),
+        [
+            ("/MisesEnAvant/Index", Pick("Cartes à la une", "Featured cards")),
+            ("/Annonce/Index", Pick("Bandeaux et saisons", "Banners and seasons")),
+            ("/Actualites/Index", Pick("Actualités", "News")),
+            ("/Avis/Index", Pick("Avis clients", "Customer reviews")),
+            ("/Faq/Index", Pick("Questions fréquentes", "Frequently asked questions"))
+        ]),
         (Pick("Boutique et clients", "Shop and customers"),
         [
             ("/Miels/Index", Pick("Produits, prix et stocks", "Products, prices and stock")),
@@ -51,7 +60,6 @@
             ("/Textes/Index", Pick("Textes et logo", "Site text and logo")),
             ("/Photos/Gestionnaire", Pick("Gestionnaire photo", "Photo manager")),
             ("/Photos/Index", Pick("Liste et import des photos", "Photo list and import")),
-            ("/Annonce/Index", Pick("Bandeau d’annonce", "Announcement banner")),
             ("/Navigation/Index", Pick("Menu du site", "Website menu"))
         ]),
         (Pick("Activités et points de vente", "Activities and stockists"),

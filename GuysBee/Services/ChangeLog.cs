@@ -14,6 +14,16 @@ public static class ChangeLog
 
     public static readonly IReadOnlyList<ChangeRelease> Releases = new List<ChangeRelease>
     {
+        new("Mises en avant et fidélisation", new DateOnly(2026, 12, 26),
+            "L'accueil met en valeur toute l'activité, avec des outils simples pour la faire vivre.",
+            new ChangeItem[]
+            {
+                new(Public, "Accueil : cartes parrainage, visites et mariages, offre du moment, marchés de la semaine, avis et actualités."),
+                new(Shop, "Fiches produits : étiquettes, où l'acheter près de chez soi et idées à offrir."),
+                new(Public, "Menu « Vivre la ruche », pages Actualités et Questions fréquentes, bouton « Nous écrire »."),
+                new(Admin, "Bandeaux de saison programmés, cartes, actualités, avis et questions modifiables sans technique."),
+                new(Admin, "Conseil du mois et liste des points à corriger sur le tableau de bord.")
+            }),
         new("Équipe, newsletter, promotions et famille", new DateOnly(2026, 12, 26),
             "Une touche plus personnelle et de nouveaux outils pour fidéliser, tous réglables depuis l'administration.",
             new ChangeItem[]

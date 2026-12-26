@@ -1,0 +1,74 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Actualites.IndexModel
+@{
+    ViewData["Title"] = Pick("Actualités", "News");
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Récolte, marché de Noël, nouvelle ruche… Une courte nouvelle avec une photo suffit. Les 3 plus récentes s’affichent sur l’accueil.", "A harvest, a Christmas market, a new hive… A short post with a photo is enough. The three latest appear on the home page.") <a href="/Actualites" target="_blank" rel="noopener">@Pick("Voir la page", "View page")</a></p>
+</header>
+
+<form method="post" asp-page-handler="Add" class="mb-3">
+    <button type="submit" class="btn btn-warning">@Pick("+ Écrire une nouvelle", "+ Write a news post")</button>
+</form>
+
+@if (Model.Posts.Count == 0)
+{
+    <p class="gb-admin-help">@Pick("Aucune actualité pour le moment. Idée pour commencer : « Les abeilles passent l’hiver au chaud ».", "No news yet. An idea to start with: ‘How the bees keep warm in winter’.")</p>
+}
+<div class="gb-cal-grid">
+    @foreach (var post in Model.Posts)
+    {
+        <div class="gb-admin-card @(post.IsPublished ? "" : "gb-muted-card")">
+            <h2 class="h5">@post.Title @if (!post.IsPublished) { <span class="badge text-bg-secondary">@Pick("brouillon", "draft")</span> }</h2>
+            <p class="gb-admin-help">@post.PublishedUtc.ToLocalTime().ToString("dd/MM/yyyy")</p>
+            @if (post.CoverMedia is { } m)
+            {
+                <img class="gb-card-preview" src="@MediaUrls.Src(m, 480)" alt="" />
+            }
+            <gb-edit-popup id="gb-post-@post.Id" label="@Pick("Écrire / modifier", "Write / edit")" heading="@post.Title" form-id="gb-post-form-@post.Id">
+                <form id="gb-post-form-@post.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
+                    <input type="hidden" name="id" value="@post.Id" />
+                    <div class="form-check form-switch mb-3">
+                        <input id="pp-@post.Id" name="isPublished" type="checkbox" value="true" class="form-check-input" checked="@post.IsPublished" />
+                        <input type="hidden" name="isPublished" value="false" />
+                        <label class="form-check-label" for="pp-@post.Id">@Pick("Publier sur le site", "Publish on the site")</label>
+                    </div>
+                    <label class="form-label" for="pt-@post.Id">@Pick("Titre", "Title")</label>
+                    <input id="pt-@post.Id" name="title" class="form-control mb-2" value="@post.Title" maxlength="120" required lang="fr" />
+                    <label class="form-label" for="ps-@post.Id">@Pick("Résumé (une phrase, pour l’accueil et le partage)", "Summary (one sentence, for the home page and sharing)")</label>
+                    <textarea id="ps-@post.Id" name="summary" class="form-control mb-2" rows="2" maxlength="200" lang="fr">@post.Summary</textarea>
+                    <label class="form-label" for="pb-@post.Id">@Pick("Texte", "Text")</label>
+                    <textarea id="pb-@post.Id" name="body" class="form-control mb-2 gb-richtext-compact" rows="6" lang="fr">@post.Body</textarea>
+                    <label class="form-label" for="pd-@post.Id">@Pick("Date affichée (une date future programme la publication)", "Displayed date (a future date schedules publication)")</label>
+                    <input id="pd-@post.Id" name="publishedOn" type="date" class="form-control mb-3" value="@post.PublishedUtc.ToLocalTime().ToString("yyyy-MM-dd")" />
+                    <partial name="_PhotoChoice" model="@(new PhotoChoice($"gb-post-photo-{post.Id}", post.CoverMediaId, Model.Photos))" />
+                    <details class="gb-admin-module" id="gb-post-en-@post.Id">
+                        <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                        <div class="gb-admin-module-content">
+                            <label class="form-label" for="pte-@post.Id">@Pick("Titre", "Title")</label>
+                            <input id="pte-@post.Id" name="titleEn" class="form-control mb-2" value="@post.TitleEn" maxlength="120" lang="en-GB" />
+                            <label class="form-label" for="pse-@post.Id">@Pick("Résumé", "Summary")</label>
+                            <textarea id="pse-@post.Id" name="summaryEn" class="form-control mb-2" rows="2" maxlength="200" lang="en-GB">@post.SummaryEn</textarea>
+                            <label class="form-label" for="pbe-@post.Id">@Pick("Texte", "Text")</label>
+                            <textarea id="pbe-@post.Id" name="bodyEn" class="form-control gb-richtext-compact" rows="6" lang="en-GB">@post.BodyEn</textarea>
+                        </div>
+                    </details>
+                </form>
+            </gb-edit-popup>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @if (post.IsPublished)
+                {
+                    <a class="btn btn-outline-dark btn-sm" href="/Actualites/@post.Slug" target="_blank" rel="noopener">@Pick("Voir", "View")</a>
+                }
+                <form method="post" asp-page-handler="Delete" class="ms-auto" data-gb-confirm="@Pick("Supprimer cette actualité ?", "Delete this news post?")">
+                    <input type="hidden" name="id" value="@post.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button></form>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

@@ -21,9 +21,25 @@ public class IndexModel : PageModel
         "ProduitsDeSaison" => SiteText.Pick("Nos produits", "Our products"),
         "Calendrier" => SiteText.Pick("Le mois à la ruche", "This month at the hive"),
         "Actualites" => SiteText.Pick("Actualités", "News"),
+        "Cartes" => SiteText.Pick("Cartes à la une", "Featured cards"),
+        "Offre" => SiteText.Pick("Offre du moment", "Offer of the moment"),
+        "Marche" => SiteText.Pick("Marchés de la semaine", "This week’s markets"),
+        "Avis" => SiteText.Pick("Avis clients", "Customer reviews"),
         "PointsDeVente" => SiteText.Pick("Points de vente", "Stockists"),
         "Equipe" => SiteText.Pick("L'équipe", "The team"),
         _ => SiteText.Pick("Texte libre", "Text block")
+    };
+
+    /// <summary>D'où vient le contenu d'un bloc automatique, avec un lien vers l'écran qui l'alimente.</summary>
+    public static (string Text, string? Page, string? Link) Source(HomeSection s) => s.Kind switch
+    {
+        "Cartes" => (SiteText.Pick("Photos et textes des cartes :", "Card photos and text:"), "/MisesEnAvant/Index", SiteText.Pick("Cartes à la une", "Featured cards")),
+        "Offre" => (SiteText.Pick("S’affiche seulement pendant une offre :", "Only shown while an offer runs:"), "/Promotions/Index", SiteText.Pick("Promotions", "Offers")),
+        "Marche" => (SiteText.Pick("Calculé automatiquement depuis", "Worked out automatically from"), "/Marches/Index", SiteText.Pick("l’agenda des marchés", "the market calendar")),
+        "Avis" => (SiteText.Pick("Masqué tant qu’il n’y a aucun avis :", "Hidden until there is a review:"), "/Avis/Index", SiteText.Pick("Avis clients", "Customer reviews")),
+        "Actualites" => (SiteText.Pick("Les 3 nouvelles les plus récentes :", "The three latest posts:"), "/Actualites/Index", SiteText.Pick("Actualités", "News")),
+        "ProduitsDeSaison" when SlugOf(s.ButtonUrl) is not null => (SiteText.Pick("Masqué tant que cette gamme est vide :", "Hidden while this range is empty:"), "/Miels/Index", SiteText.Pick("Produits", "Products")),
+        _ => ("", null, null)
     };
 
     public List<Category> Categories { get; private set; } = new();

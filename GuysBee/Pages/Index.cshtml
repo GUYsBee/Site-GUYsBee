@@ -31,6 +31,11 @@
             var rangeSlug = GuysBee.Areas.Admin.Pages.Accueil.IndexModel.SlugOf(rangeUrl);
             const int featuredCount = 5;
             var productsInRange = Model.Products.Where(x => rangeSlug == null || x.Category?.Slug == rangeSlug).ToList();
+            // Une gamme encore vide (ex. « Idées cadeaux ») ne laisse pas de trou sur l'accueil.
+            if (productsInRange.Count == 0 && rangeSlug is not null)
+            {
+                break;
+            }
 
             <section class="gb-section gb-section-alt gb-featured">
                 <div class="gb-container">
@@ -91,6 +96,54 @@
                     </section>
                     <partial name="_HomeGallery" model="Model.GalleryTeaser" />
                 </div>
+            }
+            break;
+
+        case "Cartes":
+            if (Model.Highlights.Count > 0)
+            {
+                <partial name="_HomeHighlights" model="@((blockTitle, SiteText.Pick(block.Subtitle, block.SubtitleEn), (IReadOnlyList<GuysBee.Data.Entities.HomeHighlight>)Model.Highlights))" />
+            }
+            break;
+
+        case "Offre":
+            if (Model.Offers.Count > 0)
+            {
+                <partial name="_HomeOffer" model="@((blockTitle, SiteText.Pick(block.Subtitle, block.SubtitleEn), (IReadOnlyList<(GuysBee.Data.Entities.Product, GuysBee.Data.Entities.ProductVariant)>)Model.Offers))" />
+            }
+            break;
+
+        case "Marche":
+            if (Model.Markets.Count > 0)
+            {
+                <partial name="_HomeMarket" model="@((blockTitle, SiteText.Pick(block.Subtitle, block.SubtitleEn), (IReadOnlyList<GuysBee.Services.MarketOccurrence>)Model.Markets, (IReadOnlyList<GuysBee.Data.Entities.SalePoint>)Model.Shops))" />
+            }
+            break;
+
+        case "Avis":
+            if (Model.Testimonials.Count > 0)
+            {
+                <section class="gb-section gb-reviews">
+                    <div class="gb-container">
+                        <h2 class="gb-section-title">@blockTitle</h2>
+                        <partial name="_Testimonials" model="@((IReadOnlyList<GuysBee.Data.Entities.Testimonial>)Model.Testimonials)" />
+                    </div>
+                </section>
+            }
+            break;
+
+        case "Actualites":
+            if (Model.News.Count > 0)
+            {
+                <section class="gb-section gb-section-alt gb-news">
+                    <div class="gb-container">
+                        <div class="gb-featured-heading">
+                            <h2 class="gb-section-title">@blockTitle</h2>
+                            <a class="gb-btn gb-btn-secondary" href="/Actualites">@SiteText.Pick("Toutes les actualités", "All news") <partial name="_HomeIcon" model="@("arrow")" /></a>
+                        </div>
+                        <partial name="_NewsCards" model="@((IReadOnlyList<GuysBee.Data.Entities.Post>)Model.News)" />
+                    </div>
+                </section>
             }
             break;
 

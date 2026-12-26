@@ -11,7 +11,7 @@ namespace GuysBee.Services;
 /// </summary>
 public class AuditInterceptor : SaveChangesInterceptor
 {
-    private static readonly string[] LabelProperties = { "Title", "Name", "Term", "Key", "Label", "Number", "Subject" };
+    private static readonly string[] LabelProperties = { "Title", "Name", "Term", "Key", "Label", "Number", "Subject", "Author", "Question", "Message" };
     private static readonly string[] HiddenFragments = { "Password", "Hash", "Secret", "Token", "Stamp" };
     private const int MaxValueLength = 80;
 

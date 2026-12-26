@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,7 @@ public class GalerieModel : PageModel
             .Where(x => x.Key == "social.instagram" || x.Key == "social.facebook")
             .ToDictionaryAsync(x => x.Key, x => x.Value);
         Instagram = s.GetValueOrDefault("social.instagram") ?? "";
-        Facebook = s.GetValueOrDefault("social.facebook") ?? "";
+        var facebook = s.GetValueOrDefault("social.facebook");
+        Facebook = TextTools.IsWebAddress(facebook) ? facebook!.Trim() : "";
     }
 }

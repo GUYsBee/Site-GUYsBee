@@ -54,6 +54,16 @@ GUY's Bee, 69690 Saint-Julien-sur-Bibost, 06 50 51 12 36, GUYsBee@hotmail.com, I
 - Vérifié par des requêtes HTTP sur une copie de la base et sur une base neuve. Non testé : envoi réel vers un service d'e-mail.
 - Reste à faire : ajouter un paragraphe « newsletter » à la page Confidentialité.
 
+## 4quinquies. Mises en avant, branche `v4` (26/12/2026)
+- **Accueil** : nouveaux blocs `Cartes` (table `HomeHighlights`), `Offre` (promotions actives), gamme `idees-cadeaux`, `Marche` (`Services/MarketSchedule.cs`), `Avis` (`Testimonials`, publication seulement avec accord), `Actualites` (`Posts`). Un bloc sans contenu est masqué.
+- **Pages** : `/Actualites`, `/Actualites/{slug}`, `/Faq` (JSON-LD FAQPage) ; fiches produits avec étiquette (`Product.Badge`), « Où l'acheter » et « À offrir aussi ».
+- **Menu** : « Vivre la ruche » (parrainage, animations, prestations), bouton « Nous écrire » ; « Prestations » n'est plus filtré ; les gammes vides sont masquées.
+- **Bandeaux de saison** (`SeasonalMessages`) : affichés seulement quand l'annonce manuelle est inactive.
+- **Admin** : rubrique « Mettre en avant », conseil du mois et liste « À soigner » (`Areas/Admin/Pages/MarketingAdvice.cs`).
+- Contenus initiaux ajoutés une seule fois par `Data/MarketingSeeder.cs` (clé `content.marketing`). Aucun avis ni offre fictive.
+- À faire par l'exploitant : les pots (500 g / 1 kg) sont **désactivés** dans la base locale (les activer, vérifier les prix, saisir le stock), lien Facebook complet, pages légales, histoire et équipe.
+- Vérifié : parcours navigateur (public, admin, mobile) sur une copie de la base et démarrage sur une base vide.
+
 ## 5. Limites de l'agent et points non vérifiés
 - Aucun terminal ni outil Git : **aucun build, aucun test, aucun `git push` n'a été exécuté par l'agent**. Rien n'est validé par compilation.
 - Le dernier état du build est inconnu : si erreurs, les coller (code, fichier, ligne).

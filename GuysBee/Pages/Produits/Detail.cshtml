@@ -10,6 +10,12 @@
     var tips = SiteText.Pick(Model.Product.UsageTips, Model.Product.UsageTipsEn);
     ViewData["Title"] = name;
     ViewData["Description"] = summary;
+    if (Model.Product.MainMedia is { } share)
+    {
+        ViewData["OgImage"] = MediaUrls.Src(share, 1200);
+    }
+    var badge = ProductBadges.For(Model.Product);
+    var hasSizes = Model.Product.Variants.Any(v => v.IsActive);
 }
 @if (TempData["Message"] is string availabilityMessage) { <p class="gb-shop-notice" role="status">@availabilityMessage</p> }
 @if (TempData["Error"] is string availabilityError) { <p class="gb-form-errors" role="alert">@availabilityError</p> }
@@ -22,8 +28,12 @@
             </div>
         }
         <div class="gb-detail-body gb-prose">
-        <p class="gb-breadcrumb"><a href="/Produits">&larr; @SiteText.Pick("Tous nos miels", "All our honey")</a></p>
+        <p class="gb-breadcrumb"><a href="/Produits">&larr; @SiteText.Pick("Tous nos produits", "All our products")</a></p>
         <h1>@name</h1>
+        @if (badge is not null)
+        {
+            <p><span class="gb-badge @badge.Css">@badge.Label</span></p>
+        }
         <p class="gb-lead">@summary</p>
 
         @if (!string.IsNullOrWhiteSpace(description))
@@ -32,6 +42,10 @@
         }
 
         <h2>@SiteText.Pick("Conditionnements", "Jar sizes")</h2>
+        @if (!hasSizes)
+        {
+            <p>@SiteText.Pick("Les formats et les prix arrivent bientôt. En attendant, écrivez-nous ou venez nous voir au marché.", "Sizes and prices are coming soon. In the meantime, write to us or visit us at the market.")</p>
+        }
         <ul class="gb-variants">
             @foreach (var v in Model.Product.Variants.Where(v => v.IsActive))
             {
@@ -74,3 +88,47 @@
         </div>
     </div>
 </article>
+
+@if (Model.Markets.Count > 0 || Model.Shops.Count > 0)
+{
+    <section class="gb-section gb-section-alt gb-week" aria-labelledby="gb-near-title">
+        <div class="gb-container">
+            <h2 id="gb-near-title" class="gb-section-title">@SiteText.Pick("Où l’acheter près de chez vous", "Where to buy it near you")</h2>
+            <partial name="_MarketList" model="@((IReadOnlyList<GuysBee.Services.MarketOccurrence>)Model.Markets)" />
+            @if (Model.Shops.Count > 0)
+            {
+                <p class="gb-week-shops">
+                    <partial name="_HomeIcon" model="@("jar")" />
+                    <span>@SiteText.Pick("En boutique chez", "In the shop at") @string.Join(", ", Model.Shops.Select(s => $"{s.Name} ({s.City})"))</span>
+                </p>
+            }
+            <p class="gb-week-more"><a class="gb-btn gb-btn-secondary" href="/OuNousTrouver">@SiteText.Pick("Tous les points de vente", "All our stockists")</a></p>
+        </div>
+    </section>
+}
+
+<section class="gb-section gb-featured gb-also" aria-labelledby="gb-also-title">
+    <div class="gb-container">
+        <h2 id="gb-also-title" class="gb-section-title">@SiteText.Pick("À offrir aussi", "Also lovely to give")</h2>
+        <div class="gb-grid gb-featured-grid gb-also-grid">
+            @foreach (var p in Model.Suggestions)
+            {
+                <partial name="_HomeProductCard" model="p" />
+            }
+        </div>
+        <ul class="gb-also-links">
+            <li><a href="/Parrainage"><partial name="_HomeIcon" model="@("bee")" /> @SiteText.Pick("Offrir un parrainage de ruche", "Give a hive sponsorship")</a></li>
+            <li><a href="/Prestations"><partial name="_HomeIcon" model="@("flower")" /> @SiteText.Pick("Petits pots pour vos invités", "Little jars for your guests")</a></li>
+        </ul>
+    </div>
+</section>
+
+@if (Model.Reviews.Count > 0)
+{
+    <section class="gb-section gb-section-alt gb-reviews" aria-labelledby="gb-reviews-title">
+        <div class="gb-container">
+            <h2 id="gb-reviews-title" class="gb-section-title">@SiteText.Pick("Ils ont goûté", "What our customers say")</h2>
+            <partial name="_Testimonials" model="@((IReadOnlyList<GuysBee.Data.Entities.Testimonial>)Model.Reviews)" />
+        </div>
+    </section>
+}

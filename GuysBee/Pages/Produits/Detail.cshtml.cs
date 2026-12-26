@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,10 @@ public class DetailModel : PageModel
     public DetailModel(AppDbContext db) => _db = db;
 
     public Product Product { get; private set; } = null!;
+    public List<MarketOccurrence> Markets { get; private set; } = new();
+    public List<SalePoint> Shops { get; private set; } = new();
+    public List<Product> Suggestions { get; private set; } = new();
+    public List<Testimonial> Reviews { get; private set; } = new();
 
     public async Task<IActionResult> OnPostNotifyAsync(string slug, string email)
     {
@@ -55,6 +60,20 @@ public class DetailModel : PageModel
             .FirstOrDefaultAsync(p => p.Slug == slug && p.IsActive);
         if (product is null) return NotFound();
         Product = product;
+
+        var markets = await _db.MarketEvents.AsNoTracking().Where(e => e.IsVisible).ToListAsync();
+        Markets = MarketSchedule.Upcoming(markets, DateTime.Now).Take(3).ToList();
+        Shops = await _db.SalePoints.AsNoTracking().Where(s => s.IsActive).OrderBy(s => s.Name).Take(3).ToListAsync();
+
+        var others = await _db.Products.AsNoTracking().Include(p => p.Variants).Include(p => p.MainMedia).Include(p => p.Category)
+            .Where(p => p.IsActive && p.Id != product.Id).OrderBy(p => p.SortOrder).ToListAsync();
+        // Les idées cadeaux passent d'abord, puis les autres miels.
+        Suggestions = others.OrderBy(p => p.Category?.Slug == MarketingSeeder.GiftRangeSlug ? 0 : 1).Take(3).ToList();
+
+        var reviews = await _db.Testimonials.AsNoTracking().Include(t => t.Product)
+            .Where(t => t.IsVisible && t.HasConsent && (t.ProductId == product.Id || t.ProductId == null))
+            .OrderByDescending(t => t.ProductId == product.Id).ThenBy(t => t.SortOrder).Take(2).ToListAsync();
+        Reviews = reviews;
         return Page();
     }
 }

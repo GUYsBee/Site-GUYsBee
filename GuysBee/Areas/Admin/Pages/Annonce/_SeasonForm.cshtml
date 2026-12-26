@@ -1,0 +1,76 @@
+@using System.Globalization
+@model (GuysBee.Data.Entities.SeasonalMessage? Season, IReadOnlyList<GuysBee.Services.SiteLink> Links)
+@{
+    var s = Model.Season;
+    var key = s?.Id.ToString() ?? "new";
+    var months = CultureInfo.GetCultureInfo(IsEnglish ? "en-GB" : "fr-FR").DateTimeFormat.MonthNames;
+}
+<form id="gb-season-form-@key" method="post" asp-page="/Annonce/Index" asp-page-handler="SaveSeason">
+    <input type="hidden" name="id" value="@s?.Id" />
+    <div class="form-check form-switch mb-3">
+        <input id="sa-@key" name="isActive" type="checkbox" value="true" class="form-check-input" checked="@(s?.IsActive ?? true)" />
+        <input type="hidden" name="isActive" value="false" />
+        <label class="form-check-label" for="sa-@key">@Pick("Actif chaque année sur cette période", "Active every year during this period")</label>
+    </div>
+    @foreach (var (prefix, label, day, month) in new[]
+    {
+        ("start", Pick("Du", "From"), s?.StartDay ?? 1, s?.StartMonth ?? DateTime.Today.Month),
+        ("end", Pick("Au (inclus)", "To (included)"), s?.EndDay ?? 28, s?.EndMonth ?? DateTime.Today.Month)
+    })
+    {
+        <fieldset class="row g-2 mb-2">
+            <legend class="form-label fs-6 mb-0">@label</legend>
+            <div class="col-4">
+                <label class="visually-hidden" for="@(prefix)d-@key">@Pick("Jour", "Day")</label>
+                <input id="@(prefix)d-@key" name="@(prefix)Day" type="number" min="1" max="31" class="form-control" value="@day" required />
+            </div>
+            <div class="col-8">
+                <label class="visually-hidden" for="@(prefix)m-@key">@Pick("Mois", "Month")</label>
+                <select id="@(prefix)m-@key" name="@(prefix)Month" class="form-select">
+                    @for (var i = 1; i <= 12; i++)
+                    {
+                        <option value="@i" selected="@(i == month)">@months[i - 1]</option>
+                    }
+                </select>
+            </div>
+        </fieldset>
+    }
+    <label class="form-label" for="st-@key">@Pick("Titre court", "Short title")</label>
+    <input id="st-@key" name="title" class="form-control mb-2" value="@s?.Title" maxlength="60" lang="fr" />
+    <label class="form-label" for="sm-@key">@Pick("Message", "Message")</label>
+    <input id="sm-@key" name="message" class="form-control mb-2" value="@s?.Message" maxlength="160" required lang="fr" />
+    <label class="form-label" for="su-@key">@Pick("Page ouverte (facultatif)", "Page it opens (optional)")</label>
+    <select id="su-@key" name="linkUrl" class="form-select mb-2">
+        <option value="">@Pick("Aucune", "None")</option>
+        @if (!string.IsNullOrWhiteSpace(s?.LinkUrl) && Model.Links.All(l => l.Url != s.LinkUrl))
+        {
+            <option value="@s.LinkUrl" selected>@s.LinkUrl</option>
+        }
+        @foreach (var g in Model.Links.GroupBy(l => l.Group))
+        {
+            <optgroup label="@g.Key">
+                @foreach (var l in g)
+                {
+                    <option value="@l.Url" selected="@(l.Url == s?.LinkUrl)">@l.Label</option>
+                }
+            </optgroup>
+        }
+    </select>
+    <label class="form-label" for="sl-@key">@Pick("Texte du bouton", "Button text")</label>
+    <input id="sl-@key" name="linkLabel" class="form-control mb-2" value="@s?.LinkLabel" maxlength="40" lang="fr" />
+    <details class="gb-admin-module mb-2" id="gb-season-en-@key">
+        <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+        <div class="gb-admin-module-content">
+            <label class="form-label" for="ste-@key">@Pick("Titre", "Title")</label>
+            <input id="ste-@key" name="titleEn" class="form-control mb-2" value="@s?.TitleEn" maxlength="60" lang="en-GB" />
+            <label class="form-label" for="sme-@key">@Pick("Message", "Message")</label>
+            <input id="sme-@key" name="messageEn" class="form-control mb-2" value="@s?.MessageEn" maxlength="160" lang="en-GB" />
+            <label class="form-label" for="sle-@key">@Pick("Texte du bouton", "Button text")</label>
+            <input id="sle-@key" name="linkLabelEn" class="form-control" value="@s?.LinkLabelEn" maxlength="40" lang="en-GB" />
+        </div>
+    </details>
+    @if (s is null)
+    {
+        <button type="submit" class="btn btn-warning">@Pick("Ajouter la période", "Add period")</button>
+    }
+</form>

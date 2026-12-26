@@ -2,12 +2,31 @@
 @model GuysBee.Areas.Admin.Pages.Annonce.IndexModel
 @using GuysBee.Services
 @{
-    ViewData["Title"] = SiteText.Pick("Annonce", "Announcement");
+    ViewData["Title"] = SiteText.Pick("Bandeaux et saisons", "Banners and seasons");
     string Sel(string key, string option, string def = "") => (string.IsNullOrEmpty(Model.V(key)) ? def : Model.V(key)) == option ? "selected" : "";
+    var manual = AnnouncementResolver.Resolve(Model.Values, "/", DateTime.Now);
+    var seasonal = AnnouncementResolver.Seasonal(Model.Seasons, DateTime.Now);
+    var culture = System.Globalization.CultureInfo.GetCultureInfo(SiteText.IsEnglish ? "en-GB" : "fr-FR");
+    string Day(int day, int month) => $"{day} {culture.DateTimeFormat.GetMonthName(month)}";
 }
 <header class="gb-admin-section-head">
-    <h1 class="h3 mb-3">@SiteText.Pick("Annonce du site", "Site announcement")</h1>
-    <p class="gb-admin-help">@SiteText.Pick("Un message mis en avant sur le site : écrivez-le, activez-le, enregistrez.", "A highlighted message on your website: write it, turn it on, then save.")</p>
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Votre annonce du moment passe en priorité. Sans annonce, le calendrier des saisons prend le relais tout seul.", "Your own announcement comes first. Without one, the season calendar takes over automatically.")</p>
+    <p class="gb-live-banner">
+        <strong>@SiteText.Pick("Affiché aujourd’hui sur le site :", "Shown on the site today:")</strong>
+        @if (manual is not null)
+        {
+            <span>@SiteText.Pick("votre annonce", "your announcement") « @manual.Message »</span>
+        }
+        else if (seasonal is not null)
+        {
+            <span>@SiteText.Pick("le bandeau de saison", "the seasonal banner") « @seasonal.Message »</span>
+        }
+        else
+        {
+            <span>@SiteText.Pick("aucun bandeau.", "no banner.")</span>
+        }
+    </p>
 </header>
 <form method="post">
     <section class="gb-admin-card">
@@ -107,6 +126,37 @@
     </details>
 
     <div class="gb-ux-savebar">
-        <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
+        <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer l’annonce", "Save announcement")</button>
     </div>
 </form>
+
+<section class="gb-admin-card mt-4" aria-labelledby="gb-season-title">
+    <h2 id="gb-season-title">@SiteText.Pick("Calendrier des saisons", "Season calendar")</h2>
+    <p class="gb-admin-help">@SiteText.Pick("Ces messages reviennent chaque année aux mêmes dates. La période en cours est encadrée en vert.", "These messages return every year on the same dates. The current period is outlined in green.")</p>
+    <ul class="gb-season-list">
+        @foreach (var m in Model.Seasons)
+        {
+            var now = m.IsActive && AnnouncementResolver.InPeriod(m, DateTime.Now);
+            <li class="gb-season-item @(now ? "gb-season-now" : "")">
+                <span class="gb-season-text">
+                    <strong>@Day(m.StartDay, m.StartMonth) → @Day(m.EndDay, m.EndMonth)</strong>
+                    @if (!m.IsActive) { <span class="badge text-bg-secondary">@SiteText.Pick("en pause", "paused")</span> }
+                    <br />@m.Message
+                </span>
+                <gb-edit-popup id="gb-season-@m.Id" button-class="btn btn-outline-dark btn-sm" label="@SiteText.Pick("Modifier", "Edit")" heading="@Day(m.StartDay, m.StartMonth)" form-id="gb-season-form-@m.Id">
+                    <partial name="_SeasonForm" model="@(((GuysBee.Data.Entities.SeasonalMessage?)m, (IReadOnlyList<SiteLink>)Model.Links))" />
+                </gb-edit-popup>
+                <form method="post" asp-page-handler="DeleteSeason" data-gb-confirm="@SiteText.Pick("Supprimer cette période ?", "Delete this period?")">
+                    <input type="hidden" name="id" value="@m.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Supprimer", "Delete")</button>
+                </form>
+            </li>
+        }
+    </ul>
+    <details class="gb-admin-module mt-3" id="gb-season-add">
+        <summary>@SiteText.Pick("+ Ajouter une période", "+ Add a period")</summary>
+        <div class="gb-admin-module-content">
+            <partial name="_SeasonForm" model="@(((GuysBee.Data.Entities.SeasonalMessage?)null, (IReadOnlyList<SiteLink>)Model.Links))" />
+        </div>
+    </details>
+</section>

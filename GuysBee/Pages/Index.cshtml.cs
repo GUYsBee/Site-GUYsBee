@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +18,12 @@ public class IndexModel : PageModel
     public List<MediaAsset> HeroMedias { get; private set; } = new();
     public List<MediaAsset> GalleryTeaser { get; private set; } = new();
     public List<TeamMember> Team { get; private set; } = new();
+    public List<HomeHighlight> Highlights { get; private set; } = new();
+    public List<MarketOccurrence> Markets { get; private set; } = new();
+    public List<SalePoint> Shops { get; private set; } = new();
+    public List<(Product Product, ProductVariant Variant)> Offers { get; private set; } = new();
+    public List<Testimonial> Testimonials { get; private set; } = new();
+    public List<Post> News { get; private set; } = new();
     public string FarmLocation { get; private set; } = "";
     public string? FarmPageSlug { get; private set; }
 
@@ -38,6 +45,29 @@ public class IndexModel : PageModel
         if (Sections.Any(s => s.Kind == "Equipe"))
             Team = await _db.TeamMembers.AsNoTracking().Include(m => m.Media)
                 .Where(m => m.IsVisible).OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
+
+        if (Sections.Any(s => s.Kind == "Cartes"))
+            Highlights = await _db.HomeHighlights.AsNoTracking().Include(h => h.Media)
+                .Where(h => h.IsVisible).OrderBy(h => h.SortOrder).ThenBy(h => h.Id).ToListAsync();
+
+        if (Sections.Any(s => s.Kind == "Marche"))
+        {
+            var markets = await _db.MarketEvents.AsNoTracking().Where(e => e.IsVisible).ToListAsync();
+            Markets = MarketSchedule.Upcoming(markets, DateTime.Now).Take(4).ToList();
+            Shops = await _db.SalePoints.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.Name).Take(3).ToListAsync();
+        }
+
+        if (Sections.Any(s => s.Kind == "Offre"))
+            Offers = Products.SelectMany(p => p.Variants.Where(v => v.IsActive && v.IsOnPromo(DateTime.Now))
+                .Select(v => (Product: p, Variant: v))).Take(3).ToList();
+
+        if (Sections.Any(s => s.Kind == "Avis"))
+            Testimonials = await _db.Testimonials.AsNoTracking().Include(t => t.Product)
+                .Where(t => t.IsVisible && t.HasConsent).OrderBy(t => t.SortOrder).ThenByDescending(t => t.CreatedUtc).Take(3).ToListAsync();
+
+        if (Sections.Any(s => s.Kind == "Actualites"))
+            News = await _db.Posts.AsNoTracking().Include(p => p.CoverMedia)
+                .Where(p => p.IsPublished && p.PublishedUtc <= DateTime.UtcNow).OrderByDescending(p => p.PublishedUtc).Take(3).ToListAsync();
 
         var hero = Sections.FirstOrDefault(s => s.Kind == "Hero");
         if (hero is not null)

@@ -78,6 +78,15 @@ public static class DbInitializer
             await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS TeamMembers (Id INTEGER NOT NULL CONSTRAINT PK_TeamMembers PRIMARY KEY AUTOINCREMENT, Name TEXT NOT NULL, Role TEXT NOT NULL, RoleEn TEXT NULL, Bio TEXT NOT NULL, BioEn TEXT NULL, MediaId INTEGER NULL, IsVisible INTEGER NOT NULL, SortOrder INTEGER NOT NULL, CONSTRAINT FK_TeamMembers_MediaAssets_MediaId FOREIGN KEY (MediaId) REFERENCES MediaAssets (Id) ON DELETE SET NULL)");
             await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS NewsletterSubscribers (Id INTEGER NOT NULL CONSTRAINT PK_NewsletterSubscribers PRIMARY KEY AUTOINCREMENT, Email TEXT NOT NULL, Language TEXT NOT NULL, ConsentUtc TEXT NOT NULL, UnsubscribedUtc TEXT NULL)");
             await db.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS IX_NewsletterSubscribers_Email ON NewsletterSubscribers (Email)");
+
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS HomeHighlights (Id INTEGER NOT NULL CONSTRAINT PK_HomeHighlights PRIMARY KEY AUTOINCREMENT, Title TEXT NOT NULL, TitleEn TEXT NULL, Text TEXT NOT NULL, TextEn TEXT NULL, ButtonLabel TEXT NOT NULL, ButtonLabelEn TEXT NULL, Url TEXT NOT NULL, MediaId INTEGER NULL, IsVisible INTEGER NOT NULL, SortOrder INTEGER NOT NULL, CONSTRAINT FK_HomeHighlights_MediaAssets_MediaId FOREIGN KEY (MediaId) REFERENCES MediaAssets (Id) ON DELETE SET NULL)");
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS Testimonials (Id INTEGER NOT NULL CONSTRAINT PK_Testimonials PRIMARY KEY AUTOINCREMENT, Author TEXT NOT NULL, Context TEXT NULL, Text TEXT NOT NULL, TextEn TEXT NULL, ProductId INTEGER NULL, HasConsent INTEGER NOT NULL, IsVisible INTEGER NOT NULL, SortOrder INTEGER NOT NULL, CreatedUtc TEXT NOT NULL, CONSTRAINT FK_Testimonials_Products_ProductId FOREIGN KEY (ProductId) REFERENCES Products (Id) ON DELETE SET NULL)");
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS SeasonalMessages (Id INTEGER NOT NULL CONSTRAINT PK_SeasonalMessages PRIMARY KEY AUTOINCREMENT, Title TEXT NOT NULL, TitleEn TEXT NULL, Message TEXT NOT NULL, MessageEn TEXT NULL, LinkUrl TEXT NULL, LinkLabel TEXT NULL, LinkLabelEn TEXT NULL, StartMonth INTEGER NOT NULL, StartDay INTEGER NOT NULL, EndMonth INTEGER NOT NULL, EndDay INTEGER NOT NULL, IsActive INTEGER NOT NULL)");
+            await AddColumnIfMissingAsync(db, "Products", "Badge", "INTEGER NOT NULL DEFAULT 0");
+            foreach (var column in new[] { "TitleEn", "SummaryEn", "BodyEn" })
+                await AddColumnIfMissingAsync(db, "Posts", column, "TEXT NULL");
+            foreach (var column in new[] { "QuestionEn", "AnswerHtmlEn" })
+                await AddColumnIfMissingAsync(db, "FaqItems", column, "TEXT NULL");
         }
 
         await DbSeeder.SeedAsync(db);
@@ -95,6 +104,7 @@ public static class DbInitializer
         await RunOnceAsync(db, "content.sponsorshipSample", AddSponsorshipSampleAsync);
         await RunOnceAsync(db, "content.teamBlock", AddTeamBlockAsync);
         await RunOnceAsync(db, "content.promotionsMenu", AddPromotionsMenuAsync);
+        await RunOnceAsync(db, "content.marketing", MarketingSeeder.SeedAsync);
         await SeedAdminAsync(services, logger);
     }
 

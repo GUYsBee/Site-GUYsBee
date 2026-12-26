@@ -1,0 +1,28 @@
+@using GuysBee.Services
+@model IReadOnlyList<MarketOccurrence>
+@{
+    var now = DateTime.Now;
+    var culture = System.Globalization.CultureInfo.GetCultureInfo(SiteText.IsEnglish ? "en-GB" : "fr-FR");
+}
+<ul class="gb-week-list">
+    @foreach (var o in Model)
+    {
+        var m = o.Market;
+        <li class="gb-week-card">
+            <time class="gb-week-date" datetime="@o.Date.ToString("yyyy-MM-dd")">
+                <span class="gb-week-day">@MarketSchedule.DayLabel(o.Date, now)</span>
+                <span class="gb-week-number">@o.Date.Day</span>
+                <span class="gb-week-month">@o.Date.ToString("MMM", culture)</span>
+            </time>
+            <div class="gb-week-info">
+                <strong class="gb-week-name">@m.Title</strong>
+                @if (!string.IsNullOrWhiteSpace(m.Hours)) { <span>@m.Hours</span> }
+                @if (!string.IsNullOrWhiteSpace(m.Place)) { <span class="gb-week-place">@m.Place</span> }
+                @if (MapLinks.Clean(m.MapUrl) is { } map)
+                {
+                    <a class="gb-week-route" href="@map" target="_blank" rel="noopener">@SiteText.Pick("Itinéraire", "Directions")<span class="gb-visually-hidden"> : @m.Title</span></a>
+                }
+            </div>
+        </li>
+    }
+</ul>

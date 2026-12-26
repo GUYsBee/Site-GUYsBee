@@ -1,0 +1,20 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@model IReadOnlyList<Testimonial>
+<div class="gb-review-grid">
+    @foreach (var t in Model)
+    {
+        <figure class="gb-review">
+            <blockquote><p>@SiteText.Pick(t.Text, t.TextEn)</p></blockquote>
+            <figcaption>
+                <strong>@t.Author</strong>
+                @if (!string.IsNullOrWhiteSpace(t.Context)) { <span>@t.Context</span> }
+                @if (t.Product is { IsActive: true } p)
+                {
+                    <a href="/Produits/@p.Slug">@SiteText.Pick(p.Name, p.NameEn)</a>
+                }
+            </figcaption>
+        </figure>
+    }
+</div>
+<p class="gb-review-note">@SiteText.Pick("Avis recueillis directement auprès de nos clients, publiés avec leur accord.", "Comments collected directly from our customers and published with their permission.")</p>

@@ -32,7 +32,7 @@ public class EditModel : PageModel
             LongDescription = p.LongDescription, LongDescriptionEn = p.LongDescriptionEn,
             Origin = p.Origin, OriginEn = p.OriginEn,
             UsageTips = p.UsageTips, UsageTipsEn = p.UsageTipsEn,
-            CategoryId = p.CategoryId, MainMediaId = p.MainMediaId, IsActive = p.IsActive
+            CategoryId = p.CategoryId, MainMediaId = p.MainMediaId, IsActive = p.IsActive, Badge = p.Badge
         };
         Pots = p.Variants.OrderBy(v => v.Id).Select(v => new PotInput
         {
@@ -100,6 +100,7 @@ public class EditModel : PageModel
         p.CategoryId = Input.CategoryId;
         p.MainMediaId = Input.MainMediaId;
         p.IsActive = Input.IsActive;
+        p.Badge = Enum.IsDefined(Input.Badge) ? Input.Badge : ProductBadge.Auto;
         p.UpdatedUtc = DateTime.UtcNow;
         await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick($"« {p.Name} » enregistré.", $"‘{SiteText.Pick(p.Name, p.NameEn)}’ saved.");

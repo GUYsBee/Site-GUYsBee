@@ -53,6 +53,9 @@ public static class HistoryUi
         nameof(CustomerProfile) => SiteText.Pick("Profil client", "Customer profile"),
         nameof(TeamMember) => SiteText.Pick("Membre de l'équipe", "Team member"),
         nameof(NewsletterSubscriber) => SiteText.Pick("Inscrit à la newsletter", "Newsletter subscriber"),
+        nameof(HomeHighlight) => SiteText.Pick("Carte à la une", "Featured card"),
+        nameof(Testimonial) => SiteText.Pick("Avis client", "Customer review"),
+        nameof(SeasonalMessage) => SiteText.Pick("Bandeau de saison", "Seasonal banner"),
         _ => value
     };
 
@@ -61,6 +64,20 @@ public static class HistoryUi
     // The shared release notes remain the source of the French text. New notes fall back to French until translated here.
     private static readonly Dictionary<string, string> EnglishReleases = new(StringComparer.Ordinal)
     {
+        ["Mises en avant et fidélisation"] = "Promotion and customer loyalty",
+        ["L'accueil met en valeur toute l'activité, avec des outils simples pour la faire vivre."] =
+            "The home page shows everything you offer, with simple tools to keep it lively.",
+        ["Accueil : cartes parrainage, visites et mariages, offre du moment, marchés de la semaine, avis et actualités."] =
+            "Home page: sponsorship, visit and wedding cards, offer of the moment, this week’s markets, reviews and news.",
+        ["Fiches produits : étiquettes, où l'acheter près de chez soi et idées à offrir."] =
+            "Product pages: labels, where to buy nearby and gift ideas.",
+        ["Menu « Vivre la ruche », pages Actualités et Questions fréquentes, bouton « Nous écrire »."] =
+            "‘Experience the hive’ menu, News and FAQ pages, and a ‘Contact us’ button.",
+        ["Bandeaux de saison programmés, cartes, actualités, avis et questions modifiables sans technique."] =
+            "Scheduled seasonal banners, and cards, news, reviews and questions anyone can edit.",
+        ["Conseil du mois et liste des points à corriger sur le tableau de bord."] =
+            "Monthly tip and a list of things to fix on the dashboard.",
+
         ["Équipe, newsletter, promotions et famille"] = "Team, newsletter, offers and family activities",
         ["Une touche plus personnelle et de nouveaux outils pour fidéliser, tous réglables depuis l'administration."] =
             "A more personal touch and new ways to keep in touch, all managed from the admin area.",

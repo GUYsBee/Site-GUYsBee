@@ -30,6 +30,10 @@
                 <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@s.Id" /><input type="hidden" name="direction" value="1" /><button class="btn btn-sm btn-outline-dark" aria-label="@Pick("Descendre", "Move down")">&darr;</button></form>
             </div>
         </div>
+        @if (IndexModel.Source(s) is { Page: { } sourcePage } source)
+        {
+            <p class="gb-admin-help mb-2">@source.Text <a asp-page="@sourcePage">@source.Link</a></p>
+        }
         <gb-edit-popup id="gb-home-edit-@s.Id" label="@Pick("Modifier le bloc", "Edit block")" heading="@IndexModel.KindLabel(s.Kind)" form-id="gb-home-form-@s.Id">
         <form id="gb-home-form-@s.Id" method="post" asp-page-handler="Save">
             <input type="hidden" name="id" value="@s.Id" />

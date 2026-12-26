@@ -19,7 +19,10 @@
     {
         brandHtml = System.Net.WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(Setting("site.brandName")) ? "GUY's Bee" : Setting("site.brandName"));
     }
-    var announcement = GuysBee.Services.AnnouncementResolver.Resolve(s, Context.Request.Path.Value ?? "/", DateTime.Now);
+    var announcement = GuysBee.Services.AnnouncementResolver.Resolve(s, Context.Request.Path.Value ?? "/", DateTime.Now)
+        ?? GuysBee.Services.AnnouncementResolver.Seasonal(await Db.SeasonalMessages.AsNoTracking().Where(m => m.IsActive).ToListAsync(), DateTime.Now);
+    var ogImage = ViewData["OgImage"] as string ?? logoUrl;
+    var facebook = TextTools.IsWebAddress(Setting("social.facebook")) ? Setting("social.facebook").Trim() : null;
     var shopOn = GuysBee.Services.Shop.ShopKeys.IsOn(s, GuysBee.Services.Shop.ShopKeys.Enabled);
     var accountsOn = shopOn && GuysBee.Services.Shop.ShopKeys.IsOn(s, GuysBee.Services.Shop.ShopKeys.AccountsEnabled);
     var newsletter = NewsletterConfig.From(s);
@@ -39,6 +42,7 @@
     <meta property="og:title" content="@(string.IsNullOrEmpty(title) ? "GUY's Bee" : title)" />
     <meta property="og:description" content="@description" />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="@(Context.Request.Scheme)://@(Context.Request.Host)@ogImage" />
     <link rel="icon" href="~/favicon.ico" />
     <link rel="preload" as="image" href="@logoUrl" fetchpriority="high" />
     <link rel="stylesheet" href="~/css/guysbee.css" asp-append-version="true" />
@@ -60,6 +64,7 @@
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/guysbee-maquette.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/guysbee-community.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/guysbee-marketing.css" asp-append-version="true" />
 </head>
 <body class="gb-body theme-modern @(fontTitle is null ? "gb-default-display" : null)">
     <a class="gb-skip" href="#contenu">@GuysBee.Services.SiteText.T("SkipContent")</a>
@@ -80,6 +85,7 @@
             <button class="gb-nav-toggle" type="button" aria-expanded="false" aria-controls="gb-nav">@GuysBee.Services.SiteText.T("Menu")</button>
             <nav id="gb-nav" class="gb-nav" aria-label="@(GuysBee.Services.SiteText.IsEnglish ? "Main navigation" : "Navigation principale")">
                 <vc:menu footer="false" />
+                <a class="gb-header-contact" href="/Contact" aria-current="@(string.Equals(Context.Request.Path.Value, "/Contact", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@SiteText.Pick("Nous écrire", "Contact us")</a>
                 @if (shopOn)
                 {
                     <ul class="gb-menu gb-menu-shop">
@@ -129,9 +135,9 @@
             <div>
                 <p class="gb-footer-title">@SiteText.T("FollowHive")</p>
                 <p><a href="https://www.instagram.com/@Setting("social.instagram")" rel="noopener" target="_blank">Instagram</a></p>
-                @if (!string.IsNullOrWhiteSpace(Setting("social.facebook")))
+                @if (facebook is not null)
                 {
-                    <p><a href="@Setting("social.facebook")" rel="noopener" target="_blank">Facebook</a></p>
+                    <p><a href="@facebook" rel="noopener" target="_blank">Facebook</a></p>
                 }
             </div>
             <nav aria-label="@SiteText.T("FooterLegal")">

@@ -1,0 +1,23 @@
+@page "/Actualites"
+@using GuysBee.Services
+@model GuysBee.Pages.Actualites.IndexModel
+@{
+    ViewData["Title"] = SiteText.Pick("Actualités", "News");
+    ViewData["Description"] = SiteText.Pick("Récoltes, animations et nouvelles du rucher de GUY's Bee.", "Harvests, workshops and news from the GUY's Bee apiary.");
+}
+<h1 class="gb-page-title">@ViewData["Title"]</h1>
+<section class="gb-section gb-news">
+    <div class="gb-container">
+        @if (Model.Posts.Count == 0)
+        {
+            <div class="gb-empty">
+                <p>@SiteText.Pick("Les premières nouvelles arrivent bientôt. Inscrivez-vous à la lettre de la ruche, en bas de page.", "Our first news is coming soon. Sign up for the hive newsletter below.")</p>
+                <p><a class="gb-btn gb-btn-secondary" href="/Galerie">@SiteText.Pick("Voir la galerie", "See the gallery")</a></p>
+            </div>
+        }
+        else
+        {
+            <partial name="_NewsCards" model="@((IReadOnlyList<GuysBee.Data.Entities.Post>)Model.Posts)" />
+        }
+    </div>
+</section>

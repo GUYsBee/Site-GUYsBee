@@ -6,9 +6,14 @@
     var now = DateTime.Now;
     var minPrice = Model.Variants.Where(v => v.IsActive).Select(v => (decimal?)v.EffectivePrice(now)).Min();
     var onPromo = Model.Variants.Any(v => v.IsActive && v.IsOnPromo(now));
+    var badge = ProductBadges.For(Model);
 }
 <article class="gb-card gb-card-product">
     <div class="gb-card-media">
+        @if (badge is not null)
+        {
+            <span class="gb-badge gb-badge-over @badge.Css">@badge.Label</span>
+        }
         @if (Model.MainMedia is { Status: MediaStatus.Published, Kind: MediaKind.Image } photo)
         {
             <img src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)"

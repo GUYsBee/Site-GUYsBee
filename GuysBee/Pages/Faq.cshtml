@@ -1,0 +1,28 @@
+@page "/Faq"
+@using GuysBee.Services
+@model GuysBee.Pages.FaqModel
+@{
+    ViewData["Title"] = SiteText.Pick("Questions fréquentes", "Frequently asked questions");
+    ViewData["Description"] = SiteText.Pick("Cristallisation, conservation, achat, cadeaux : nos réponses sur le miel de GUY's Bee.",
+        "Crystallisation, storage, buying and gifts: answers about GUY's Bee honey.");
+}
+<h1 class="gb-page-title">@ViewData["Title"]</h1>
+<section class="gb-section">
+    <div class="gb-container gb-faq">
+        @foreach (var item in Model.Items)
+        {
+            <details class="gb-faq-item">
+                <summary>@SiteText.Pick(item.Question, item.QuestionEn)</summary>
+                <div class="gb-faq-answer">@RichText.Render(SiteText.Pick(item.AnswerHtml, item.AnswerHtmlEn))</div>
+            </details>
+        }
+        <div class="gb-faq-more">
+            <p>@SiteText.Pick("Vous ne trouvez pas votre réponse ?", "Can't find your answer?")</p>
+            <a class="gb-btn" href="/Contact">@SiteText.Pick("Nous écrire", "Contact us")</a>
+        </div>
+    </div>
+</section>
+@if (Model.Items.Count > 0)
+{
+    <script type="application/ld+json">@Html.Raw(Model.JsonLd())</script>
+}

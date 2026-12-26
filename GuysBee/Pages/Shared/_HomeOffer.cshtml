@@ -1,0 +1,21 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@model (string Title, string Subtitle, IReadOnlyList<(Product Product, ProductVariant Variant)> Offers)
+<section class="gb-section gb-offer" aria-labelledby="gb-offer-title">
+    <div class="gb-container gb-offer-box">
+        <div>
+            <h2 id="gb-offer-title" class="gb-section-title">@Model.Title</h2>
+            <p>@Model.Subtitle</p>
+            <a class="gb-btn" href="/Promotions">@SiteText.Pick("Voir les offres", "See the offers")</a>
+        </div>
+        <ul class="gb-offer-list">
+            @foreach (var (product, variant) in Model.Offers)
+            {
+                <li class="gb-offer-item">
+                    <a href="/Produits/@product.Slug">@SiteText.Pick(product.Name, product.NameEn) · @SiteText.Pick(variant.Label, variant.LabelEn)</a>
+                    <partial name="_VariantPrice" model="variant" />
+                </li>
+            }
+        </ul>
+    </div>
+</section>

@@ -1,0 +1,22 @@
+@model PhotoChoice
+<fieldset class="gb-photo-choice">
+    <legend class="form-label">@Pick("Photo", "Photo")</legend>
+    <label class="form-label d-block gb-admin-help" for="@(Model.Id)-upload">@Pick("Envoyer une nouvelle photo (elle remplace le choix ci-dessous)", "Upload a new photo (it replaces the choice below)")</label>
+    <input id="@(Model.Id)-upload" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
+    <details class="gb-admin-module mb-3" id="@(Model.Id)-library">
+        <summary>@Pick("Choisir parmi vos photos", "Choose from your photos")</summary>
+        <div class="gb-admin-module-content gb-photo-grid">
+            <label class="gb-photo-option">
+                <input type="radio" name="mediaId" value="" checked="@(Model.Current is null)" />
+                <span class="gb-photo-none">@Pick("Aucune", "None")</span>
+            </label>
+            @foreach (var m in Model.Photos)
+            {
+                <label class="gb-photo-option">
+                    <input type="radio" name="mediaId" value="@m.Id" checked="@(Model.Current == m.Id)" />
+                    <img src="@MediaUrls.Src(m, 480)" alt="@MediaUrls.Alt(m)" loading="lazy" width="120" height="120" />
+                </label>
+            }
+        </div>
+    </details>
+</fieldset>

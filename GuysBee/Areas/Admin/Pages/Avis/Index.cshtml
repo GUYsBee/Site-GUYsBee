@@ -1,0 +1,36 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Avis.IndexModel
+@{
+    ViewData["Title"] = Pick("Avis clients", "Customer reviews");
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Notez les jolis mots entendus au marché et demandez l’accord du client. N’écrivez jamais d’avis à sa place : c’est interdit et cela se voit.", "Write down kind words heard at the market and ask permission. Never write a review on a customer’s behalf: it is illegal and it shows.")</p>
+</header>
+
+<details class="gb-admin-module gb-ux-fold mb-3" id="gb-review-add">
+    <summary>@Pick("+ Ajouter un avis", "+ Add a review")</summary>
+    <div class="gb-admin-module-content">
+        <partial name="_ReviewForm" model="@(((GuysBee.Data.Entities.Testimonial?)null, (IReadOnlyList<GuysBee.Data.Entities.Product>)Model.Products))" />
+    </div>
+</details>
+
+@if (Model.Reviews.Count == 0)
+{
+    <p class="gb-admin-help">@Pick("Aucun avis pour le moment. Le bloc reste masqué sur le site.", "No reviews yet. The block stays hidden on the site.")</p>
+}
+<div class="gb-cal-grid">
+    @foreach (var r in Model.Reviews)
+    {
+        <div class="gb-admin-card @(r.IsVisible && r.HasConsent ? "" : "gb-muted-card")">
+            <h2 class="h5">@r.Author @if (!r.IsVisible) { <span class="badge text-bg-secondary">@Pick("masqué", "hidden")</span> }</h2>
+            <p>« @r.Text »</p>
+            <gb-edit-popup id="gb-review-@r.Id" label="@Pick("Modifier", "Edit")" heading="@r.Author" form-id="gb-review-form-@r.Id">
+                <partial name="_ReviewForm" model="@(((GuysBee.Data.Entities.Testimonial?)r, (IReadOnlyList<GuysBee.Data.Entities.Product>)Model.Products))" />
+            </gb-edit-popup>
+            <form method="post" asp-page-handler="Delete" class="mt-2" data-gb-confirm="@Pick("Supprimer cet avis ?", "Delete this review?")">
+                <input type="hidden" name="id" value="@r.Id" />
+                <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button></form>
+        </div>
+    }
+</div>

@@ -1,0 +1,86 @@
+@page
+@model GuysBee.Areas.Admin.Pages.MisesEnAvant.IndexModel
+@{
+    ViewData["Title"] = Pick("Cartes à la une", "Featured cards");
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Les grandes cartes avec photo en haut de l’accueil. Trois cartes, c’est idéal : une action claire par carte.", "The large photo cards at the top of the home page. Three is ideal, each with one clear action.") <a href="/" target="_blank" rel="noopener">@Pick("Voir l’accueil", "View home page")</a></p>
+    @if (!Model.BlockVisible)
+    {
+        <p class="gb-live-banner">@Pick("Le bloc des cartes est masqué. Réactivez-le dans", "The card block is hidden. Turn it back on in") <a asp-page="/Accueil/Index">@Pick("Page d’accueil", "Home page")</a>.</p>
+    }
+</header>
+
+<form method="post" asp-page-handler="Add" class="mb-3">
+    <button type="submit" class="btn btn-warning">@Pick("+ Ajouter une carte", "+ Add a card")</button>
+</form>
+
+<div class="gb-cal-grid">
+    @for (var i = 0; i < Model.Cards.Count; i++)
+    {
+        var card = Model.Cards[i];
+        var known = Model.Links.Any(l => l.Url == card.Url);
+        <div class="gb-admin-card @(card.IsVisible ? "" : "gb-muted-card")">
+            <h2 class="h5">@card.Title @if (!card.IsVisible) { <span class="badge text-bg-secondary">@Pick("masquée", "hidden")</span> }</h2>
+            @if (card.Media is { } m)
+            {
+                <img class="gb-card-preview" src="@MediaUrls.Src(m, 480)" alt="" />
+            }
+            <p class="gb-admin-help">@card.Text</p>
+            <gb-edit-popup id="gb-highlight-@card.Id" label="@Pick("Modifier la carte", "Edit card")" heading="@card.Title" form-id="gb-highlight-form-@card.Id">
+                <form id="gb-highlight-form-@card.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
+                    <input type="hidden" name="id" value="@card.Id" />
+                    <div class="form-check form-switch mb-3">
+                        <input id="hv-@card.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@card.IsVisible" />
+                        <input type="hidden" name="isVisible" value="false" />
+                        <label class="form-check-label" for="hv-@card.Id">@Pick("Visible sur le site", "Show on the site")</label>
+                    </div>
+                    <label class="form-label" for="ht-@card.Id">@Pick("Titre", "Title")</label>
+                    <input id="ht-@card.Id" name="title" class="form-control mb-2" value="@card.Title" maxlength="80" required lang="fr" />
+                    <label class="form-label" for="hx-@card.Id">@Pick("Une ou deux phrases", "One or two sentences")</label>
+                    <textarea id="hx-@card.Id" name="text" class="form-control mb-2" rows="3" maxlength="220" lang="fr">@card.Text</textarea>
+                    <label class="form-label" for="hb-@card.Id">@Pick("Texte du bouton", "Button text")</label>
+                    <input id="hb-@card.Id" name="buttonLabel" class="form-control mb-2" value="@card.ButtonLabel" maxlength="40" lang="fr" />
+                    <label class="form-label" for="hu-@card.Id">@Pick("Page ouverte", "Page it opens")</label>
+                    <select id="hu-@card.Id" name="url" class="form-select mb-3">
+                        @if (!known && !string.IsNullOrWhiteSpace(card.Url))
+                        {
+                            <option value="@card.Url" selected>@card.Url</option>
+                        }
+                        @foreach (var g in Model.Links.GroupBy(l => l.Group))
+                        {
+                            <optgroup label="@g.Key">
+                                @foreach (var l in g)
+                                {
+                                    <option value="@l.Url" selected="@(l.Url == card.Url)">@l.Label</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    <partial name="_PhotoChoice" model="@(new PhotoChoice($"gb-highlight-photo-{card.Id}", card.MediaId, Model.Photos))" />
+                    <details class="gb-admin-module" id="gb-highlight-en-@card.Id">
+                        <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                        <div class="gb-admin-module-content">
+                            <label class="form-label" for="hte-@card.Id">@Pick("Titre", "Title")</label>
+                            <input id="hte-@card.Id" name="titleEn" class="form-control mb-2" value="@card.TitleEn" maxlength="80" lang="en-GB" />
+                            <label class="form-label" for="hxe-@card.Id">@Pick("Texte", "Text")</label>
+                            <textarea id="hxe-@card.Id" name="textEn" class="form-control mb-2" rows="3" maxlength="220" lang="en-GB">@card.TextEn</textarea>
+                            <label class="form-label" for="hbe-@card.Id">@Pick("Texte du bouton", "Button text")</label>
+                            <input id="hbe-@card.Id" name="buttonLabelEn" class="form-control" value="@card.ButtonLabelEn" maxlength="40" lang="en-GB" />
+                        </div>
+                    </details>
+                </form>
+            </gb-edit-popup>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@card.Id" /><input type="hidden" name="direction" value="-1" />
+                    <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == 0)">&uarr; @Pick("Monter", "Move up")</button></form>
+                <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@card.Id" /><input type="hidden" name="direction" value="1" />
+                    <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == Model.Cards.Count - 1)">&darr; @Pick("Descendre", "Move down")</button></form>
+                <form method="post" asp-page-handler="Delete" class="ms-auto" data-gb-confirm="@Pick("Supprimer cette carte ?", "Delete this card?")">
+                    <input type="hidden" name="id" value="@card.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button></form>
+            </div>
+        </div>
+    }
+</div>

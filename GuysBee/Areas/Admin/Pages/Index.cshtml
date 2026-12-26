@@ -99,6 +99,32 @@
             <a class="gb-quick-item" asp-page="/Miels/Index" data-gb-reveal>@Pick("Modifier un prix ou un stock", "Change a price or stock level")</a>
             <a class="gb-quick-item" asp-page="/Textes/Index" data-gb-reveal>@Pick("Modifier un texte", "Edit website text")</a>
             <a class="gb-quick-item" asp-page="/Annonce/Index" data-gb-reveal>@Pick("Afficher une annonce", "Display an announcement")</a>
+            <a class="gb-quick-item" asp-page="/Actualites/Index" data-gb-reveal>@Pick("Écrire une actualité", "Write a news post")</a>
+        </div>
+    </section>
+
+    <section class="gb-dashboard-section" aria-labelledby="dashboard-marketing">
+        <h2 id="dashboard-marketing">@Pick("Faire vivre le site", "Keep the site lively")</h2>
+        @{ var (tip, tipPage, tipAction) = GuysBee.Areas.Admin.Pages.MarketingAdvice.Month(DateTime.Now.Month); }
+        <div class="gb-dash-grid">
+            <div class="gb-marketing-tip">
+                <h2>@Pick("Le conseil du mois", "Tip of the month")</h2>
+                <p>@tip</p>
+                <a asp-page="@tipPage">@tipAction →</a>
+            </div>
+            <details class="gb-panel gb-dashboard-fold">
+                <summary>@Pick("À soigner", "To improve") <span class="gb-dashboard-badge">@Model.MarketingTasks.Count</span></summary>
+                @if (Model.MarketingTasks.Count == 0)
+                {
+                    <p class="gb-admin-help">@Pick("Bravo, tout est en place.", "Well done, everything is in place.")</p>
+                }
+                <ul class="gb-marketing-warnings">
+                    @foreach (var task in Model.MarketingTasks)
+                    {
+                        <li><a asp-page="@task.Page">@task.Text</a></li>
+                    }
+                </ul>
+            </details>
         </div>
     </section>
 

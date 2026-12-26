@@ -45,6 +45,7 @@ public class IndexModel : PageModel
     public bool TextsReviewed { get; private set; }
     public bool CoordsFilled { get; private set; }
     public bool BackupDone { get; private set; }
+    public List<MarketingTask> MarketingTasks { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
@@ -73,5 +74,6 @@ public class IndexModel : PageModel
         bool Filled(string key) => settings.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v);
         CoordsFilled = Filled("business.phone") && Filled("business.email") && Filled("business.city");
         BackupDone = Filled(SiteBackupService.LastExportKey);
+        MarketingTasks = await MarketingAdvice.PendingAsync(_db);
     }
 }

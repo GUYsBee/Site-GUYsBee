@@ -42,6 +42,16 @@
                 </select>
             </div>
             <div class="col-12">
+                <label class="form-label" for="badge-@p.Id">@SiteText.Pick("Étiquette sur la photo", "Label on the photo")</label>
+                <select id="badge-@p.Id" class="form-select" asp-for="Input.Badge">
+                    <option value="Auto">@SiteText.Pick($"Automatique : « Derniers pots » quand il en reste {ProductBadges.LowStock} ou moins", $"Automatic: ‘Last jars’ when {ProductBadges.LowStock} or fewer remain")</option>
+                    <option value="NewHarvest">@SiteText.Pick("Nouvelle récolte", "New harvest")</option>
+                    <option value="Favorite">@SiteText.Pick("Coup de cœur", "Our favourite")</option>
+                    <option value="LastJars">@SiteText.Pick("Derniers pots", "Last jars")</option>
+                    <option value="None">@SiteText.Pick("Aucune étiquette", "No label")</option>
+                </select>
+            </div>
+            <div class="col-12">
                 <label class="form-label" for="short-@p.Id">@SiteText.Pick("Description courte", "Short description")</label>
                 <input id="short-@p.Id" class="form-control" asp-for="Input.ShortDescription" maxlength="250" lang="fr" required />
                 <p class="gb-admin-help mb-0 mt-1">@SiteText.Pick("Une phrase affichée sous le nom, dans la boutique.", "One sentence shown under the name in the shop.")</p>
