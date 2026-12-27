@@ -1,0 +1,321 @@
+/* Boutons épurés : aplats doux, filets fins, sans ombre ni dégradé. Chargé en dernier. */
+body.theme-modern {
+    --gb-btn-radius: 999px;
+    --gb-btn-soft: color-mix(in srgb, var(--gb-amber) 22%, #e6dcc2);
+    --gb-btn-soft-hover: color-mix(in srgb, var(--gb-amber) 42%, #e6dcc2);
+    --gb-btn-line: color-mix(in srgb, var(--gb-brown) 32%, transparent);
+}
+
+/* ---------- Site public ---------- */
+body.theme-modern :is(.gb-btn, .gb-add-btn):not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+}
+
+body.theme-modern :is(.gb-btn, .gb-add-btn) {
+    min-height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--gb-btn-radius);
+    box-shadow: none;
+    font-family: inherit;
+    font-weight: 500;
+    letter-spacing: .02em;
+    line-height: 1.25;
+    text-align: center;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+body.theme-modern .gb-btn:not(.gb-btn-secondary):not(.gb-btn-light),
+body.theme-modern .gb-hero-actions .gb-btn:not(.gb-btn-secondary):not(.gb-btn-light),
+body.theme-modern .gb-add-btn:not(.gb-btn-light) {
+    background: var(--gb-btn-soft);
+    color: var(--gb-brown);
+    box-shadow: none;
+}
+
+body.theme-modern .gb-btn.gb-btn-secondary,
+body.theme-modern :is(.gb-hero-actions, .gb-hero-intro) .gb-btn.gb-btn-light,
+body.theme-modern .gb-featured .gb-featured-more {
+    border: 1px solid var(--gb-btn-line);
+    background: transparent;
+    color: var(--gb-brown);
+    box-shadow: none;
+}
+
+body.theme-modern :is(.gb-btn, .gb-add-btn):not(:disabled):hover {
+    transform: none;
+    box-shadow: none;
+}
+
+body.theme-modern .gb-btn:not(.gb-btn-secondary):not(.gb-btn-light):not(:disabled):hover,
+body.theme-modern .gb-add-btn:not(.gb-btn-light):not(:disabled):hover {
+    background: var(--gb-btn-soft-hover);
+    color: var(--gb-brown);
+}
+
+body.theme-modern .gb-btn.gb-btn-secondary:hover,
+body.theme-modern :is(.gb-hero-actions, .gb-hero-intro) .gb-btn.gb-btn-light:hover,
+body.theme-modern .gb-featured .gb-featured-more:hover {
+    border-color: var(--gb-brown);
+    background: rgba(43, 33, 24, .04);
+    color: var(--gb-brown);
+}
+
+body.theme-modern :is(.gb-btn, .gb-add-btn):not(:disabled):active {
+    filter: brightness(.95);
+}
+
+body.theme-modern :is(.gb-btn, .gb-add-btn):disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+body.theme-modern :is(.gb-btn, .gb-add-btn):focus-visible {
+    outline: 2px solid var(--gb-brown);
+    outline-offset: 3px;
+}
+
+body.theme-modern .gb-add-btn .gb-icon path {
+    stroke-width: 1.5;
+}
+
+body.theme-modern .gb-hero-actions .gb-btn,
+body.theme-modern .gb-featured .gb-featured-more,
+body.theme-modern .gb-cart-page .gb-summary .gb-btn,
+body.theme-modern .gb-footer .gb-newsletter-row .gb-btn {
+    border-radius: var(--gb-btn-radius);
+    font-weight: 500;
+}
+
+/* Encart de l'offre : fond jaune vif, bouton clair pour rester visible. */
+body.theme-modern .gb-main .gb-offer-box .gb-btn:not(.gb-btn-secondary):not(.gb-btn-light) {
+    background: #fffdf8;
+}
+
+body.theme-modern .gb-highlight-link {
+    background: var(--gb-btn-soft);
+    font-weight: 500;
+}
+
+/* Cartes : « Voir le détail » en simple lien. */
+body.theme-modern .gb-card > a.gb-btn.gb-btn-secondary {
+    align-self: center;
+    border: 0;
+    background: transparent;
+    font-weight: 400;
+    text-decoration: underline;
+    text-decoration-color: var(--gb-btn-line);
+    text-underline-offset: .35em;
+}
+
+body.theme-modern .gb-card > a.gb-btn.gb-btn-secondary:hover {
+    background: transparent;
+    text-decoration-color: currentColor;
+}
+
+body.theme-modern .gb-summary .gb-btn:not([hidden]) {
+    display: flex;
+    width: 100%;
+}
+
+body.theme-modern .gb-variants .gb-shop-inline > .gb-btn {
+    flex: 1;
+}
+
+/* Sélecteur de quantité : pilule de même hauteur que « Ajouter », signes dessinés en traits. */
+body.theme-modern .gb-qty {
+    box-sizing: border-box;
+    height: 2.75rem;
+    padding: 0 .1875rem;
+    border: 1px solid rgba(43, 33, 24, .16);
+    border-radius: var(--gb-btn-radius);
+    background: #fff;
+}
+
+body.theme-modern .gb-qty-btn {
+    position: relative;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    font-size: 0;
+    transition: background-color .2s ease, transform .15s ease, opacity .2s ease;
+}
+
+body.theme-modern .gb-qty-btn::before,
+body.theme-modern .gb-qty-btn:is([data-gb-qty-step="1"], [data-cart-step="1"])::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: .75rem;
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--gb-brown);
+    transform: translate(-50%, -50%);
+}
+
+body.theme-modern .gb-qty-btn:is([data-gb-qty-step="1"], [data-cart-step="1"])::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+}
+
+body.theme-modern .gb-qty-btn:hover {
+    background: color-mix(in srgb, var(--gb-amber) 18%, #fff);
+}
+
+body.theme-modern .gb-qty-btn:active {
+    transform: scale(.9);
+}
+
+body.theme-modern .gb-qty-btn:focus-visible {
+    outline: 2px solid var(--gb-brown);
+    outline-offset: -2px;
+}
+
+body.theme-modern .gb-qty-btn[aria-disabled="true"] {
+    background: transparent;
+    opacity: .28;
+    cursor: default;
+    transform: none;
+}
+
+body.theme-modern .gb-qty input,
+body.theme-modern .gb-qty input.gb-input-qty {
+    width: 2rem;
+    height: 2.25rem;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+/* Formats et prix */
+body.theme-modern .gb-variant-label {
+    font-weight: 400;
+}
+
+body.theme-modern .gb-variant-info .gb-price:not(.gb-price-promo) {
+    color: var(--gb-brown);
+    font-weight: 400;
+}
+
+body.theme-modern .gb-variant-info .gb-price-promo {
+    font-weight: 500;
+}
+
+/* Menu mobile et fenêtres de confirmation */
+body.theme-modern .gb-header .gb-nav-toggle {
+    min-height: 2.75rem;
+    border: 1px solid var(--gb-btn-line);
+    background: transparent;
+    color: var(--gb-brown);
+    font-family: inherit;
+    font-weight: 500;
+}
+
+body.theme-modern .gb-notice-dialog :is(.gb-notice-dialog-ok-btn, .gb-notice-dialog-cancel-btn) {
+    min-height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--gb-btn-radius);
+    box-shadow: none;
+    font-weight: 500;
+    transform: none;
+}
+
+body.theme-modern .gb-notice-dialog .gb-notice-dialog-ok-btn:not(.gb-notice-dialog-danger-btn) {
+    background: var(--gb-btn-soft);
+    color: #2b2118;
+}
+
+body.theme-modern .gb-notice-dialog .gb-notice-dialog-danger-btn {
+    background: #a4262c;
+    color: #fff;
+}
+
+body.theme-modern .gb-notice-dialog .gb-notice-dialog-cancel-btn {
+    border-color: rgba(43, 33, 24, .3);
+    background: transparent;
+    color: #2b2118;
+}
+
+/* ---------- Administration ---------- */
+body.gb-admin.theme-modern .btn:not(.btn-link):not(.btn-close) {
+    --bs-btn-font-weight: 500;
+    --bs-btn-border-radius: var(--gb-btn-radius);
+    border-radius: var(--gb-btn-radius);
+    box-shadow: none;
+    transform: none;
+}
+
+body.gb-admin.theme-modern .btn.btn-sm:not(.btn-link) {
+    --bs-btn-padding-x: .85rem;
+}
+
+body.gb-admin.theme-modern .btn:is(.btn-warning, .btn-primary) {
+    --bs-btn-disabled-bg: var(--gb-btn-soft);
+    --bs-btn-disabled-color: #2b2118;
+    --bs-btn-disabled-border-color: transparent;
+    border-color: transparent;
+    background: var(--gb-btn-soft);
+    color: #2b2118;
+}
+
+body.gb-admin.theme-modern .btn:is(.btn-warning, .btn-primary):not(.disabled, :disabled):is(:hover, :focus-visible, :active) {
+    border-color: transparent;
+    background: var(--gb-btn-soft-hover);
+    color: #2b2118;
+}
+
+body.gb-admin.theme-modern .btn:is(.btn-outline-dark, .btn-outline-secondary, .btn-outline-danger) {
+    --bs-btn-bg: transparent;
+    --bs-btn-color: #2b2118;
+    --bs-btn-border-color: rgba(43, 33, 24, .28);
+    --bs-btn-hover-bg: #f6efdc;
+    --bs-btn-hover-color: #2b2118;
+    --bs-btn-hover-border-color: #2b2118;
+    --bs-btn-active-bg: #2b2118;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-border-color: #2b2118;
+    --bs-btn-disabled-color: #6b6258;
+    --bs-btn-disabled-border-color: rgba(43, 33, 24, .18);
+}
+
+body.gb-admin.theme-modern .btn.btn-outline-danger {
+    --bs-btn-color: #a4262c;
+    --bs-btn-border-color: rgba(164, 38, 44, .35);
+    --bs-btn-hover-bg: #fdecec;
+    --bs-btn-hover-color: #8b1e23;
+    --bs-btn-hover-border-color: #a4262c;
+    --bs-btn-active-bg: #a4262c;
+    --bs-btn-active-border-color: #a4262c;
+}
+
+body.gb-admin.theme-modern .gb-sidebar .btn.btn-outline-light {
+    min-height: 2.75rem;
+    border-color: rgba(255, 255, 255, .35);
+}
+
+body.gb-admin.theme-modern :is(.gb-invoice-button, .gb-carte-btn, .gb-menu-move-btn) {
+    border-radius: var(--gb-btn-radius);
+}
+
+/* Facture : page autonome, sans la mise en page du site. */
+.gb-invoice-page .gb-invoice-button {
+    border: 0;
+    border-radius: 999px;
+    background: #e9d497;
+    font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.theme-modern :is(.gb-btn, .gb-add-btn, .gb-qty-btn) {
+        transition: none;
+    }
+}

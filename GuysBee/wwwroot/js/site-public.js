@@ -261,6 +261,28 @@ document.addEventListener('click', function (e) {
     input.value = Math.max(min, Math.min(max, value));
 });
 
+// Grise « − » ou « + » quand la limite est atteinte (le bouton reste accessible au clavier).
+(function () {
+    function sync(box) {
+        var input = box.querySelector('input[name="quantity"]');
+        if (!input) { return; }
+        var value = parseInt(input.value, 10) || 1;
+        box.querySelectorAll('.gb-qty-btn').forEach(function (btn) {
+            var down = (btn.getAttribute('data-gb-qty-step') || btn.getAttribute('data-cart-step')) < 0;
+            var atLimit = down ? value <= (parseInt(input.min, 10) || 1) : value >= (parseInt(input.max, 10) || 99);
+            btn.setAttribute('aria-disabled', atLimit ? 'true' : 'false');
+        });
+    }
+    function onEvent(e) {
+        var box = e.target.closest && e.target.closest('.gb-qty');
+        // Différé : les autres scripts mettent d'abord la quantité à jour.
+        if (box) { window.setTimeout(function () { sync(box); }, 0); }
+    }
+    document.addEventListener('click', onEvent);
+    document.addEventListener('change', onEvent);
+    document.querySelectorAll('.gb-qty').forEach(sync);
+})();
+
 document.addEventListener('submit', function (e) {
     var form = e.target;
     if (!form.matches || !form.matches('form.gb-shop-inline') || !window.fetch) { return; }

@@ -80,7 +80,7 @@
                                 <input id="quantity-@v.Id" type="number" name="quantity" value="1" min="1" max="@Math.Min(v.Stock, 99)" inputmode="numeric" />
                                 <button type="button" class="gb-qty-btn" data-gb-qty-step="1" aria-label="@SiteText.Pick("Augmenter la quantité", "Increase quantity")">+</button>
                             </div>
-                            <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Ajouter au panier", "Add to basket")</button>
+                            <button type="submit" class="gb-btn">@SiteText.Pick("Ajouter au panier", "Add to basket")</button>
                         </form>
                     }
                 </li>
@@ -101,7 +101,7 @@
             <div>@RichText.Render(tips)</div>
         }
 
-        <p><a class="gb-btn" href="/Contact">@SiteText.Pick("Poser une question", "Ask a question")</a></p>
+        <p><a class="gb-btn gb-btn-secondary" href="/Contact">@SiteText.Pick("Poser une question", "Ask a question")</a></p>
         </div>
     </div>
 </article>
