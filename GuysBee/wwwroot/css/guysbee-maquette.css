@@ -699,3 +699,29 @@ body.theme-modern .gb-payment-mastercard::after { right: .85rem; background: rgb
         text-align: end;
     }
 }
+
+/* Pages publiques : même largeur « vitrine » que l'accueil. Les textes longs (.gb-prose, FAQ)
+   et les bandeaux gardent leur largeur de lecture via leurs propres max-width. */
+body.theme-modern :is(.gb-main, .gb-footer) .gb-container:not(.gb-hero-inner, .gb-prose, .gb-faq) {
+    width: var(--gb-showcase-width);
+}
+
+/* Mises en page à deux colonnes (fiche produit, contact, panier, commande) : plafond confortable. */
+body.theme-modern .gb-main .gb-container:is(.gb-detail, .gb-contact) { max-width: 90rem; }
+body.theme-modern .gb-main .gb-container.gb-shop-page {
+    width: var(--gb-showcase-width);
+    max-width: 90rem;
+}
+
+/* Où nous trouver : sur grand écran, les listes se répartissent en colonnes (sauf carte à côté). */
+@media (min-width: 75rem) {
+    body.theme-modern .gb-find-layout:not(.gb-find-map-cote) .gb-find-liste .gb-agenda-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(2rem, 4vw, 4rem);
+    }
+    body.theme-modern .gb-find-layout:not(.gb-find-map-cote) .gb-find-liste .gb-agenda-item:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+    body.theme-modern .gb-find-layout:not(.gb-find-map-cote) .gb-find-cartes .gb-agenda-list {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    }
+}

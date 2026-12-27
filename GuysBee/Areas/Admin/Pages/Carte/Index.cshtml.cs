@@ -25,12 +25,17 @@ public class IndexModel : PageModel
     private readonly AppDbContext _db;
     private readonly FontLibrary _fonts;
     private readonly GalleryService _gallery;
+    private readonly MetaCardOptions _metaOptions;
+    private readonly MetaCardConnectionStore _metaConnections;
 
-    public IndexModel(AppDbContext db, FontLibrary fonts, GalleryService gallery)
+    public IndexModel(AppDbContext db, FontLibrary fonts, GalleryService gallery,
+        MetaCardOptions metaOptions, MetaCardConnectionStore metaConnections)
     {
         _db = db;
         _fonts = fonts;
         _gallery = gallery;
+        _metaOptions = metaOptions;
+        _metaConnections = metaConnections;
     }
 
     public List<CardPhoto> Photos { get; private set; } = new();
@@ -57,6 +62,8 @@ public class IndexModel : PageModel
     public string ContactLine { get; private set; } = "";
     public string SocialLine { get; private set; } = "";
     public string QrLink { get; private set; } = "";
+    public bool CanConnectMeta => _metaOptions.AvailableOn(Request.Host);
+    public MetaCardTargets? MetaTargets { get; private set; }
 
     public IActionResult OnGetQr(string? link) =>
         WebQrCode.IsWebLink(link) && !WebQrCode.IsTooLong(link)
@@ -65,6 +72,8 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync(string? fete = null)
     {
+        if (CanConnectMeta)
+            MetaTargets = (await _metaConnections.ReadAsync(HttpContext.RequestAborted))?.Targets;
         var settings = await _db.SiteSettings.AsNoTracking().ToDictionaryAsync(s => s.Key, s => s.Value);
         string Setting(string key) => settings.GetValueOrDefault(key)?.Trim() ?? "";
 

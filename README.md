@@ -50,9 +50,20 @@ Le back-office permet notamment de :
 - gérer les comptes clients, les adresses et l'historique des commandes ;
 - configurer la livraison, les zones, les tranches de poids et la livraison offerte ;
 - créer des factures, suivre les recettes et dépenses et joindre des justificatifs ;
-- générer des cartes promotionnelles et des QR codes ;
+- générer des cartes promotionnelles et des QR codes, puis publier les cartes sur Facebook et Instagram ;
 - consulter l'historique des modifications ;
 - exporter puis restaurer une sauvegarde complète du site.
+
+### Publier une carte sur Facebook et Instagram
+
+Dans **Administration > Carte à partager**, sélectionnez **Connecter mes comptes Meta**. Connectez-vous avec un compte autorisé à publier sur la Page Facebook GUY’s Bee et sélectionnez cette Page et le compte Instagram professionnel qui lui est associé. De retour sur la carte, choisissez le format portrait ou carré, ajoutez une légende si vous le souhaitez, puis confirmez sur le bouton du réseau voulu. Les stories restent disponibles via le téléchargement ou le partage de votre appareil.
+
+Pour activer cette fonction, la personne qui gère l’hébergement et l’application Meta doit :
+
+1. Associer le compte Instagram professionnel à la Page dans Meta Business Suite. Créer ou configurer une application avec [Facebook Login for Business](https://developers.facebook.com/documentation/facebook-login/facebook-login-for-business), puis créer une configuration **User access token** pour la Page et le compte Instagram. Autorisations : `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic` et `instagram_content_publish`. Pour les comptes sans rôle dans l’application, prévoir le passage en mode Live et les accès approuvés par Meta.
+2. Renseigner les variables d’environnement `Meta__AppId`, `Meta__AppSecret`, `Meta__LoginConfigId`, `Meta__PageId` et `Meta__PublicOrigin` (par exemple `https://www.exemple.fr`, sans chemin). Ne jamais placer le secret dans le dépôt. Dans l’application Meta, enregistrer comme URL de redirection OAuth exacte `https://www.exemple.fr/Admin/Carte/Reseaux?handler=Rappel`, avec le vrai domaine du site.
+3. Ouvrir le back-office sur ce même domaine public en HTTPS. Meta récupère l’image via une URL temporaire du site, sans connexion requise ; ne bloquez pas le préfixe `/carte-publication-image/`. L’image est retirée à la fin de l’envoi, ou expire après cinq minutes. Sur un hébergement à plusieurs instances, la route et le back-office doivent partager le même cache distribué. Conservez aussi les clés ASP.NET Core Data Protection pour relire la connexion chiffrée après un redéploiement.
+4. Tester avec une Page et un compte Instagram de test : vérifier une publication avec légende sur chaque réseau et contrôler le résultat dans Meta. Si une confirmation manque, vérifiez le réseau avant de réessayer pour éviter un doublon. Pour retirer complètement l’accès, déconnectez les comptes du site puis révoquez l’application dans les intégrations professionnelles Meta.
 
 ### Paiement, facturation et transporteurs
 

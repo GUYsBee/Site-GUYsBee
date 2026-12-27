@@ -13,21 +13,26 @@
         <div class="gb-calendar gb-calendar-compact">
             @foreach (var e in Model.Entries)
             {
-                <details class="gb-calendar-item @(e.Month == current ? "gb-calendar-item-current" : "")" open="@(e.Month == current)">
-                    <summary>
-                        @if (e.Media is { } photo)
-                        {
-                            <img class="gb-calendar-photo" src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 900px) 25vw, (min-width: 600px) 33vw, 100vw" alt="@MediaUrls.Alt(photo)" loading="lazy" />
-                        }
-                        <span>@SiteText.Pick(e.Title, e.TitleEn)</span>
-                    </summary>
-                    <div class="gb-calendar-details">
-                        <p><strong>@SiteText.Pick("Les abeilles :", "The bees:")</strong></p>
-                        <div>@RichText.Render(SiteText.Pick(e.WhatBeesDo, e.WhatBeesDoEn))</div>
-                        <p><strong>@SiteText.Pick("L'apiculteur :", "The beekeeper:")</strong></p>
-                        <div>@RichText.Render(SiteText.Pick(e.WhatBeekeeperDoes, e.WhatBeekeeperDoesEn))</div>
+                <article class="gb-calendar-item @(e.Month == current ? "gb-calendar-item-current" : "")" aria-current="@(e.Month == current ? "date" : null)">
+                    <div>
+                        <h2 class="gb-calendar-month-title">@SiteText.Pick(e.Title, e.TitleEn)</h2>
+                        <div class="gb-calendar-details">
+                            <div>
+                                <h3>@SiteText.Pick("Les abeilles :", "The bees:")</h3>
+                                @RichText.Render(SiteText.Pick(e.WhatBeesDo, e.WhatBeesDoEn))
+                            </div>
+                            <div>
+                                <h3>@SiteText.Pick("L'apiculteur :", "The beekeeper:")</h3>
+                                @RichText.Render(SiteText.Pick(e.WhatBeekeeperDoes, e.WhatBeekeeperDoesEn))
+                            </div>
+                        </div>
                     </div>
-                </details>
+                    @if (e.Media is { } photo)
+                    {
+                        <partial name="_Picture" model="photo"
+                                 view-data='@new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["PictureClass"] = "gb-calendar-photo", ["PictureSizes"] = "14rem" }' />
+                    }
+                </article>
             }
         </div>
     </div>

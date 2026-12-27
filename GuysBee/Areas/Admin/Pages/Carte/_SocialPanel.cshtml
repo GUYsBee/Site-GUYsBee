@@ -1,0 +1,51 @@
+@model GuysBee.Areas.Admin.Pages.Carte.IndexModel
+
+<section class="mt-3 border-top pt-3" aria-labelledby="gbCarteSocialTitle">
+    <h2 id="gbCarteSocialTitle" class="h5">@Pick("Publier sur Facebook ou Instagram", "Post to Facebook or Instagram")</h2>
+    @if (!Model.CanConnectMeta)
+    {
+        <p class="gb-admin-help mb-0">@Pick("Le partage direct doit être activé sur le site public. Vous pouvez toujours télécharger l’image pour la publier vous-même.", "Direct posting must be enabled on the live site. You can still download the image to post it yourself.")</p>
+    }
+    else
+    {
+        @if (Model.MetaTargets is { } targets)
+        {
+            <p class="gb-admin-help">
+                Facebook : <strong>@targets.Facebook.Name</strong>
+                @if (targets.Instagram is { } instagram)
+                {
+                    <br /><text>Instagram : </text><strong>@instagram.Name</strong>
+                }
+            </p>
+            @if (targets.Instagram is null)
+            {
+                <p class="gb-admin-help">@Pick("Pour publier aussi sur Instagram, associez votre compte professionnel à cette Page Facebook dans Meta, puis reconnectez vos comptes.", "To post to Instagram too, link your professional account to this Facebook Page in Meta, then reconnect your accounts.")</p>
+            }
+            <form method="post" asp-page="/Carte/Reseaux" asp-page-handler="Publier" data-gb-carte-publish>
+                <div class="mb-2 text-start">
+                    <label for="gbCarteCaption" class="form-label">@Pick("Légende de la publication (facultative)", "Post caption (optional)")</label>
+                    <textarea id="gbCarteCaption" name="caption" class="form-control" rows="2" maxlength="@GuysBee.Areas.Admin.Pages.Carte.ReseauxModel.MaxCaption"></textarea>
+                </div>
+                <div class="gb-carte-actions">
+                    <button type="submit" class="btn btn-outline-dark gb-carte-btn" name="network" value="facebook" disabled
+                            data-target="@targets.Facebook.Id" data-confirm="@Pick($"Publier cette carte maintenant sur la Page Facebook « {targets.Facebook.Name} » ?", $"Post this card to the Facebook Page ‘{targets.Facebook.Name}’ now?")">@Pick("Publier sur Facebook", "Post to Facebook")</button>
+                    @if (targets.Instagram is { } ig)
+                    {
+                        <button type="submit" class="btn btn-outline-dark gb-carte-btn" name="network" value="instagram" disabled
+                                data-target="@ig.Id" data-confirm="@Pick($"Publier cette carte maintenant sur Instagram ({ig.Name}) ?", $"Post this card to Instagram ({ig.Name}) now?")">@Pick("Publier sur Instagram", "Post to Instagram")</button>
+                    }
+                </div>
+                <p class="gb-admin-help mt-2 mb-0" data-gb-carte-social-story hidden>@Pick("Choisissez le format portrait ou carré pour publier ici. Pour une story, téléchargez l’image ou utilisez « Partager… ».", "Choose portrait or square to post here. For a story, download the image or use ‘Share…’.")</p>
+                <p class="gb-carte-save-status" role="status" data-gb-carte-social-status></p>
+            </form>
+        }
+        <p class="gb-admin-help mt-3 mb-1">@Pick("Connectez vos comptes avant de composer la carte : cette étape recharge la page.", "Connect your accounts before designing the card: this step reloads the page.")</p>
+        <form method="post" asp-page="/Carte/Reseaux" asp-page-handler="Connecter">
+            <button type="submit" class="btn btn-link">@(Model.MetaTargets is null ? Pick("Connecter mes comptes Meta", "Connect my Meta accounts") : Pick("Reconnecter mes comptes Meta", "Reconnect my Meta accounts"))</button>
+            @if (Model.MetaTargets is not null)
+            {
+                <button type="submit" class="btn btn-link" asp-page="/Carte/Reseaux" asp-page-handler="Deconnecter">@Pick("Déconnecter du site", "Disconnect from this site")</button>
+            }
+        </form>
+    }
+</section>

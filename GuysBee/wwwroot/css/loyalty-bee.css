@@ -14,17 +14,15 @@
 .gb-bee-part-on .gb-bee-line { stroke-width: 2.5; stroke-linecap: round; }
 .gb-bee-part-on { animation: gb-bee-pop .45s ease-out; transform-box: fill-box; transform-origin: center; }
 
-.gb-bee-sparkle { display: none; fill: #c8901a; }
-.gb-bee-complete .gb-bee-sparkle { display: inline; }
+.gb-bee-mascot,
+.gb-bee-complete .gb-bee-build { display: none; }
+.gb-bee-complete .gb-bee-mascot { display: inline; }
 /* Animations de moins de 5 secondes (WCAG 2.2.2). */
 .gb-bee-complete .gb-bee-flight { animation: gb-bee-hover 1.4s ease-in-out 3; }
-/* L'animation porte sur le groupe : transform-box sur l'ellipse déplacerait sa rotation. */
-.gb-bee-complete .gb-bee-flap { animation: gb-bee-flap .14s linear 28 alternate; transform-origin: center bottom; }
 
 @keyframes gb-bee-pop { from { opacity: 0; transform: scale(.4); } }
 @keyframes gb-bee-hover { 50% { transform: translateY(-6px); } }
-@keyframes gb-bee-flap { to { transform: scaleY(.75); } }
 
 @media (prefers-reduced-motion: reduce) {
-    .gb-bee-part-on, .gb-bee-complete .gb-bee-flight, .gb-bee-complete .gb-bee-flap { animation: none; }
+    .gb-bee-part-on, .gb-bee-complete .gb-bee-flight { animation: none; }
 }

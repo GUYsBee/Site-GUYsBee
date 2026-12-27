@@ -26,7 +26,7 @@
 - Nouvelle page « Prestations personnalisées » (menu « Prestations »), modifiable dans Textes du site.
 - Galerie : mosaïque respectant le format des photos, visionneuse avec photo précédente/suivante (flèches, clavier, glissé du doigt), légende et compteur ; invitation à suivre Instagram et Facebook.
 - Où nous trouver : une seule carte (OpenStreetMap) avec tous les marchés (orange) et commerces (vert) ; les cartes individuelles disparaissent, la page est bien plus rapide.
-- Calendrier de la ruche : une photo par mois.
+- Calendrier de la ruche : une ligne par mois, avec la photo et les activités des abeilles et de l'apiculteur visibles sans clic.
 - Contact : téléphone et mention de visite de la miellerie retirés.
 - Pied de page : lien Facebook.
 

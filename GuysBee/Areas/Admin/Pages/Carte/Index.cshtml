@@ -83,6 +83,10 @@
             small = Pick("Image prête, mais il y a beaucoup de contenu : le texte est petit. Décochez quelques lignes pour le rendre plus lisible.", "Image ready, but there is a lot in it: the text is small. Untick a few lines to make it easier to read."),
             failed = Pick("L’image n’a pas pu être créée. Rechargez la page.", "The image could not be created. Reload the page."),
             shareFailed = Pick("Le partage n’a pas abouti. Utilisez « Télécharger l’image ».", "Sharing did not work. Use ‘Download image’."),
+            publishing = Pick("Publication en cours…", "Posting…"),
+            publishFailed = Pick("Le site n’a pas pu confirmer la publication. Vérifiez votre compte avant de réessayer.", "The site could not confirm the post. Check your account before trying again."),
+            publishSession = Pick("Votre session a expiré. Reconnectez-vous au back-office.", "Your session expired. Sign in to the admin area again."),
+            maxPublishAlt = GuysBee.Areas.Admin.Pages.Carte.ReseauxModel.MaxAlt,
             qrPending = Pick("Préparation du QR code…", "Preparing the QR code…"),
             qrMissing = Pick("Indiquez le lien du QR code (par exemple www.monsite.fr), ou décochez le QR code.", "Enter the QR code link (for example www.mysite.com), or untick the QR code."),
             qrFailed = Pick("Le QR code n’a pas pu être créé. Essayez un lien plus court ou rechargez la page.", "The QR code could not be created. Try a shorter link or reload the page."),
@@ -165,6 +169,7 @@
             <button type="button" class="btn btn-warning gb-carte-btn" data-gb-carte-download disabled>@Pick("Télécharger l’image", "Download image")</button>
             <button type="button" class="btn btn-outline-dark gb-carte-btn" data-gb-carte-share hidden disabled>@Pick("Partager…", "Share…")</button>
         </div>
+        <partial name="_SocialPanel" model="Model" />
     </section>
 
     <div class="gb-carte-options">

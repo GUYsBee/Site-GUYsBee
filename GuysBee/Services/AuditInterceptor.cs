@@ -87,6 +87,8 @@ public class AuditInterceptor : SaveChangesInterceptor
         foreach (var p in e.Properties.Where(p => p.IsModified && !Equals(p.OriginalValue, p.CurrentValue)))
         {
             var name = p.Metadata.Name;
+            if (e.Entity is SiteSetting { Key: MetaCardConnectionStore.SettingKey } && name == nameof(SiteSetting.Value))
+                continue;
             if (HiddenFragments.Any(h => name.Contains(h, StringComparison.OrdinalIgnoreCase)))
                 continue;
             parts.Add($"{name} : {Cut(p.OriginalValue?.ToString())} → {Cut(p.CurrentValue?.ToString())}");

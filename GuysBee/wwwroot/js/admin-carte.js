@@ -11,6 +11,8 @@
     var status = root.querySelector('[data-gb-carte-status]');
     var downloadButton = root.querySelector('[data-gb-carte-download]');
     var shareButton = root.querySelector('[data-gb-carte-share]');
+    var publishForm = root.querySelector('[data-gb-carte-publish]');
+    var publishing = false;
 
     var W = 1080;
     var MARGIN = 48;
@@ -1091,6 +1093,7 @@
         var waiting = pendingImages > 0 ? labels.loadingPhotos : '';
         status.textContent = empty ? labels.empty : qrMessage || waiting || (scale < .6 ? labels.small : labels.ready);
         downloadButton.disabled = shareButton.disabled = empty || !!qrMessage || !!waiting;
+        updatePublishButtons();
         live.setZones(zones, s.height);
     }
 
@@ -1149,6 +1152,53 @@
             setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
         });
     });
+
+    function updatePublishButtons() {
+        if (!publishForm) return;
+        var story = canvas.height === 1920;
+        publishForm.querySelector('[data-gb-carte-social-story]').hidden = !story;
+        publishForm.querySelectorAll('button[name="network"]').forEach(function (button) {
+            button.disabled = publishing || story || downloadButton.disabled;
+        });
+    }
+
+    if (publishForm) {
+        var publishStatus = publishForm.querySelector('[data-gb-carte-social-status]');
+        publishForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            var button = event.submitter;
+            if (!button || button.disabled || publishing || !window.confirm(button.dataset.confirm)) return;
+
+            publishing = true;
+            updatePublishButtons();
+            publishStatus.textContent = labels.publishing;
+
+            try {
+                var body = new FormData(publishForm);
+                body.set('network', button.value);
+                body.set('targetId', button.dataset.target);
+                body.set('alt', canvas.getAttribute('aria-label').slice(0, labels.maxPublishAlt));
+                var jpeg = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', .94); });
+                if (!jpeg) {
+                    publishStatus.textContent = labels.failed;
+                    return;
+                }
+                body.set('image', jpeg, 'carte-guysbee.jpg');
+                var response = await fetch(publishForm.action, { method: 'POST', body: body });
+                if (response.redirected || response.status === 401 || response.status === 403) {
+                    publishStatus.textContent = labels.publishSession;
+                    return;
+                }
+                var result = await response.json();
+                publishStatus.textContent = result?.message || labels.publishFailed;
+            } catch (error) {
+                publishStatus.textContent = labels.publishFailed;
+            } finally {
+                publishing = false;
+                updatePublishButtons();
+            }
+        });
+    }
 
     // Le partage direct vers les applications n'existe que sur certains appareils (téléphones surtout).
     if (navigator.canShare && window.File && navigator.canShare({ files: [new File([''], 'carte.png', { type: 'image/png' })] })) {

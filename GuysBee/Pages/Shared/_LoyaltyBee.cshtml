@@ -7,11 +7,11 @@
 }
 <div class="gb-bee @(bee?.Complete == true ? "gb-bee-complete" : "")" data-bee hidden="@(bee is null)">
     <svg class="gb-bee-art" viewBox="0 0 128 92" aria-hidden="true" focusable="false">
-        <g class="gb-bee-flight">
-            <g class="@Part(5) gb-bee-flap" data-bee-part="5">
+        <g class="gb-bee-flight gb-bee-build">
+            <g class="@Part(5)" data-bee-part="5">
                 <ellipse class="gb-bee-wing" cx="50" cy="26" rx="12" ry="20" transform="rotate(-28 50 26)" />
             </g>
-            <g class="@Part(6) gb-bee-flap" data-bee-part="6">
+            <g class="@Part(6)" data-bee-part="6">
                 <ellipse class="gb-bee-wing" cx="70" cy="24" rx="12" ry="20" transform="rotate(16 70 24)" />
             </g>
             <g class="@Part(1)" data-bee-part="1">
@@ -34,7 +34,9 @@
                 <circle class="gb-bee-dark" cx="118" cy="29" r="3" />
             </g>
         </g>
-        <path class="gb-bee-sparkle" d="M14 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z M112 66 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" />
+        <g class="gb-bee-flight gb-bee-mascot">
+            <image href="@Url.Content("~/media/loyalty-bee-complete-480.webp")" x="13" y="7" width="102" height="83" />
+        </g>
     </svg>
     <p class="gb-bee-title" data-bee-title>@bee?.Title</p>
     <p class="gb-bee-progress" data-bee-progress>@bee?.Progress</p>

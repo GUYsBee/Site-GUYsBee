@@ -89,6 +89,15 @@ builder.Services.AddScoped<GuysBee.Services.Shop.ShopSettings>();
 builder.Services.AddScoped<GuysBee.Services.Shop.CartService>();
 builder.Services.AddScoped<GuysBee.Services.Shop.LoyaltyService>();
 builder.Services.AddScoped<GuysBee.Services.Shop.IntegrationSettings>();
+builder.Services.AddSingleton<MetaCardOptions>();
+builder.Services.AddScoped<MetaCardConnectionStore>();
+builder.Services.AddScoped<CardPublicationImages>();
+builder.Services.AddHttpClient<MetaCardPublishing>(c =>
+{
+    c.BaseAddress = new Uri($"https://graph.facebook.com/{MetaCardPublishing.Version}/");
+    c.Timeout = TimeSpan.FromSeconds(15);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers();
 builder.Services.AddHttpClient("integrations", c => c.Timeout = TimeSpan.FromSeconds(15));
 builder.Services.AddHttpClient("direct-relays", c => c.Timeout = TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });

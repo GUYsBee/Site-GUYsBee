@@ -298,19 +298,34 @@ body.theme-modern {
 .gb-lightbox-next { right: max(.75rem, env(safe-area-inset-right)); }
 .gb-lightbox-nav:focus-visible, .gb-lightbox-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* Calendrier : photo du mois */
+/* Calendrier : un mois par ligne */
 .gb-calendar-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--gb-cream); border-radius: 12px; margin-bottom: .75rem; }
-.theme-modern .gb-calendar-compact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.theme-modern .gb-calendar-compact .gb-calendar-item { min-width: 0; margin: 0; padding: 0; border: 1px solid rgba(43, 33, 24, .1); border-radius: 18px; overflow: hidden; background: #fff; }
-.theme-modern .gb-calendar-compact summary { display: block; cursor: pointer; list-style: none; }
-.theme-modern .gb-calendar-compact summary::-webkit-details-marker { display: none; }
-.theme-modern .gb-calendar-compact summary span { display: block; padding: 1rem; font-family: var(--gb-font-title); font-size: 1.08rem; font-weight: 700; }
-.theme-modern .gb-calendar-details { padding: 0 1rem 1rem; color: var(--gb-muted); }
-.theme-modern .gb-calendar-details p { margin-bottom: .25rem; }
-.theme-modern .gb-calendar-details > div { margin-bottom: .75rem; }
 .theme-modern .gb-calendar-item-current { border-top: 5px solid var(--gb-amber); }
-@media (max-width: 900px) { .theme-modern .gb-calendar-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .theme-modern .gb-calendar-compact { grid-template-columns: 1fr; } }
+body.theme-modern .gb-calendar-compact { grid-template-columns: minmax(0, 1fr); }
+body.theme-modern .gb-calendar-compact .gb-calendar-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid rgba(43, 33, 24, .1);
+    border-radius: 18px;
+    background: var(--gb-white);
+    overflow-wrap: anywhere;
+}
+body.theme-modern .gb-calendar-compact .gb-calendar-item-current { max-width: none; border-color: var(--gb-brown); background: var(--gb-wax); }
+body.theme-modern .gb-calendar-compact .gb-calendar-month-title { font-size: clamp(1.25rem, 2vw, 1.55rem); }
+body.theme-modern .gb-calendar-compact .gb-calendar-details { display: grid; gap: .75rem 1.25rem; color: var(--gb-muted); }
+body.theme-modern .gb-calendar-compact .gb-calendar-details h3 { font: 700 1rem / 1.25 var(--gb-font-text); margin: 0 0 .25rem; color: var(--gb-brown); }
+body.theme-modern .gb-calendar-compact .gb-calendar-details > div > :last-child { margin-bottom: 0; }
+body.theme-modern .gb-calendar-compact .gb-calendar-photo { width: min(100%, 14rem); margin: 0; }
+@media (min-width: 600px) {
+    body.theme-modern .gb-calendar-compact .gb-calendar-item:has(> .gb-calendar-photo) { grid-template-columns: minmax(0, 1fr) 14rem; }
+}
+@media (min-width: 900px) {
+    body.theme-modern .gb-calendar-compact .gb-calendar-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* Revendeurs : carte regroupée interactive */
 .theme-modern .gb-sale-point-group { transition: transform .25s ease, box-shadow .25s ease; }
