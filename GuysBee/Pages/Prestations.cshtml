@@ -72,11 +72,12 @@
         </section>
     }
 
+    @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.Event })
     <section class="gb-section gb-presta-cta">
         <div class="gb-container">
             <h2 class="gb-section-title">@SiteText.Pick("Un projet en tête ?", "Have something in mind?")</h2>
-            <p>@SiteText.Pick("Chaque demande est unique : racontez-nous votre événement, nous vous répondons rapidement.", "Every event is different. Tell us what you have in mind and we’ll get back to you soon.")</p>
-            <p><a class="gb-btn" href="/Contact">@SiteText.Pick("Nous écrire", "Contact us")</a> <a class="gb-btn gb-btn-secondary" href="/Produits">@SiteText.Pick("Découvrir nos produits", "Browse our products")</a></p>
+            <p>@SiteText.Pick("Pour des petits pots personnalisés, indiquez-nous la date, le nombre de pots et votre idée d’étiquette.", "For personalised honey jars, tell us the date, how many jars you need and what you have in mind for the label.")</p>
+            <p><a class="gb-btn" asp-page="/Contact" asp-route-petitsPots="true">@SiteText.Pick("Demander un devis", "Request a quote")</a> <a class="gb-btn gb-btn-secondary" href="/Contact">@SiteText.Pick("Nous écrire pour un autre projet", "Contact us about another project")</a></p>
         </div>
     </section>
 </div>

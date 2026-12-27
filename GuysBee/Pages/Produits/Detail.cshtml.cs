@@ -13,6 +13,7 @@ public class DetailModel : PageModel
     public DetailModel(AppDbContext db) => _db = db;
 
     public Product Product { get; private set; } = null!;
+    public MarketingIdeaRow? Tasting { get; private set; }
     public List<MarketOccurrence> Markets { get; private set; } = new();
     public List<SalePoint> Shops { get; private set; } = new();
     public List<Product> Suggestions { get; private set; } = new();
@@ -56,10 +57,18 @@ public class DetailModel : PageModel
 
     public async Task<IActionResult> OnGetAsync(string slug)
     {
-        var product = await _db.Products.AsNoTracking().Include(p => p.Variants).Include(p => p.MainMedia)
+        var product = await _db.Products.AsNoTracking().Include(p => p.Variants).Include(p => p.MainMedia).Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Slug == slug && p.IsActive);
         if (product is null) return NotFound();
         Product = product;
+
+        if (product.Category?.Slug == "miels")
+        {
+            var tasting = await MarketingIdeas.LoadAsync(_db, MarketingIdea.Tasting, HttpContext.RequestAborted);
+            if (tasting.Enabled)
+                Tasting = tasting.Rows.Take(MarketingIdeas.RowCount(MarketingIdea.Tasting))
+                    .FirstOrDefault(row => row.ProductId == product.Id && row.HasTastingDetails);
+        }
 
         var markets = await _db.MarketEvents.AsNoTracking().Where(e => e.IsVisible).ToListAsync();
         Markets = MarketSchedule.Upcoming(markets, DateTime.Now).Take(3).ToList();

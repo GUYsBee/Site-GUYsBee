@@ -5,15 +5,13 @@
     <label for="gb-newsletter-email">@SiteText.Pick("Votre adresse e-mail", "Your email address")</label>
     <div class="gb-newsletter-row">
         <input id="gb-newsletter-email" name="email" type="email" required maxlength="200" autocomplete="email" />
-        <button type="submit" class="gb-btn">@SiteText.Pick("Je m'inscris", "Subscribe")</button>
+        <button type="submit" class="gb-btn">@SiteText.Pick("S'inscrire à la newsletter", "Subscribe to the newsletter")</button>
     </div>
     <div class="gb-newsletter-trap" aria-hidden="true">
         <label for="gb-newsletter-website">Site web</label>
         <input id="gb-newsletter-website" name="website" type="text" tabindex="-1" autocomplete="off" />
     </div>
-    <label class="gb-newsletter-consent">
-        <input type="checkbox" name="consent" value="true" required />
-        <span>@SiteText.Pick("J'accepte de recevoir la lettre d'information de GUY's Bee.", "I agree to receive the GUY's Bee newsletter.")
-            <a href="/p/confidentialite">@SiteText.Pick("Confidentialité", "Privacy")</a></span>
-    </label>
+    <span class="gb-newsletter-consent">
+        <a href="/p/confidentialite">@SiteText.Pick("Confidentialité", "Privacy")</a>
+    </span>
 </form>

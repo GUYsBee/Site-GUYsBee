@@ -1,0 +1,181 @@
+@page
+@model GuysBee.Areas.Admin.Pages.IdeeNouvelle.IndexModel
+@{
+    ViewData["Title"] = Pick("Idée nouvelle", "New idea");
+    var idea = Model.Idea;
+    var rowCount = MarketingIdeas.RowCount(idea);
+    var qr = idea == MarketingIdea.ProductQr;
+    var bodyHint = idea switch
+    {
+        MarketingIdea.Harvest => Pick("Racontez en quelques mots ce qui distingue cette miellée.", "Describe what makes this harvest special."),
+        MarketingIdea.Sponsorship => Pick("Donnez des exemples concrets par formule : certificat, pots, nouvelles du rucher… selon ce qui est bien prévu.", "Give concrete examples for each plan, such as a certificate, jars or hive news, where applicable."),
+        MarketingIdea.Event => Pick("Décrivez la réalisation illustrée et les options que vous proposez déjà.", "Describe the event shown and the options you already offer."),
+        MarketingIdea.FamilyVisit => Pick("Précisez ce que la famille verra, l’âge conseillé, la durée et ce qui est prévu si la météo change.", "Explain what families will see, recommended ages, duration and what happens if the weather changes."),
+        MarketingIdea.Newsletter => Pick("Récoltes, prochains marchés et une idée pour savourer votre miel. Laissez vide pour utiliser cette suggestion.", "Harvests, upcoming markets and an idea for enjoying your honey. Leave blank to use this suggestion."),
+        _ => Pick("Une courte introduction, si vous en avez besoin.", "A short introduction, if you need one.")
+    };
+    string DefaultLink(int i) => i switch
+    {
+        0 => Pick("Choisir un miel", "Choose a honey"),
+        1 => Pick("Trouver le prochain marché", "Find the next market"),
+        _ => Pick("Trouver un cadeau", "Find a gift")
+    };
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>@Pick("Choisissez une idée. Enregistrez vos réglages, puis cochez la case quand vous souhaitez l’activer. Les autres idées ne sont pas modifiées.", "Choose an idea. Save your settings, then tick the box when you are ready to enable it. Other ideas are not changed.")</p>
+
+<div class="row g-4">
+    <nav class="col-lg-4" aria-label="@Pick("Choisir une idée", "Choose an idea")">
+        <div class="list-group">
+            @foreach (var item in MarketingIdeas.All)
+            {
+                <a asp-page="./Index" asp-route-idea="@item.Idea" aria-current="@(item.Idea == idea ? "page" : null)"
+                   class="list-group-item list-group-item-action @(item.Idea == idea ? "active" : "")">
+                    @item.DisplayTitle
+                </a>
+            }
+        </div>
+    </nav>
+    <div class="col-lg-8">
+        <h2>@Model.Current.DisplayTitle</h2>
+        <p class="text-muted">@Model.Current.DisplayLocation</p>
+        <form method="post" asp-route-idea="@idea" data-gb-noajax>
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <div class="form-check mb-3">
+                <input asp-for="Input.Enabled" class="form-check-input" />
+                <label asp-for="Input.Enabled" class="form-check-label fw-bold">
+                    @(qr ? Pick("Activer le téléchargement des QR codes", "Enable QR code downloads") : Pick("Afficher cette idée sur le site", "Show this idea on the website"))
+                </label>
+            </div>
+
+            @if (qr)
+            {
+                <div class="mb-3">
+                    <label asp-for="Input.PublicOrigin" class="form-label">@Pick("Adresse publique du site", "Public site address")</label>
+                    <input asp-for="Input.PublicOrigin" type="url" class="form-control" placeholder="https://www.exemple.fr" aria-describedby="qr-origin-help" />
+                    <p class="form-text" id="qr-origin-help">@Pick("Indiquez l’adresse HTTPS publiée, sans chemin de page. Un code déjà imprimé garde l’adresse et le lien de la fiche valables au moment du téléchargement.", "Enter the live HTTPS address, without a page path. Printed codes keep the address and product link used at download.")</p>
+                </div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <label asp-for="Input.Title" class="form-label">@Pick("Titre affiché", "Displayed title")</label>
+                    <input asp-for="Input.Title" class="form-control" placeholder="@Model.Current.Title" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Body" class="form-label">@Pick("Texte de présentation", "Introductory text")</label>
+                    <textarea asp-for="Input.Body" class="form-control" rows="4" aria-describedby="idea-body-help"></textarea>
+                    <p class="form-text" id="idea-body-help">@bodyHint</p>
+                </div>
+                <details class="mb-3">
+                    <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                    <label asp-for="Input.TitleEn" class="form-label mt-2">@Pick("Titre en anglais", "English title")</label>
+                    <input asp-for="Input.TitleEn" class="form-control" placeholder="@Model.Current.TitleEn" />
+                    <label asp-for="Input.BodyEn" class="form-label mt-2">@Pick("Texte en anglais", "English text")</label>
+                    <textarea asp-for="Input.BodyEn" class="form-control" rows="3"></textarea>
+                </details>
+            }
+
+            @if (idea == MarketingIdea.Harvest)
+            {
+                <div class="mb-3">
+                    <label asp-for="Input.ProductId" class="form-label">@Pick("Miel à mettre en avant", "Honey to feature")</label>
+                    <select asp-for="Input.ProductId" asp-items="Model.Products" class="form-select">
+                        <option value="">@Pick("Choisir un miel", "Choose a honey")</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.HarvestMonth" class="form-label">@Pick("Mois de récolte", "Harvest month")</label>
+                    <input asp-for="Input.HarvestMonth" type="month" class="form-control" />
+                </div>
+            }
+            @if (MarketingIdeas.HasPhoto(idea))
+            {
+                <div class="mb-3">
+                    <label asp-for="Input.MediaId" class="form-label">@Pick("Photo à afficher", "Photo to display")</label>
+                    <select asp-for="Input.MediaId" asp-items="Model.Photos" class="form-select">
+                        <option value="">@Pick("Choisir une photo publiée", "Choose a published photo")</option>
+                    </select>
+                </div>
+            }
+            @if (idea == MarketingIdea.NextMarket)
+            {
+                <p>@Pick("Le prochain rendez-vous est choisi automatiquement parmi les marchés visibles de votre agenda.", "The next date is picked automatically from the visible markets in your calendar.")
+                    <a asp-page="/Marches/Index">@Pick("Ouvrir l’agenda des marchés", "Open the market calendar")</a></p>
+            }
+            @if (idea == MarketingIdea.Newsletter)
+            {
+                <p>@Pick("Cette idée change la présentation de l’inscription, sans l’activer si elle est coupée.", "This idea changes the signup copy without enabling a disabled signup form.")
+                    <a asp-page="/Newsletter/Index">@Pick("Ouvrir les réglages de la newsletter", "Open newsletter settings")</a></p>
+            }
+
+            @if (idea == MarketingIdea.Tasting)
+            {
+                <p>@Pick("Vous pouvez commencer par un seul miel. Les repères s’affichent sur sa fiche. Dès que deux miels visibles ont des repères, le catalogue affiche aussi le comparatif.", "You can start with one honey. The tasting details appear on its product page. The catalogue shows the comparison once two visible honeys have tasting details.")</p>
+            }
+
+            @for (var i = 0; i < rowCount; i++)
+            {
+                <fieldset class="border rounded p-3 mb-3">
+                    <legend class="float-none w-auto px-2 fs-6">
+                        @(idea == MarketingIdea.HomeLinks ? DefaultLink(i)
+                            : idea == MarketingIdea.Tasting ? $"{Pick("Miel", "Honey")} {i + 1}" : $"{Pick("Occasion", "Occasion")} {i + 1}")
+                    </legend>
+                    @if (idea is MarketingIdea.Tasting or MarketingIdea.Gifts)
+                    {
+                        <label asp-for="Input.Rows[i].ProductId" class="form-label">@Pick("Produit", "Product")</label>
+                        <select asp-for="Input.Rows[i].ProductId" asp-items="Model.Products" class="form-select mb-2">
+                            <option value="">@(idea == MarketingIdea.Gifts ? Pick("Parrainage de ruche", "Hive sponsorship") : Pick("Choisir un miel", "Choose a honey"))</option>
+                        </select>
+                    }
+                    <label asp-for="Input.Rows[i].Label" class="form-label">@(idea switch
+                    {
+                        MarketingIdea.Tasting => Pick("Intensité", "Intensity"),
+                        MarketingIdea.Gifts => Pick("Nom de l’occasion", "Occasion name"),
+                        _ => Pick("Texte du lien", "Link text")
+                    })</label>
+                    <input asp-for="Input.Rows[i].Label" class="form-control mb-2" placeholder="@(idea == MarketingIdea.HomeLinks ? DefaultLink(i) : null)" />
+                    @if (idea != MarketingIdea.Tasting)
+                    {
+                        <label asp-for="Input.Rows[i].LabelEn" class="form-label">@Pick("Texte en anglais (facultatif)", "English text (optional)")</label>
+                        <input asp-for="Input.Rows[i].LabelEn" class="form-control mb-2" />
+                    }
+                    @if (idea == MarketingIdea.Tasting)
+                    {
+                        <label asp-for="Input.Rows[i].Texture" class="form-label">@Pick("Texture", "Texture")</label>
+                        <input asp-for="Input.Rows[i].Texture" class="form-control mb-2" />
+                        <label asp-for="Input.Rows[i].TastingNotes" class="form-label">@Pick("Notes dominantes", "Tasting notes")</label>
+                        <input asp-for="Input.Rows[i].TastingNotes" class="form-control mb-2" />
+                    }
+                    @if (idea is MarketingIdea.Tasting or MarketingIdea.Gifts)
+                    {
+                        <label asp-for="Input.Rows[i].Description" class="form-label">@(idea == MarketingIdea.Tasting ? Pick("Idée de dégustation", "Pairing idea") : Pick("Mot de présentation (facultatif)", "Short description (optional)"))</label>
+                        <input asp-for="Input.Rows[i].Description" class="form-control" />
+                    }
+                </fieldset>
+            }
+            <button type="submit" class="btn btn-primary">@Pick("Enregistrer cette idée", "Save this idea")</button>
+        </form>
+        @if (qr && Model.SavedQrOrigin is { } origin)
+        {
+            <section class="mt-4">
+                <h3>@Pick("Télécharger un QR code", "Download a QR code")</h3>
+                <p>@Pick("Adresse utilisée :", "Address used:") <strong>@origin</strong></p>
+                @if (Model.Products.Count == 0)
+                {
+                    <p>@Pick("Aucun produit visible pour le moment.", "There are no visible products yet.")</p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var product in Model.Products)
+                        {
+                            <li class="list-group-item"><a asp-page-handler="Qr" asp-route-productId="@product.Value">@product.Text — PNG</a></li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+    </div>
+</div>

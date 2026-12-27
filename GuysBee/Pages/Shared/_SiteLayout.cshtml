@@ -25,7 +25,7 @@
     var facebook = TextTools.IsWebAddress(Setting("social.facebook")) ? Setting("social.facebook").Trim() : null;
     var shopOn = GuysBee.Services.Shop.ShopKeys.IsOn(s, GuysBee.Services.Shop.ShopKeys.Enabled);
     var accountsOn = shopOn && GuysBee.Services.Shop.ShopKeys.IsOn(s, GuysBee.Services.Shop.ShopKeys.AccountsEnabled);
-    var newsletter = NewsletterConfig.From(s);
+    var newsletter = NewsletterConfig.From(s, includeMarketingIdea: true);
     var fontTitle = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TitleKey));
     var fontText = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TextKey));
     var fontBrand = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.BrandKey));
@@ -65,6 +65,7 @@
     <link rel="stylesheet" href="~/css/guysbee-maquette.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/guysbee-community.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/guysbee-marketing.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/marketing-ideas.css" asp-append-version="true" />
 </head>
 <body class="gb-body theme-modern @(fontTitle is null ? "gb-default-display" : null)">
     <a class="gb-skip" href="#contenu">@GuysBee.Services.SiteText.T("SkipContent")</a>
@@ -121,6 +122,29 @@
                 <partial name="_NewsletterForm" model="newsletter" />
             </section>
         }
+        <div class="gb-container gb-footer-inner">
+            <div>
+                <p class="gb-footer-title">GUY's Bee</p>
+                <p>@Setting("business.postalCode") @Setting("business.city")</p>
+                @if (!string.IsNullOrWhiteSpace(Setting("business.phone")))
+                {
+                    <p><a href="tel:@Setting("business.phone").Replace(" ", "")">@Setting("business.phone")</a></p>
+                }
+                <p><a href="mailto:@Setting("business.email")">@Setting("business.email")</a></p>
+            </div>
+            <div>
+                <p class="gb-footer-title">@SiteText.T("FollowHive")</p>
+                <p><a href="https://www.instagram.com/@Setting("social.instagram")" rel="noopener" target="_blank">Instagram</a></p>
+                @if (facebook is not null)
+                {
+                    <p><a href="@facebook" rel="noopener" target="_blank">Facebook</a></p>
+                }
+            </div>
+            <nav aria-label="@SiteText.T("FooterLegal")">
+                <p class="gb-footer-title">@SiteText.Pick("Informations pratiques", "Useful information")</p>
+                <vc:menu footer="true" />
+            </nav>
+        </div>
         @if (shopOn)
         {
             <section class="gb-container gb-footer-commerce" aria-labelledby="gb-footer-commerce-title">
@@ -149,29 +173,6 @@
                 </div>
             </section>
         }
-        <div class="gb-container gb-footer-inner">
-            <div>
-                <p class="gb-footer-title">GUY's Bee</p>
-                <p>@Setting("business.postalCode") @Setting("business.city")</p>
-                @if (!string.IsNullOrWhiteSpace(Setting("business.phone")))
-                {
-                    <p><a href="tel:@Setting("business.phone").Replace(" ", "")">@Setting("business.phone")</a></p>
-                }
-                <p><a href="mailto:@Setting("business.email")">@Setting("business.email")</a></p>
-            </div>
-            <div>
-                <p class="gb-footer-title">@SiteText.T("FollowHive")</p>
-                <p><a href="https://www.instagram.com/@Setting("social.instagram")" rel="noopener" target="_blank">Instagram</a></p>
-                @if (facebook is not null)
-                {
-                    <p><a href="@facebook" rel="noopener" target="_blank">Facebook</a></p>
-                }
-            </div>
-            <nav aria-label="@SiteText.T("FooterLegal")">
-                <p class="gb-footer-title">@SiteText.Pick("Informations pratiques", "Useful information")</p>
-                <vc:menu footer="true" />
-            </nav>
-        </div>
         <p class="gb-footer-note">&copy; 2026 GUY's Bee</p>
     </footer>
 

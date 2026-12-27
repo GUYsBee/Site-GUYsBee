@@ -1,10 +1,14 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Pages.ContactModel
 @{
-    ViewData["Title"] = "Contact";
-    ViewData["Description"] = "Contactez GUY's Bee pour une question ou une commande.";
+    var title = Model.PetitsPots ? SiteText.Pick("Devis pour vos petits pots de miel", "Get a quote for your honey jars") : "Contact";
+    ViewData["Title"] = title;
+    ViewData["Description"] = Model.PetitsPots
+        ? SiteText.Pick("Parlez-nous de votre événement et de vos petits pots personnalisés.", "Tell us about your event and the personalised jars you have in mind.")
+        : "Contactez GUY's Bee pour une question ou une commande.";
 }
-<h1 class="gb-page-title">Contact</h1>
+<h1 class="gb-page-title">@title</h1>
 <section class="gb-section">
     <div class="gb-container gb-contact">
         <aside class="gb-contact-info">
@@ -21,7 +25,7 @@
         }
         else
         {
-            <form method="post" class="gb-form">
+            <form method="post" asp-route-petitsPots="@(Model.PetitsPots ? "true" : null)" class="gb-form">
                 <div class="gb-hp" aria-hidden="true">
                     <label for="Website">Ne pas remplir</label>
                     <input id="Website" name="Website" type="text" tabindex="-1" autocomplete="off" />
@@ -42,11 +46,15 @@
                     <span class="gb-field-error" asp-validation-for="Input.Subject"></span>
                 </div>
                 <div class="gb-field">
-                    <label asp-for="Input.Body">Votre message</label>
-                    <textarea asp-for="Input.Body" rows="6"></textarea>
+                    <label asp-for="Input.Body">@(Model.PetitsPots ? SiteText.Pick("Votre projet", "Your project") : "Votre message")</label>
+                    @if (Model.PetitsPots)
+                    {
+                        <p id="gb-quote-help">@SiteText.Pick("Indiquez la date de l’événement, le nombre de pots souhaité et, si vous en avez une, votre idée d’étiquette : un prénom, une date, un message ou un logo.", "Tell us the event date, how many jars you need and any label ideas: a name, a date, a message or a logo.")</p>
+                    }
+                    <textarea asp-for="Input.Body" rows="6" aria-describedby="@(Model.PetitsPots ? "gb-quote-help" : null)"></textarea>
                     <span class="gb-field-error" asp-validation-for="Input.Body"></span>
                 </div>
-                <button type="submit" class="gb-btn">Envoyer</button>
+                <button type="submit" class="gb-btn">@(Model.PetitsPots ? SiteText.Pick("Envoyer ma demande de devis", "Send my quote request") : "Envoyer")</button>
             </form>
         }
         </div>

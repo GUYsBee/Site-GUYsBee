@@ -1,0 +1,63 @@
+body.theme-modern .gb-marketing-idea-panel {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: 1rem;
+    background: var(--gb-cream, #fff6de);
+    color: var(--gb-brown, #2c1d12);
+}
+
+body.theme-modern .gb-marketing-idea-copy { white-space: pre-line; }
+
+body.theme-modern .gb-marketing-idea-grid,
+body.theme-modern .gb-marketing-idea-links {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    margin: 1rem 0 0;
+    list-style: none;
+}
+
+body.theme-modern .gb-marketing-idea-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+body.theme-modern .gb-marketing-idea-card {
+    background: #fff;
+    padding: 1rem;
+    border-radius: .75rem;
+    overflow-wrap: anywhere;
+}
+
+body.theme-modern .gb-marketing-idea-card h3 { font-size: 1.15rem; }
+body.theme-modern .gb-marketing-idea-links { display: flex; flex-wrap: wrap; }
+
+body.theme-modern .gb-honey-tasting {
+    margin-block: 1.5rem;
+    padding: 1rem;
+    border-radius: .75rem;
+    background: var(--gb-cream, #fff6de);
+    color: var(--gb-brown, #2c1d12);
+    overflow-wrap: anywhere;
+}
+
+body.theme-modern .gb-honey-tasting h2 { margin-top: 0; }
+body.theme-modern .gb-honey-tasting-list { margin-bottom: 0; }
+body.theme-modern .gb-honey-tasting-list dt { font-weight: 700; }
+body.theme-modern .gb-honey-tasting-list dd { margin: 0 0 .5rem; }
+body.theme-modern .gb-honey-tasting-list dd:last-child { margin-bottom: 0; }
+
+body.theme-modern .gb-marketing-idea-photo .gb-picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 30rem;
+    border-radius: .75rem;
+}
+
+@media (min-width: 48rem) {
+    body.theme-modern .gb-marketing-idea-with-photo {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        align-items: center;
+    }
+}

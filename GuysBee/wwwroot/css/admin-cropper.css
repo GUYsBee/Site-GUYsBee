@@ -1,11 +1,11 @@
-.gb-crop-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(0, 0, 0, .65); display: flex; align-items: center; justify-content: center; padding: 1rem; }
-.gb-crop-overlay[hidden] { display: none; }
+.gb-crop-overlay { position: fixed; inset: 0; margin: auto; width: min(900px, calc(100% - 2rem)); max-height: 95vh; padding: 0; border: 0; border-radius: 12px; }
+.gb-crop-overlay::backdrop { background: rgba(0, 0, 0, .65); }
 body.gb-crop-open { overflow: hidden; }
 .gb-crop-dialog { background: #fff; border-radius: 12px; padding: 1.25rem; max-width: 900px; width: 100%; max-height: 95vh; overflow: auto; }
 .gb-crop-counter { font-weight: 400; color: #6c757d; }
 .gb-crop-layout { display: grid; gap: 1rem; align-items: start; }
 @media (min-width: 900px) { .gb-crop-layout { grid-template-columns: minmax(0, 1fr) 280px; } }
-.gb-crop-stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; touch-action: none; user-select: none; background: #222; }
+.gb-crop-stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; touch-action: none; user-select: none; background: #222; overflow: clip; overflow-clip-margin: 10px; }
 .gb-crop-stage img { display: block; max-width: 100%; max-height: 55vh; }
 .gb-crop-live { background: #faf8f2; border: 1px solid #e7dcc2; border-radius: 12px; padding: .75rem; }
 .gb-crop-live-title { font-weight: 700; margin: 0 0 .5rem; }

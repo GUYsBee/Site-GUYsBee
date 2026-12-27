@@ -1,0 +1,21 @@
+@using GuysBee.Services
+@model MarketingIdeaRow
+@{
+    var details = new[]
+    {
+        (SiteText.Pick("Intensité", "Intensity"), Model.Label),
+        (SiteText.Pick("Texture", "Texture"), Model.Texture),
+        (SiteText.Pick("Notes dominantes", "Tasting notes"), Model.TastingNotes),
+        (SiteText.Pick("À déguster avec", "Pair with"), Model.Description)
+    };
+}
+<dl class="gb-honey-tasting-list">
+    @foreach (var (label, value) in details)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            <dt>@label</dt>
+            <dd>@value</dd>
+        }
+    }
+</dl>

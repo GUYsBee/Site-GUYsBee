@@ -296,7 +296,7 @@ body.theme-modern {
 .gb-lightbox-nav:focus-visible, .gb-lightbox-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* Calendrier : photo du mois */
-.gb-calendar-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; margin-bottom: .75rem; }
+.gb-calendar-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--gb-cream); border-radius: 12px; margin-bottom: .75rem; }
 .theme-modern .gb-calendar-compact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .theme-modern .gb-calendar-compact .gb-calendar-item { min-width: 0; margin: 0; padding: 0; border: 1px solid rgba(43, 33, 24, .1); border-radius: 18px; overflow: hidden; background: #fff; }
 .theme-modern .gb-calendar-compact summary { display: block; cursor: pointer; list-style: none; }

@@ -1,4 +1,5 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Pages.OuNousTrouverModel
 @{
     ViewData["Title"] = "Où nous trouver";
@@ -7,6 +8,7 @@
     var sectionsClass = "gb-find-sections gb-find-" + Model.Layout + (Model.MarketsFirst ? " gb-find-markets-first" : " gb-find-shops-first");
 }
 <h1 class="gb-page-title">Où nous trouver</h1>
+@await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.NextMarket, markets = Model.Events })
 <section class="gb-section">
     <div class="gb-container">
         <div class="gb-find-layout gb-find-map-@Model.MapPosition">

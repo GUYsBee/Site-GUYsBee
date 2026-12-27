@@ -78,6 +78,14 @@
             }
         </ul>
 
+        @if (Model.Tasting is { } tasting)
+        {
+            <section class="gb-honey-tasting" aria-labelledby="gb-honey-tasting-title">
+                <h2 id="gb-honey-tasting-title">@SiteText.Pick("À la dégustation", "Tasting profile")</h2>
+                <partial name="_HoneyTasting" model="tasting" />
+            </section>
+        }
+
         @if (!string.IsNullOrWhiteSpace(tips))
         {
             <h2>@SiteText.Pick("Conseils", "Tips")</h2>

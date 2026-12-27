@@ -1,0 +1,109 @@
+@using GuysBee.Services
+@model GuysBee.Components.MarketingFeature
+@{
+    var idea = Model.Idea;
+    var id = $"idee-{idea.ToString().ToLowerInvariant()}";
+}
+<section id="@id" class="gb-section gb-marketing-idea" aria-labelledby="@(id + "-title")">
+    <div class="gb-container">
+        <div class="gb-marketing-idea-panel @(Model.Photo is null ? "" : "gb-marketing-idea-with-photo")">
+            @if (Model.Photo is { } photo)
+            {
+                <div class="gb-marketing-idea-photo"><partial name="_Picture" model="photo" /></div>
+            }
+            <div class="gb-marketing-idea-content">
+                <h2 id="@(id + "-title")" class="gb-section-title">@Model.Title</h2>
+                @if (Model.HarvestMonth is { } month)
+                {
+                    <p><strong>@month</strong></p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Body))
+                {
+                    <p class="gb-marketing-idea-copy">@Model.Body</p>
+                }
+                @switch (idea)
+                {
+                    case MarketingIdea.Tasting:
+                        <ul class="gb-marketing-idea-grid">
+                            @foreach (var row in Model.Rows)
+                            {
+                                var product = Model.Products[row.ProductId!.Value];
+                                <li class="gb-marketing-idea-card">
+                                    <h3><a asp-page="/Produits/Detail" asp-route-slug="@product.Slug">@SiteText.Pick(product.Name, product.NameEn)</a></h3>
+                                    <partial name="_HoneyTasting" model="row" />
+                                </li>
+                            }
+                        </ul>
+                        break;
+                    case MarketingIdea.HomeLinks:
+                        var links = new[]
+                        {
+                            (Href: Url.Page("/Produits/Index", new { gamme = "miels" }), Default: SiteText.Pick("Choisir un miel", "Choose a honey")),
+                            (Href: Url.Page("/OuNousTrouver"), Default: SiteText.Pick("Trouver le prochain marché", "Find the next market")),
+                            (Href: Url.Page("/Produits/Index", new { gamme = GuysBee.Data.MarketingSeeder.GiftRangeSlug }), Default: SiteText.Pick("Trouver un cadeau", "Find a gift"))
+                        };
+                        <ul class="gb-marketing-idea-links">
+                            @for (var i = 0; i < links.Length; i++)
+                            {
+                                var row = Model.Rows.ElementAtOrDefault(i);
+                                var label = SiteText.Pick(row?.Label, row?.LabelEn);
+                                <li><a class="gb-btn gb-btn-secondary" href="@links[i].Href">@(string.IsNullOrWhiteSpace(label) ? links[i].Default : label)</a></li>
+                            }
+                        </ul>
+                        break;
+                    case MarketingIdea.Harvest:
+                        var featured = Model.Products.Values.Single();
+                        <a class="gb-btn" asp-page="/Produits/Detail" asp-route-slug="@featured.Slug">@SiteText.Pick(featured.Name, featured.NameEn)</a>
+                        break;
+                    case MarketingIdea.Gifts:
+                        <ul class="gb-marketing-idea-grid">
+                            @foreach (var row in Model.Rows)
+                            {
+                                <li class="gb-marketing-idea-card">
+                                    <h3>@SiteText.Pick(row.Label, row.LabelEn)</h3>
+                                    @if (!string.IsNullOrWhiteSpace(row.Description))
+                                    {
+                                        <p>@row.Description</p>
+                                    }
+                                    @if (row.ProductId is int productId)
+                                    {
+                                        var gift = Model.Products[productId];
+                                        <a asp-page="/Produits/Detail" asp-route-slug="@gift.Slug">@SiteText.Pick(gift.Name, gift.NameEn)</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-page="/Parrainage">@SiteText.Pick("Offrir un parrainage", "Give a sponsorship")</a>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                        break;
+                    case MarketingIdea.NextMarket when Model.Market is { } next:
+                        <p><strong>@next.Market.Title</strong> — <time datetime="@next.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@next.Date.ToString("dddd d MMMM")</time></p>
+                        @if (!string.IsNullOrWhiteSpace(next.Market.Hours) || !string.IsNullOrWhiteSpace(next.Market.Place))
+                        {
+                            <p>@string.Join(" · ", new[] { next.Market.Hours, next.Market.Place }.Where(s => !string.IsNullOrWhiteSpace(s)))</p>
+                        }
+                        @if (TextTools.IsWebAddress(next.Market.MapUrl ?? ""))
+                        {
+                            <a class="gb-btn" href="@next.Market.MapUrl">@SiteText.Pick("Itinéraire", "Directions")</a>
+                        }
+                        else
+                        {
+                            <a class="gb-btn gb-btn-secondary" href="#gb-agenda-title">@SiteText.Pick("Voir l’agenda des marchés", "View the market calendar")</a>
+                        }
+                        break;
+                    case MarketingIdea.Sponsorship:
+                        <a class="gb-btn gb-btn-secondary" href="#offres">@SiteText.Pick("Voir les formules", "Compare plans")</a>
+                        break;
+                    case MarketingIdea.Event:
+                        <a class="gb-btn" asp-page="/Contact" asp-route-petitsPots="true">@SiteText.Pick("Demander un devis", "Request a quote")</a>
+                        break;
+                    case MarketingIdea.FamilyVisit:
+                        <a class="gb-btn gb-btn-secondary" href="#gb-atelier-dates">@SiteText.Pick("Voir les animations et les dates", "See workshops and dates")</a>
+                        break;
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -17,11 +17,11 @@ public class NewsletterModel : PageModel
     public string? Message { get; private set; }
     public string? Error { get; private set; }
 
-    public async Task OnGetAsync() => Config = await NewsletterConfig.LoadAsync(_db);
+    public async Task OnGetAsync() => Config = await NewsletterConfig.LoadAsync(_db, includeMarketingIdea: true);
 
-    public async Task<IActionResult> OnPostSubscribeAsync(string? email, bool consent, string? website)
+    public async Task<IActionResult> OnPostSubscribeAsync(string? email, string? website)
     {
-        Config = await NewsletterConfig.LoadAsync(_db);
+        Config = await NewsletterConfig.LoadAsync(_db, includeMarketingIdea: true);
         if (!Config.Enabled) return NotFound();
 
         var thanks = SiteText.Pick("Merci, votre inscription est bien enregistrée.", "Thank you, you are now subscribed.");
@@ -33,9 +33,9 @@ public class NewsletterModel : PageModel
         }
 
         var address = Normalize(email);
-        if (address is null || !consent)
+        if (address is null)
         {
-            Error = SiteText.Pick("Indiquez une adresse e-mail valide et cochez la case d'accord.", "Enter a valid email address and tick the consent box.");
+            Error = SiteText.Pick("Indiquez une adresse e-mail valide.", "Enter a valid email address.");
             return Page();
         }
 

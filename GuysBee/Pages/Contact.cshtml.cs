@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,7 @@ public class ContactModel : PageModel
     [BindProperty] public InputModel Input { get; set; } = new();
     [BindProperty] public string? Website { get; set; }
     public bool Sent { get; private set; }
+    public bool PetitsPots { get; private set; }
     public string Email { get; private set; } = "contact@guysbee.com";
     public string Address { get; private set; } = "69690 Saint-Julien-sur-Bibost";
 
@@ -33,10 +35,13 @@ public class ContactModel : PageModel
         public string Body { get; set; } = "";
     }
 
-    public async Task OnGetAsync(string? subject)
+    public async Task OnGetAsync(string? subject, bool petitsPots)
     {
         await LoadAsync();
-        if (!string.IsNullOrWhiteSpace(subject))
+        PetitsPots = petitsPots;
+        if (PetitsPots)
+            Input.Subject = SiteText.Pick("Devis pour des petits pots personnalisés", "Quote for personalised honey jars");
+        else if (!string.IsNullOrWhiteSpace(subject))
             Input.Subject = subject.Trim();
     }
 
@@ -49,9 +54,10 @@ public class ContactModel : PageModel
         if (city.Length > 0) Address = city;
     }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(bool petitsPots)
     {
         await LoadAsync();
+        PetitsPots = petitsPots;
         // Anti-spam : un robot remplit le champ caché.
         if (!string.IsNullOrEmpty(Website))
         {

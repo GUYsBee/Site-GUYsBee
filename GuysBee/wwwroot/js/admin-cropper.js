@@ -15,11 +15,11 @@
 
     function build() {
         if (dlg) { return; }
-        dlg = document.createElement('div');
+        dlg = document.createElement('dialog');
         dlg.className = 'gb-crop-overlay';
-        dlg.hidden = true;
+        dlg.setAttribute('aria-labelledby', 'gb-crop-title');
         dlg.innerHTML =
-            '<div class="gb-crop-dialog" role="dialog" aria-modal="true" aria-labelledby="gb-crop-title">' +
+            '<div class="gb-crop-dialog">' +
             '<h2 id="gb-crop-title" class="h5 gb-crop-title">' + pick('Rogner et redimensionner la photo', 'Crop and resize photo') + ' <span class="gb-crop-counter"></span></h2>' +
             '<p class="gb-admin-help">' + pick('Déplacez le cadre ou tirez sur ses coins pour choisir la partie à garder.', 'Move the frame or drag its corners to choose which part to keep.') + '</p>' +
             '<div class="gb-crop-layout"><div class="gb-crop-stage"><img alt="' + pick('Aperçu de la photo à rogner', 'Photo preview before cropping') + '" /><div class="gb-crop-box">' +
@@ -54,7 +54,7 @@
         ratioSel.addEventListener('change', function () { applyRatio(); });
         widthSel.addEventListener('change', updateInfo);
         box.addEventListener('pointerdown', startDrag);
-        document.addEventListener('keydown', function (e) { if (!dlg.hidden && e.key === 'Escape') { btnCancel.click(); } });
+        dlg.addEventListener('cancel', function (e) { e.preventDefault(); btnCancel.click(); });
     }
 
     function ratio() { return parseFloat(ratioSel.value) || 0; }
@@ -209,30 +209,35 @@
         });
     }
 
-    function openFor(file, index, total) {
+    function openFor(input, file, index, total) {
         build();
         return new Promise(function (resolve) {
             var url = URL.createObjectURL(file);
             current = { rect: null };
             counter.textContent = total > 1 ? '(' + index + pick(' sur ', ' of ') + total + ')' : '';
-            ratioSel.value = '0';
+            ratioSel.value = input.dataset.cropRatio || '0';
             widthSel.value = '0';
 
+            var finished = false;
             function finish(result) {
-                dlg.hidden = true;
+                if (finished) { return; }
+                finished = true;
+                dlg.close();
                 document.body.classList.remove('gb-crop-open');
                 btnOk.onclick = btnKeep.onclick = btnCancel.onclick = null;
+                img.onload = img.onerror = null;
                 img.removeAttribute('src');
                 URL.revokeObjectURL(url);
+                input.focus();
                 resolve(result);
             }
 
+            btnOk.disabled = true;
             img.onload = function () {
                 var W = dispW(), H = dispH();
                 current.rect = { x: 0, y: 0, w: W, h: H };
-                var hint = (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cropRatio) || '';
-                if (hint) { ratioSel.value = hint; }
                 applyRatio();
+                btnOk.disabled = false;
                 btnOk.focus();
             };
             img.onerror = function () { finish('keep'); };
@@ -240,6 +245,7 @@
             btnKeep.onclick = function () { finish('keep'); };
             btnCancel.onclick = function () { finish('cancel'); };
             btnOk.onclick = function () {
+                btnOk.disabled = true;
                 var k = img.naturalWidth / dispW(), r = current.rect, o = outputSize();
                 var canvas = document.createElement('canvas');
                 canvas.width = o.w; canvas.height = o.h;
@@ -255,7 +261,7 @@
                 }, type, 0.92);
             };
 
-            dlg.hidden = false;
+            dlg.showModal();
             document.body.classList.add('gb-crop-open');
             img.src = url;
         });
@@ -267,13 +273,12 @@
         for (var i = 0; i < files.length; i++) {
             var f = files[i];
             if (IMAGE_TYPES.indexOf(f.type) < 0) { out.push(f); continue; }
-            var res = await openFor(f, i + 1, files.length);
+            var res = await openFor(input, f, i + 1, files.length);
             if (res === 'cancel') { input.value = ''; clearFinalPreview(input); return; }
             out.push(res === 'keep' ? f : res);
         }
         var dt = new DataTransfer();
         out.forEach(function (f) { dt.items.add(f); });
-        input.dataset.gbCropDone = '1';
         input.files = dt.files;
         renderFinalPreview(input, out);
     }
@@ -281,7 +286,6 @@
     document.addEventListener('change', function (e) {
         var input = e.target;
         if (!(input instanceof HTMLInputElement) || !isImageInput(input)) { return; }
-        if (input.dataset.gbCropDone === '1') { delete input.dataset.gbCropDone; return; }
         if (!input.files || input.files.length === 0 || typeof DataTransfer === 'undefined') { clearFinalPreview(input); return; }
         process(input);
     }, true);

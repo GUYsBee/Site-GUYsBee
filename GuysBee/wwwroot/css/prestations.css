@@ -14,6 +14,6 @@
 .gb-presta-cta { text-align: center; }
 .gb-presta-cta .gb-btn + .gb-btn { margin-left: .5rem; }
 @media (prefers-reduced-motion: reduce) { .gb-presta-card { transition: none; } .gb-presta-card:hover { transform: none; } }
-.gb-presta-card-media { display: block; width: calc(100% + 3rem); margin: -2rem -1.5rem 1rem; height: 180px; object-fit: cover; border-radius: var(--gb-radius) var(--gb-radius) 0 0; }
+.gb-presta-card-media { display: block; width: calc(100% + 3rem); margin: -2rem -1.5rem 1rem; height: 180px; object-fit: contain; background: var(--gb-cream); border-radius: var(--gb-radius) var(--gb-radius) 0 0; }
 .gb-presta-text { white-space: pre-line; margin: 0 0 .75rem; }
 .gb-presta-price { display: inline-block; margin: 0; padding: .2rem .8rem; background: var(--gb-wax); border-radius: 999px; font-weight: 700; }

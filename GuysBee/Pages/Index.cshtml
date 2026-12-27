@@ -3,6 +3,7 @@
 @model IndexModel
 @{
     var monthBlock = Model.Sections.FirstOrDefault(b => b.Kind == "Calendrier");
+    var heroBlock = Model.Sections.FirstOrDefault(b => b.Kind == "Hero");
     var showMonth = monthBlock is not null && Model.CurrentMonth is not null;
     ViewData["Title"] = GuysBee.Services.SiteText.IsEnglish
         ? "Beekeeper in Saint-Julien-sur-Bibost"
@@ -14,6 +15,11 @@
 }
 
 <div class="gb-home-public" data-gb-motion>
+@if (heroBlock is null)
+{
+    @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.HomeLinks })
+    @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.Harvest })
+}
 @foreach (var block in Model.Sections)
 {
     var blockTitle = GuysBee.Services.SiteText.Pick(block.Title, block.TitleEn);
@@ -23,7 +29,15 @@
     {
         case "Hero":
             <partial name="_HomeHero" model="(Model, block)" />
+            if (block == heroBlock)
+            {
+                @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.HomeLinks })
+            }
             <partial name="_HomeValues" />
+            if (block == heroBlock)
+            {
+                @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.Harvest })
+            }
             break;
 
         case "ProduitsDeSaison":

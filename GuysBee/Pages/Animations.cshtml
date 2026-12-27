@@ -32,7 +32,8 @@
     @if (TempData["Message"] is string message) { <p class="gb-shop-notice" role="status">@message</p> }
     @if (TempData["Error"] is string error) { <p class="gb-form-errors" role="alert">@error</p> }
 
-    <section class="gb-section">
+    @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.FamilyVisit })
+    <section class="gb-section" id="gb-atelier-dates">
         <div class="gb-container">
             @if (Model.Workshops.Any(w => w.IsFamilyFriendly))
             {

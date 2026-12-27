@@ -29,6 +29,7 @@
         </div>
     </section>
 
+    @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.Sponsorship })
     <section class="gb-section" id="offres">
         <div class="gb-container">
             <div class="gb-sponsorship-heading">
@@ -53,7 +54,7 @@
                         }
                         @if (plan.Media is { } media)
                         {
-                            <img class="gb-sponsorship-media" src="@MediaUrls.Src(media, 800)" srcset="@MediaUrls.SrcSet(media)" sizes="(min-width: 900px) 33vw, 100vw" alt="@MediaUrls.Alt(media)" loading="lazy" />
+                            <img class="gb-sponsorship-media" src="@MediaUrls.Src(media, 800)" srcset="@MediaUrls.SrcSet(media)" sizes="(min-width: 900px) 33vw, 100vw" alt="@MediaUrls.Alt(media)" loading="lazy" width="800" height="500" />
                         }
                         <div class="gb-sponsorship-body">
                             <h3>@name</h3>
@@ -61,7 +62,6 @@
                             <div class="gb-sponsorship-description">@Html.Raw(SiteText.Pick(plan.Description, plan.DescriptionEn))</div>
                             <p class="gb-sponsorship-price"><strong>@plan.MonthlyEquivalent.ToString("0.00") €</strong> / @(english ? "month" : "mois")</p>
                             <p class="gb-sponsorship-validity">@(english ? "Valid for 12 months" : "Valable pendant 12 mois")</p>
-                            <p class="gb-sponsorship-total">@(english ? $"Total for 12 months: {plan.TwelveMonthPrice:0.00} €" : $"Soit {plan.TwelveMonthPrice:0.00} € pour 12 mois")</p>
                             <ul class="gb-sponsorship-benefits">
                                 @foreach (var benefit in benefits.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                                 {

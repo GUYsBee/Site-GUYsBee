@@ -74,3 +74,11 @@
         }
     </div>
 </section>
+@if (Model.Current is null || Model.Current.Slug == "miels")
+{
+    @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.Tasting })
+}
+@if (Model.Current?.Slug == GuysBee.Data.MarketingSeeder.GiftRangeSlug)
+{
+    @await Component.InvokeAsync("MarketingFeature", new { idea = MarketingIdea.Gifts })
+}

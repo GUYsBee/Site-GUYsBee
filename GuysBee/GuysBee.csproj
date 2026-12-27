@@ -17,6 +17,7 @@
     <!-- Telecharge TinyMCE (libman.json) a la compilation : necessaire a l'editeur visuel de l'admin. -->
     <PackageReference Include="Microsoft.Web.LibraryManager.Build" Version="3.0.114" PrivateAssets="all" />
     <PackageReference Include="HtmlSanitizer" Version="9.*" />
+    <PackageReference Include="QRCoder" Version="1.7.0" />
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
   </ItemGroup>
