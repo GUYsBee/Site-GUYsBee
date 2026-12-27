@@ -1,5 +1,9 @@
 # Notes de version
 
+## Administration plus proche du site
+- Le menu reprend les titres et l'ordre du menu du site ; les outils moins fréquents sont repliés sous « Plus d'outils ».
+- Connecté, l'administrateur voit sur le site un bouton « Modifier cette page » qui ouvre directement le bon écran.
+
 ## Programme de fidélité
 
 ### Boutique
@@ -7,7 +11,7 @@
 - Le panier annonce le cadeau obtenu et le montant manquant pour le palier suivant ; la commande l'ajoute à 0 €.
 
 ### Administration
-- Boutique et clients > Programme de fidélité : activation, paliers (montant, nombre de commandes déjà payées), produit de la boutique (le stock diminue) ou cadeau personnalisé avec photo, essai sur un panier test.
+- Plus d'outils > Programme de fidélité : activation, paliers (montant, nombre de commandes déjà payées), produit de la boutique (le stock diminue) ou cadeau personnalisé avec photo, essai sur un panier test.
 - Nécessite les comptes clients (Boutique en ligne).
 
 ### Technique

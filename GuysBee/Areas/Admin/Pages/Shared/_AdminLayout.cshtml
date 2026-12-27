@@ -1,3 +1,5 @@
+@using Microsoft.EntityFrameworkCore
+@inject GuysBee.Data.AppDbContext Db
 @{
     var page = ViewContext.RouteData.Values["page"] as string ?? "";
     var signedIn = User.Identity?.IsAuthenticated == true && User.IsInRole(GuysBee.Services.DbInitializer.AdminRole);
@@ -35,61 +37,42 @@
         ("/Index", Pick("Tableau de bord", "Dashboard")),
         ("/Commandes/Index", Pick("Commandes", "Orders")),
         ("/Messages/Index", Pick("Messages reçus", "Inbox")),
-        ("/IdeeNouvelle/Index", Pick("Idée nouvelle", "New idea"))
+        ("/Photos/Gestionnaire", Pick("Photos", "Photos"))
     ];
-    (string Label, (string Page, string Label)[] Links)[] groups =
+    var menuItems = await Db.MenuItems.AsNoTracking().ToListAsync();
+    var textPages = await Db.ContentPages.AsNoTracking().ToDictionaryAsync(p => p.Slug, p => p.Id);
+    var sections = GuysBee.Areas.Admin.Pages.AdminMenu.Site(menuItems, textPages);
+    // Outils utilisés moins souvent : repliés sous « Plus d'outils ».
+    (string Label, (string Page, string Label)[] Links)[] tools =
     [
-        (Pick("Mettre en avant", "Promote"),
+        (Pick("Communication", "Communication"),
         [
-            ("/MisesEnAvant/Index", Pick("Cartes à la une", "Featured cards")),
-            ("/Annonce/Index", Pick("Bandeaux et saisons", "Banners and seasons")),
-            ("/Actualites/Index", Pick("Actualités", "News")),
-            ("/Avis/Index", Pick("Avis clients", "Customer reviews")),
-            ("/Faq/Index", Pick("Questions fréquentes", "Frequently asked questions"))
-        ]),
-        (Pick("Boutique et clients", "Shop and customers"),
-        [
-            ("/Miels/Index", Pick("Produits, prix et stocks", "Products, prices and stock")),
-            ("/Promotions/Index", Pick("Promotions", "Offers")),
-            ("/Fidelite/Index", Pick("Programme de fidélité", "Loyalty programme")),
+            ("/Carte/Index", Pick("Carte à partager", "Card to share")),
+            ("/IdeeNouvelle/Index", Pick("Idée nouvelle", "New idea")),
             ("/Newsletter/Index", Pick("Newsletter", "Newsletter")),
-            ("/Boutique/Index", Pick("Boutique en ligne", "Online shop")),
-            ("/Integrations/Index", Pick("Paiement et livraison", "Payments and delivery")),
+            ("/Fidelite/Index", Pick("Programme de fidélité", "Loyalty programme"))
+        ]),
+        (Pick("Comptabilité et clients", "Accounts and customers"),
+        [
+            ("/Comptabilite/Index", Pick("Recettes et dépenses", "Income and expenses")),
+            ("/Comptabilite/Factures", Pick("Factures", "Invoices")),
             ("/Clients/Index", Pick("Comptes clients", "Customer accounts")),
             ("/Clients/Inscriptions", Pick("Inscriptions", "Registrations"))
         ]),
-        (Pick("Comptabilité", "Accounting"),
+        (Pick("Réglages", "Settings"),
         [
-            ("/Comptabilite/Index", Pick("Recettes et dépenses", "Income and expenses")),
-            ("/Comptabilite/Factures", Pick("Factures", "Invoices"))
-        ]),
-        (Pick("Pages et photos", "Pages and photos"),
-        [
-            ("/Accueil/Index", Pick("Page d’accueil", "Home page")),
-            ("/Equipe/Index", Pick("L’équipe", "The team")),
+            ("/Theme/Index", Pick("Thème du site", "Website theme")),
             ("/Textes/Index", Pick("Textes et logo", "Site text and logo")),
-            ("/Photos/Gestionnaire", Pick("Gestionnaire photo", "Photo manager")),
-            ("/Photos/Index", Pick("Liste et import des photos", "Photo list and import")),
-            ("/Navigation/Index", Pick("Menu du site", "Website menu"))
-        ]),
-        (Pick("Activités et points de vente", "Activities and stockists"),
-        [
-            ("/Marches/Index", Pick("Agenda des marchés", "Market calendar")),
-            ("/Revendeurs/Index", Pick("Lieux de revente", "Stockists")),
-            ("/OuNousTrouver/Index", Pick("Page « Où nous trouver »", "Where to find us page")),
-            ("/Animations/Index", Pick("Animations et inscriptions", "Workshops and bookings")),
-            ("/Prestations/Index", Pick("Prestations", "Services")),
-            ("/Parrainage/Index", Pick("Parrainage de ruches", "Hive sponsorship")),
-            ("/Calendrier/Index", Pick("Calendrier de la ruche", "Hive calendar"))
-        ]),
-        (Pick("Réglages et sécurité", "Settings and security"),
-        [
-            ("/Reglages/Index", Pick("Coordonnées et réglages", "Contact details and settings")),
+            ("/Navigation/Index", Pick("Menu du site", "Website menu")),
+            ("/Integrations/Index", Pick("Paiement et livraison", "Payments and delivery")),
             ("/Historique/Index", Pick("Historique", "Activity log")),
             ("/Sauvegarde/Index", Pick("Sauvegarde du site", "Site backup")),
             ("/MotDePasse/Index", Pick("Mot de passe", "Password"))
         ])
     ];
+    var recordId = Context.Request.Query["id"].ToString();
+    var currentRecord = sections.SelectMany(section => section.Links).FirstOrDefault(link =>
+        link.Id is not null && link.Page.Equals(page, StringComparison.OrdinalIgnoreCase) && link.Id.ToString() == recordId);
     var currentLink = page.StartsWith("/Textes/", StringComparison.OrdinalIgnoreCase) ? "/Textes/Index"
         : page.StartsWith("/Miels/", StringComparison.OrdinalIgnoreCase) ? "/Miels/Index"
         : page.Equals("/Comptabilite/Saisie", StringComparison.OrdinalIgnoreCase) ? "/Comptabilite/Index"
@@ -97,8 +80,11 @@
         : page.Equals("/Comptabilite/NouvelleFacture", StringComparison.OrdinalIgnoreCase) ? "/Comptabilite/Factures"
         : page.Equals("/Comptabilite/Importer", StringComparison.OrdinalIgnoreCase) ? "/Comptabilite/Factures"
         : page;
-    bool IsCurrent(string link) => currentLink.Equals(link, StringComparison.OrdinalIgnoreCase);
-    currentGroup = groups.FirstOrDefault(group => group.Links.Any(link => IsCurrent(link.Page))).Label;
+    bool IsCurrent(string link) => currentRecord is null && currentLink.Equals(link, StringComparison.OrdinalIgnoreCase);
+    bool IsCurrentLink(GuysBee.Areas.Admin.Pages.AdminLink link) => link.Id is null ? IsCurrent(link.Page) : link == currentRecord;
+    var inTools = tools.Any(group => group.Links.Any(link => IsCurrent(link.Page)));
+    currentGroup = sections.FirstOrDefault(section => section.Links.Count > 1 && section.Links.Any(IsCurrentLink))?.Label
+        ?? tools.FirstOrDefault(group => group.Links.Any(link => IsCurrent(link.Page))).Label;
 
     <a class="visually-hidden-focusable gb-admin-skip" href="#adminMain">@T("SkipContent")</a>
     <aside class="gb-sidebar">
@@ -118,24 +104,38 @@
                 {
                     <a class="gb-sidebar-link @(IsCurrent(link.Page) ? "gb-active" : "")" aria-current="@(IsCurrent(link.Page) ? "page" : null)" asp-area="Admin" asp-page="@link.Page">@link.Label</a>
                 }
-                <p class="gb-sidebar-label">@Pick("Génération carte GUY’s Bee", "GUY’s Bee card maker")</p>
-                <a class="gb-sidebar-link @(IsCurrent("/Carte/Index") ? "gb-active" : "")" aria-current="@(IsCurrent("/Carte/Index") ? "page" : null)" asp-area="Admin" asp-page="/Carte/Index">@Pick("Carte à partager", "Card to share")</a>
-                <p class="gb-sidebar-label">@Pick("Apparence du site", "Website look")</p>
-                <a class="gb-sidebar-link @(IsCurrent("/Theme/Index") ? "gb-active" : "")" aria-current="@(IsCurrent("/Theme/Index") ? "page" : null)" asp-area="Admin" asp-page="/Theme/Index">@Pick("Thème du site", "Website theme")</a>
-                <p class="gb-sidebar-label">@Pick("Rubriques", "Sections")</p>
-                @foreach (var group in groups)
+                <p class="gb-sidebar-label">@Pick("Les pages de votre site", "Your website pages")</p>
+                @foreach (var entry in sections)
                 {
-                    var inGroup = group.Links.Any(link => IsCurrent(link.Page));
-                    <details class="gb-sidebar-group" open="@(inGroup ? "open" : null)">
-                        <summary class="gb-sidebar-link gb-sidebar-summary">@group.Label</summary>
+                    if (entry.Links.Count == 1)
+                    {
+                        var link = entry.Links[0];
+                        <a class="gb-sidebar-link @(IsCurrentLink(link) ? "gb-active" : "")" aria-current="@(IsCurrentLink(link) ? "page" : null)" asp-area="Admin" asp-page="@link.Page" asp-route-id="@link.Id">@link.Label</a>
+                        continue;
+                    }
+                    <details class="gb-sidebar-group" open="@(entry.Links.Any(IsCurrentLink) ? "open" : null)">
+                        <summary class="gb-sidebar-link gb-sidebar-summary">@entry.Label</summary>
                         <div class="gb-sidebar-sublinks">
-                            @foreach (var link in group.Links)
+                            @foreach (var link in entry.Links)
                             {
-                                <a class="gb-sidebar-link @(IsCurrent(link.Page) ? "gb-active" : "")" aria-current="@(IsCurrent(link.Page) ? (page.Equals(link.Page, StringComparison.OrdinalIgnoreCase) ? "page" : "location") : null)" asp-area="Admin" asp-page="@link.Page">@link.Label</a>
+                                <a class="gb-sidebar-link @(IsCurrentLink(link) ? "gb-active" : "")" aria-current="@(IsCurrentLink(link) ? "page" : null)" asp-area="Admin" asp-page="@link.Page" asp-route-id="@link.Id">@link.Label</a>
                             }
                         </div>
                     </details>
                 }
+                <details class="gb-sidebar-group gb-sidebar-tools" open="@(inTools ? "open" : null)">
+                    <summary class="gb-sidebar-link gb-sidebar-summary">@Pick("Plus d’outils", "More tools")</summary>
+                    <div class="gb-sidebar-sublinks">
+                        @foreach (var group in tools)
+                        {
+                            <p class="gb-sidebar-label">@group.Label</p>
+                            @foreach (var link in group.Links)
+                            {
+                                <a class="gb-sidebar-link @(IsCurrent(link.Page) ? "gb-active" : "")" aria-current="@(IsCurrent(link.Page) ? (page.Equals(link.Page, StringComparison.OrdinalIgnoreCase) ? "page" : "location") : null)" asp-area="Admin" asp-page="@link.Page">@link.Label</a>
+                            }
+                        }
+                    </div>
+                </details>
             </nav>
             <div class="gb-sidebar-footer">
                 <a class="gb-sidebar-link" asp-area="" asp-page="/Index" target="_blank" rel="noopener">@Pick("Voir le site", "View website") <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> @Pick("(nouvel onglet)", "(new tab)")</span></a>

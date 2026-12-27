@@ -9,6 +9,9 @@
 @section Styles {
     <link rel="stylesheet" href="~/css/admin-photos.css" asp-append-version="true" />
 }
+@section Scripts {
+    <script src="~/js/admin-hero-preview.js" asp-append-version="true"></script>
+}
 
 <header class="gb-admin-section-head">
     <h1 class="h3 mb-1">@ViewData["Title"]</h1>
@@ -38,6 +41,162 @@
         <button type="submit" class="btn btn-warning">@SiteText.Pick("Envoyer", "Upload")</button>
     </form>
 </div>
+
+<section class="gb-admin-card gb-carousel-manager" id="carouselManager" aria-labelledby="gb-carousel-title">
+    <div class="gb-carousel-manager-head">
+        <div>
+            <h2 class="h5 mb-1" id="gb-carousel-title">@SiteText.Pick("Carrousel de la page d'accueil", "Homepage carousel")</h2>
+            <p class="gb-admin-help mb-0">@SiteText.Pick("Choisissez les photos du bandeau, changez leur image et réglez l'ordre de défilement.", "Choose the banner photos, replace them and set the slideshow order.")</p>
+        </div>
+        <gb-edit-popup id="gb-carousel-add" label="@SiteText.Pick("Ajouter une photo", "Add a photo")" heading="@SiteText.Pick("Ajouter au carrousel", "Add to carousel")" form-id="gb-carousel-add-form" button-class="btn btn-warning">
+            <form id="gb-carousel-add-form" method="post" asp-page-handler="CarouselAdd" asp-route-q="@Model.Q" asp-route-theme="@Model.Theme" asp-route-filter="@Model.Filter" enctype="multipart/form-data">
+                <label class="form-label" for="gb-carousel-add-photo">@SiteText.Pick("Envoyer une nouvelle photo", "Upload a new photo")</label>
+                <input id="gb-carousel-add-photo" name="photo" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" data-crop-ratio="1.7778" />
+                <p class="gb-admin-help mt-1">@SiteText.Pick("La nouvelle photo est recadrée et prévisualisée avant l'envoi. JPG, PNG ou WebP, 15 Mo maximum.", "The new photo is cropped and previewed before upload. JPG, PNG or WebP, up to 15 MB.")</p>
+                <details class="gb-admin-module mt-3" open>
+                    <summary>@SiteText.Pick("Ou choisir une photo déjà ajoutée", "Or choose an existing photo")</summary>
+                    <div class="gb-admin-module-content">
+                        @if (Model.CarouselChoices.Count == 0)
+                        {
+                            <p class="gb-admin-help mb-0">@SiteText.Pick("Aucune photo dans le gestionnaire pour le moment. Envoyez-en une ci-dessus.", "There are no photos in the manager yet. Upload one above.")</p>
+                        }
+                        else if (Model.CarouselChoices.All(m => Model.HeroItems.Any(h => h.Id == m.Id)))
+                        {
+                            <p class="gb-admin-help mb-0">@SiteText.Pick("Toutes vos photos sont déjà utilisées dans le carrousel. Envoyez une nouvelle photo ci-dessus.", "All your photos are already used in the carousel. Upload a new photo above.")</p>
+                        }
+                        else
+                        {
+                            <div class="gb-carousel-choice-grid">
+                                @foreach (var photo in Model.CarouselChoices.Where(m => !Model.HeroItems.Any(h => h.Id == m.Id)))
+                                {
+                                    var photoLabel = PhotoUi.Caption(photo);
+                                    if (string.IsNullOrWhiteSpace(photoLabel)) photoLabel = photo.SourceFileName;
+                                    <label class="gb-carousel-choice" title="@photoLabel">
+                                        <input type="radio" name="mediaId" value="@photo.Id" />
+                                        <img src="@MediaUrls.Src(photo, 480)" alt="@PhotoUi.Alt(photo)" loading="lazy" width="240" height="135" />
+                                        <span>@photoLabel</span>
+                                    </label>
+                                }
+                            </div>
+                        }
+                    </div>
+                </details>
+            </form>
+        </gb-edit-popup>
+    </div>
+
+    @if (Model.HeroItems.Count == 0)
+    {
+        <div class="gb-carousel-empty">
+            <strong>@SiteText.Pick("Le carrousel est vide", "The carousel is empty")</strong>
+            <p class="gb-admin-help mb-0">@SiteText.Pick("L'accueil affiche pour le moment une photo par défaut. Ajoutez ici la première photo du bandeau.", "The home page currently shows a default photo. Add the first banner photo here.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="gb-carousel-layout">
+            <div class="gb-carousel-preview" data-gb-hero-preview>
+                <div class="gb-hero-preview-head">
+                    <h3 class="h6 mb-0">@SiteText.Pick("Aperçu réel sur la page d'accueil", "Actual home page preview")</h3>
+                    <div class="gb-hero-preview-devices" role="group" aria-label="@SiteText.Pick("Taille d'écran", "Screen size")">
+                        <button type="button" data-gb-hero-device="computer" aria-pressed="true">@SiteText.Pick("Ordinateur", "Computer")</button>
+                        <button type="button" data-gb-hero-device="tablet" aria-pressed="false">@SiteText.Pick("Tablette", "Tablet")</button>
+                        <button type="button" data-gb-hero-device="phone" aria-pressed="false">@SiteText.Pick("Téléphone", "Phone")</button>
+                    </div>
+                </div>
+                <div class="gb-hero-preview-stage" data-device="computer">
+                    <iframe src="/" title="@SiteText.Pick("Bandeau de la page d'accueil", "Home page banner")" scrolling="no" inert data-gb-hero-frame></iframe>
+                </div>
+                <p class="gb-admin-help mt-2 mb-0" role="status" data-gb-hero-missing hidden>@SiteText.Pick("Le bandeau est actuellement masqué sur la page d'accueil.", "The banner is currently hidden on the home page.")</p>
+                <div class="gb-hero-preview-nav">
+                    @if (Model.HeroItems.Count > 1)
+                    {
+                        <button type="button" class="btn btn-outline-dark btn-sm" data-gb-hero-step="-1" aria-label="@SiteText.Pick("Photo précédente", "Previous photo")">&larr;</button>
+                    }
+                    <div class="gb-hero-preview-captions" aria-live="polite">
+                        @for (var previewIndex = 0; previewIndex < Model.HeroItems.Count; previewIndex++)
+                        {
+                            var caption = PhotoUi.Caption(Model.HeroItems[previewIndex]);
+                            <p data-gb-hero-caption hidden="@(previewIndex != 0)">
+                                <strong>@(previewIndex + 1) / @Model.HeroItems.Count</strong>
+                                @(string.IsNullOrWhiteSpace(caption) ? SiteText.Pick("Photo sans légende", "Photo without caption") : caption)
+                            </p>
+                        }
+                    </div>
+                    @if (Model.HeroItems.Count > 1)
+                    {
+                        <button type="button" class="btn btn-outline-dark btn-sm" data-gb-hero-step="1" aria-label="@SiteText.Pick("Photo suivante", "Next photo")">&rarr;</button>
+                    }
+                </div>
+                <a class="btn btn-outline-dark btn-sm mt-2" href="/?gbApercu=1" target="_blank" rel="noopener">@SiteText.Pick("Voir sur la page d'accueil", "View on the home page") <span aria-hidden="true">&#8599;</span></a>
+            </div>
+
+            <div class="gb-carousel-slides" aria-label="@SiteText.Pick("Photos du carrousel", "Carousel photos")">
+                @for (var slideIndex = 0; slideIndex < Model.HeroItems.Count; slideIndex++)
+                {
+                    var hero = Model.HeroItems[slideIndex];
+                    var caption = PhotoUi.Caption(hero);
+                    var title = string.IsNullOrWhiteSpace(caption) ? SiteText.Pick("Photo sans légende", "Photo without caption") : caption;
+                    <article class="gb-carousel-slide">
+                        <div class="gb-carousel-slide-number">@(slideIndex + 1)</div>
+                        <img class="gb-carousel-slide-image" src="@MediaUrls.Src(hero, 480)" alt="@PhotoUi.Alt(hero)" loading="lazy" width="240" height="135" />
+                        <div class="gb-carousel-slide-text">
+                            <h3>@title</h3>
+                            <p>@SiteText.Pick("Image affichée à la position", "Image shown at position") @(slideIndex + 1)</p>
+                        </div>
+                        <div class="gb-carousel-slide-actions">
+                            <form method="post" asp-page-handler="CarouselMove" asp-route-q="@Model.Q" asp-route-theme="@Model.Theme" asp-route-filter="@Model.Filter" class="gb-carousel-move-actions">
+                                <input type="hidden" name="id" value="@hero.Id" />
+                                <button type="submit" name="direction" value="-1" class="btn btn-outline-dark btn-sm" disabled="@(slideIndex == 0)" aria-label="@SiteText.Pick($"Déplacer avant : {title}", $"Move earlier: {title}")">&larr;</button>
+                                <button type="submit" name="direction" value="1" class="btn btn-outline-dark btn-sm" disabled="@(slideIndex == Model.HeroItems.Count - 1)" aria-label="@SiteText.Pick($"Déplacer après : {title}", $"Move later: {title}")">&rarr;</button>
+                            </form>
+                            <gb-edit-popup id="gb-carousel-replace-@hero.Id" label="@SiteText.Pick("Changer", "Replace")" heading="@SiteText.Pick($"Remplacer la photo {slideIndex + 1}", $"Replace photo {slideIndex + 1}")" form-id="gb-carousel-replace-form-@hero.Id" button-class="btn btn-outline-dark btn-sm">
+                                <form id="gb-carousel-replace-form-@hero.Id" method="post" asp-page-handler="CarouselReplace" asp-route-q="@Model.Q" asp-route-theme="@Model.Theme" asp-route-filter="@Model.Filter" enctype="multipart/form-data">
+                                    <input type="hidden" name="id" value="@hero.Id" />
+                                    <img class="gb-carousel-current-image" src="@MediaUrls.Src(hero, 800)" alt="@PhotoUi.Alt(hero)" loading="lazy" />
+                                    <label class="form-label mt-3" for="gb-carousel-replace-photo-@hero.Id">@SiteText.Pick("Envoyer la nouvelle photo", "Upload the replacement photo")</label>
+                                    <input id="gb-carousel-replace-photo-@hero.Id" name="photo" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" data-crop-ratio="1.7778" />
+                                    <p class="gb-admin-help mt-1">@SiteText.Pick("La photo envoyée remplace le choix fait ci-dessous.", "An uploaded photo takes priority over a choice below.")</p>
+                                    <details class="gb-admin-module mt-3" open>
+                                        <summary>@SiteText.Pick("Ou choisir une autre photo", "Or choose another photo")</summary>
+                                        <div class="gb-admin-module-content">
+                                            @{
+                                                var replacements = Model.CarouselChoices.Where(m => !Model.HeroItems.Any(h => h.Id == m.Id)).ToList();
+                                            }
+                                            @if (replacements.Count == 0)
+                                            {
+                                                <p class="gb-admin-help mb-0">@SiteText.Pick("Envoyez une nouvelle photo ci-dessus, ou retirez d'abord une autre image du carrousel.", "Upload a new photo above, or first remove another image from the carousel.")</p>
+                                            }
+                                            else
+                                            {
+                                                <div class="gb-carousel-choice-grid">
+                                                    @foreach (var choice in replacements)
+                                                    {
+                                                        var choiceLabel = PhotoUi.Caption(choice);
+                                                        if (string.IsNullOrWhiteSpace(choiceLabel)) choiceLabel = choice.SourceFileName;
+                                                        <label class="gb-carousel-choice" title="@choiceLabel">
+                                                            <input type="radio" name="mediaId" value="@choice.Id" />
+                                                            <img src="@MediaUrls.Src(choice, 480)" alt="@PhotoUi.Alt(choice)" loading="lazy" width="240" height="135" />
+                                                            <span>@choiceLabel</span>
+                                                        </label>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </details>
+                                </form>
+                            </gb-edit-popup>
+                            <form method="post" asp-page-handler="CarouselRemove" asp-route-q="@Model.Q" asp-route-theme="@Model.Theme" asp-route-filter="@Model.Filter">
+                                <input type="hidden" name="id" value="@hero.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Retirer", "Remove")</button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    }
+</section>
 
 <div class="gb-photo-toolbar">
     <nav class="gb-photo-chips" aria-label="@SiteText.Pick("Photos à afficher", "Photos to show")">

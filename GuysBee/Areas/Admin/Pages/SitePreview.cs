@@ -26,7 +26,7 @@ public static class SitePreview
         ["/Newsletter/Index"] = "/Newsletter",
         ["/OuNousTrouver/Index"] = "/OuNousTrouver",
         ["/Parrainage/Index"] = "/Parrainage",
-        ["/Photos/Gestionnaire"] = "/Galerie",
+        ["/Photos/Gestionnaire"] = "/?gbApercu=1",
         ["/Photos/Index"] = "/Galerie",
         ["/Prestations/Index"] = "/Prestations",
         ["/Promotions/Index"] = "/Promotions",

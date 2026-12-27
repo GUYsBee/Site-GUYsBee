@@ -53,20 +53,5 @@
         {
             <div class="gb-hero-landscape" aria-hidden="true"></div>
         }
-        @if (!string.IsNullOrWhiteSpace(Model.Home.FarmLocation))
-        {
-            <a class="gb-hero-location" asp-page="/OuNousTrouver">
-                <partial name="_HomeIcon" model="@("pin")" />
-                <span>@(en ? "Our farm in" : "Exploitation à") <strong>@Model.Home.FarmLocation</strong></span>
-            </a>
-        }
     </div>
-    @if (photos.Count > 1)
-    {
-        <div class="gb-hero-nav" data-gb-hero-nav hidden>
-            <button type="button" class="gb-hero-nav-btn" data-gb-hero-toggle>
-                @(en ? "Pause photos" : "Mettre les photos en pause")
-            </button>
-        </div>
-    }
 </div>

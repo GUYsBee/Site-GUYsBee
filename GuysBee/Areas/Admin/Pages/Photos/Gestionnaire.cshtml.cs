@@ -19,6 +19,8 @@ public class GestionnaireModel : PageModel
     }
 
     public List<MediaAsset> Items { get; private set; } = new();
+    public List<MediaAsset> HeroItems { get; private set; } = new();
+    public List<MediaAsset> CarouselChoices { get; private set; } = new();
     public Dictionary<int, List<string>> Usage { get; private set; } = new();
     public Dictionary<PhotoState, int> Counts { get; private set; } = new();
     public int CountAll { get; private set; }
@@ -34,9 +36,12 @@ public class GestionnaireModel : PageModel
 
     public async Task OnGetAsync()
     {
-        var query = _db.MediaAssets.AsNoTracking().AsQueryable();
-        if (!string.IsNullOrWhiteSpace(Theme)) query = query.Where(m => m.Theme == Theme);
-        var list = await query.OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
+        var all = await _db.MediaAssets.AsNoTracking()
+            .Where(m => m.Kind == MediaKind.Image)
+            .OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
+        CarouselChoices = all;
+        HeroItems = all.Where(m => m.ShowInHero && m.Status == MediaStatus.Published).ToList();
+        var list = string.IsNullOrWhiteSpace(Theme) ? all : all.Where(m => m.Theme == Theme).ToList();
         if (!string.IsNullOrWhiteSpace(Q))
         {
             var q = Q.Trim();
@@ -94,6 +99,100 @@ public class GestionnaireModel : PageModel
             _ => SiteText.Pick("Photo remise en brouillon.", "Photo moved back to drafts.")
         };
         return Back();
+    }
+
+    public async Task<IActionResult> OnPostCarouselAddAsync(IFormFile? photo, int? mediaId)
+    {
+        var (asset, error) = await ResolveCarouselPhotoAsync(photo, mediaId);
+        if (error is not null)
+        {
+            TempData["Error"] = error;
+            return Back();
+        }
+        if (asset!.ShowInHero && asset.Status == MediaStatus.Published)
+        {
+            TempData["Error"] = SiteText.Pick("Cette photo est déjà dans le carrousel.", "This photo is already in the carousel.");
+            return Back();
+        }
+
+        asset.ShowInHero = true;
+        asset.Status = MediaStatus.Published;
+        asset.SortOrder = (await _db.MediaAssets.MaxAsync(m => (int?)m.SortOrder) ?? 0) + 1;
+        await _db.SaveChangesAsync();
+        TempData["Message"] = SiteText.Pick("Photo ajoutée au carrousel de l'accueil.", "Photo added to the homepage carousel.");
+        return Back();
+    }
+
+    public async Task<IActionResult> OnPostCarouselReplaceAsync(int id, IFormFile? photo, int? mediaId)
+    {
+        var current = await _db.MediaAssets.FindAsync(id);
+        if (current is not { ShowInHero: true, Status: MediaStatus.Published, Kind: MediaKind.Image }) return NotFound();
+
+        var (replacement, error) = await ResolveCarouselPhotoAsync(photo, mediaId);
+        if (error is not null)
+        {
+            TempData["Error"] = error;
+            return Back();
+        }
+        if (replacement!.Id == current.Id)
+        {
+            TempData["Message"] = SiteText.Pick("La photo du carrousel est inchangée.", "The carousel photo is unchanged.");
+            return Back();
+        }
+        if (replacement.ShowInHero && replacement.Status == MediaStatus.Published)
+        {
+            TempData["Error"] = SiteText.Pick("Cette photo est déjà dans une autre position du carrousel.", "This photo is already in another carousel position.");
+            return Back();
+        }
+
+        var sortOrder = current.SortOrder;
+        var replacementSortOrder = replacement.SortOrder;
+        current.ShowInHero = false;
+        current.SortOrder = replacementSortOrder;
+        replacement.ShowInHero = true;
+        replacement.Status = MediaStatus.Published;
+        replacement.SortOrder = sortOrder;
+        await _db.SaveChangesAsync();
+        TempData["Message"] = SiteText.Pick("Photo du carrousel remplacée.", "Carousel photo replaced.");
+        return Back();
+    }
+
+    public async Task<IActionResult> OnPostCarouselMoveAsync(int id, int direction)
+    {
+        var slides = await _db.MediaAssets
+            .Where(m => m.ShowInHero && m.Status == MediaStatus.Published && m.Kind == MediaKind.Image)
+            .OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
+        var index = slides.FindIndex(m => m.Id == id);
+        var target = index + (direction < 0 ? -1 : 1);
+        if (index >= 0 && target >= 0 && target < slides.Count)
+        {
+            (slides[index].SortOrder, slides[target].SortOrder) = (slides[target].SortOrder, slides[index].SortOrder);
+            await _db.SaveChangesAsync();
+            TempData["Message"] = SiteText.Pick("Ordre du carrousel mis à jour.", "Carousel order updated.");
+        }
+        return Back();
+    }
+
+    public async Task<IActionResult> OnPostCarouselRemoveAsync(int id)
+    {
+        var asset = await _db.MediaAssets.FindAsync(id);
+        if (asset is null) return NotFound();
+        asset.ShowInHero = false;
+        await _db.SaveChangesAsync();
+        TempData["Message"] = SiteText.Pick("Photo retirée du carrousel.", "Photo removed from the carousel.");
+        return Back();
+    }
+
+    private async Task<(MediaAsset? Asset, string? Error)> ResolveCarouselPhotoAsync(IFormFile? photo, int? mediaId)
+    {
+        var (resolvedId, error) = await AdminPhoto.ResolveAsync(_db, _media, photo, mediaId);
+        if (error is not null) return (null, error);
+        if (resolvedId is null)
+            return (null, SiteText.Pick("Choisissez une photo ou envoyez-en une nouvelle.", "Choose a photo or upload a new one."));
+        var asset = await _db.MediaAssets.FindAsync(resolvedId.Value);
+        return asset is not { Kind: MediaKind.Image }
+            ? (null, SiteText.Pick("Le fichier choisi n'est pas une photo.", "The selected file is not a photo."))
+            : (asset, null);
     }
 
     public async Task<IActionResult> OnPostHeroAsync(int id)

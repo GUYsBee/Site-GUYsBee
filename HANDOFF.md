@@ -59,7 +59,7 @@ GUY's Bee, 69690 Saint-Julien-sur-Bibost, 06 50 51 12 36, GUYsBee@hotmail.com, I
 - **Pages** : `/Actualites`, `/Actualites/{slug}`, `/Faq` (JSON-LD FAQPage) ; fiches produits avec étiquette (`Product.Badge`), « Où l'acheter » et « À offrir aussi ».
 - **Menu** : « Vivre la ruche » (parrainage, animations, prestations), bouton « Nous écrire » ; « Prestations » n'est plus filtré ; les gammes vides sont masquées.
 - **Bandeaux de saison** (`SeasonalMessages`) : affichés seulement quand l'annonce manuelle est inactive.
-- **Admin** : rubrique « Mettre en avant », conseil du mois et liste « À soigner » (`Areas/Admin/Pages/MarketingAdvice.cs`).
+- **Admin** : écrans « Mettre en avant » (sous « Accueil » et « Découvrir » dans le menu, calqué sur celui du site par `Areas/Admin/Pages/AdminMenu.cs`), conseil du mois et liste « À soigner » (`Areas/Admin/Pages/MarketingAdvice.cs`).
 - Contenus initiaux ajoutés une seule fois par `Data/MarketingSeeder.cs` (clé `content.marketing`). Aucun avis ni offre fictive.
 - À faire par l'exploitant : les pots (500 g / 1 kg) sont **désactivés** dans la base locale (les activer, vérifier les prix, saisir le stock), lien Facebook complet, pages légales, histoire et équipe.
 - Vérifié : parcours navigateur (public, admin, mobile) sur une copie de la base et démarrage sur une base vide.

@@ -82,7 +82,8 @@
     transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
 }
 
-.gb-submenu-align-end { left: auto; right: 0; }
+.gb-submenu-align-center { left: 50%; right: auto; translate: -50% 0; }
+.gb-submenu-align-end { left: auto; right: 0; translate: 0 0; }
 
 .gb-submenu-item + .gb-submenu-item { margin-top: .2rem; }
 

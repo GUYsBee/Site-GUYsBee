@@ -1,0 +1,34 @@
+@* Bouton « Modifier cette page », visible uniquement par l'administrateur quand il visite le site. *@
+@using Microsoft.EntityFrameworkCore
+@using GuysBee.Areas.Admin.Pages
+@using static GuysBee.Services.SiteText
+@inject GuysBee.Data.AppDbContext Db
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    List<AdminLink> links;
+    if (path.StartsWith("/Produits/", StringComparison.OrdinalIgnoreCase))
+    {
+        var slug = path["/Produits/".Length..].TrimEnd('/');
+        var productId = await Db.Products.Where(p => p.Slug == slug).Select(p => (int?)p.Id).FirstOrDefaultAsync();
+        links = productId is null ? [] : [new("/Miels/Edit", Pick("Ce produit : photos, prix, stock", "This product: photos, price, stock"), productId)];
+    }
+    else
+    {
+        var pages = await Db.ContentPages.AsNoTracking().ToDictionaryAsync(p => p.Slug, p => p.Id);
+        links = AdminMenu.For(path.StartsWith("/Actualites/", StringComparison.OrdinalIgnoreCase) ? "/Actualites" : path, pages);
+    }
+}
+<link rel="stylesheet" href="~/css/site-admin-bar.css" asp-append-version="true" />
+<details class="gb-editbar">
+    <summary class="gb-editbar-toggle">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg>
+        @(links.Count > 0 ? Pick("Modifier cette page", "Edit this page") : Pick("Gérer le site", "Manage the site"))
+    </summary>
+    <nav class="gb-editbar-panel" aria-label="@Pick("Administration", "Administration")">
+        @foreach (var link in links)
+        {
+            <a class="gb-editbar-link" asp-area="Admin" asp-page="@link.Page" asp-route-id="@link.Id">@link.Label</a>
+        }
+        <a class="gb-editbar-link gb-editbar-home" asp-area="Admin" asp-page="/Index">@Pick("Tableau de bord", "Dashboard")</a>
+    </nav>
+</details>

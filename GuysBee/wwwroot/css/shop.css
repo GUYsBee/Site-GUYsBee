@@ -91,16 +91,23 @@
     .gb-sub-open > .gb-sub-toggle::before { content: "\2212"; }
 }
 @media (min-width: 861px) {
-    .theme-modern .gb-nav .gb-menu-item-parent > .gb-menu-link { padding-inline-end: 2rem; }
+    .theme-modern .gb-nav .gb-menu-item-parent > .gb-menu-link { padding-inline-end: 1.2rem; }
+
+    .theme-modern .gb-nav .gb-submenu {
+        width: max-content;
+        max-width: min(42rem, calc(100vw - 1.5rem));
+    }
+
+    .theme-modern .gb-nav .gb-submenu-link { white-space: nowrap; }
 
     .gb-sub-toggle {
         position: absolute;
         inset-block-start: 50%;
-        inset-inline-end: .15rem;
+        inset-inline-end: 0;
         display: inline-grid;
         place-items: center;
-        width: 1.7rem;
-        height: 1.7rem;
+        width: 1.5rem;
+        height: 1.5rem;
         padding: 0;
         border: 0;
         border-radius: 50%;

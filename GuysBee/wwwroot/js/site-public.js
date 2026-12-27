@@ -37,9 +37,14 @@ document.addEventListener('DOMContentLoaded', function () {
     function alignSubmenu(item) {
         var submenu = item.querySelector('.gb-submenu');
         if (!submenu) { return; }
-        submenu.classList.remove('gb-submenu-align-end');
-        if (submenu.getBoundingClientRect().right > document.documentElement.clientWidth - 12) {
-            submenu.classList.add('gb-submenu-align-end');
+        submenu.classList.remove('gb-submenu-align-center', 'gb-submenu-align-end');
+        var width = document.documentElement.clientWidth;
+        var rect = submenu.getBoundingClientRect();
+        if (rect.right > width - 12 || rect.left < 12) {
+            var parentRect = item.getBoundingClientRect();
+            submenu.classList.add(parentRect.left + parentRect.width / 2 < width / 2
+                ? 'gb-submenu-align-center'
+                : 'gb-submenu-align-end');
         }
     }
 
@@ -221,12 +226,11 @@ document.addEventListener('DOMContentLoaded', function () {
     heroes.forEach(function (hero) {
         var slides = Array.prototype.slice.call(hero.querySelectorAll('.gb-hero-media'));
         if (slides.length < 2) { return; }
+        // Dans l'aperçu de l'administration, les photos ne changent qu'à la demande.
+        if (window.frameElement && window.frameElement.hasAttribute('data-gb-hero-frame')) { return; }
 
-        var nav = hero.querySelector('[data-gb-hero-nav]');
-        var toggle = nav.querySelector('[data-gb-hero-toggle]');
         var current = 0;
         var timer = null;
-        var paused = false;
 
         function showNext() {
             if (document.hidden) { return; }
@@ -239,17 +243,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function updateRotation() {
             window.clearInterval(timer);
-            nav.hidden = reducedMotion.matches;
-            timer = paused || nav.hidden ? null : window.setInterval(showNext, 6000);
-            toggle.textContent = paused
-                ? publicText('Reprendre le défilement', 'Resume slideshow')
-                : publicText('Mettre les photos en pause', 'Pause photos');
+            timer = reducedMotion.matches ? null : window.setInterval(showNext, 6000);
         }
 
-        toggle.addEventListener('click', function () {
-            paused = !paused;
-            updateRotation();
-        });
         reducedMotion.addEventListener('change', updateRotation);
         updateRotation();
     });

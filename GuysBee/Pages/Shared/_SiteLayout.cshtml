@@ -196,6 +196,16 @@
         </div>
     </footer>
 
+    @* Absent des aperçus de l'administration, qui affichent le site dans un cadre. *@
+    @if (User.IsInRole(GuysBee.Services.DbInitializer.AdminRole)
+        && Context.Request.Headers["Sec-Fetch-Dest"] != "iframe"
+        && !Context.Request.Query.ContainsKey(GuysBee.Services.DraftPreview.Query)
+        && !Context.Request.Query.ContainsKey(GuysBee.Services.HomeLive.Query)
+        && !isThemePreview)
+    {
+        <partial name="_AdminBar" />
+    }
+
     <script src="~/js/site-public.js" asp-append-version="true"></script>
     <script src="~/js/gb-forms.js" asp-append-version="true"></script>
     @if (announcement is not null)

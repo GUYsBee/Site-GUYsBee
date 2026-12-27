@@ -24,7 +24,6 @@ public class IndexModel : PageModel
     public List<(Product Product, ProductVariant Variant)> Offers { get; private set; } = new();
     public List<Testimonial> Testimonials { get; private set; } = new();
     public List<Post> News { get; private set; } = new();
-    public string FarmLocation { get; private set; } = "";
     public string? FarmPageSlug { get; private set; }
     public Dictionary<string, string> HomeTexts { get; private set; } = new();
 
@@ -76,14 +75,6 @@ public class IndexModel : PageModel
         var hero = Sections.FirstOrDefault(s => s.Kind == "Hero");
         if (hero is not null)
         {
-            var location = await _db.SiteSettings.AsNoTracking()
-                .Where(s => s.Key == "business.city" || s.Key == "business.postalCode")
-                .ToDictionaryAsync(s => s.Key, s => s.Value);
-            var city = location.GetValueOrDefault("business.city");
-            var postalCode = location.GetValueOrDefault("business.postalCode");
-            if (!string.IsNullOrWhiteSpace(city))
-                FarmLocation = string.IsNullOrWhiteSpace(postalCode) ? city : $"{city} ({postalCode})";
-
             FarmPageSlug = await _db.ContentPages.AsNoTracking()
                 .Where(p => p.Key == "histoire" && p.IsPublished && p.Slug != "")
                 .Select(p => p.Slug)
