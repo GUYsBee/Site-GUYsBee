@@ -65,9 +65,15 @@
                     <div class="gb-admin-module-content gb-ux-stack">
                         <input type="hidden" name="Methods[@i].Id" value="@m.Id" />
                         <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="m-active-@m.Id" name="Methods[@i].IsActive" value="true" checked="@(typed?.IsActive ?? m.IsActive)" />
+                            <input class="form-check-input" type="checkbox" role="switch" id="m-active-@m.Id" name="Methods[@i].IsActive" value="true"
+                                   checked="@(m.Kind != ShippingKind.Relay && (typed?.IsActive ?? m.IsActive))"
+                                   disabled="@(m.Kind == ShippingKind.Relay)" />
                             <label class="form-check-label" for="m-active-@m.Id">@SiteText.Pick("Proposer ce mode de livraison", "Offer this delivery method")</label>
                         </div>
+                        @if (m.Kind == ShippingKind.Relay)
+                        {
+                            <p class="gb-admin-help">@SiteText.Pick("Ce mode manuel n’est plus proposé aux clients. Ajoutez une offre de transporteur vérifiée dans la section ci-dessous.", "This manual method is no longer offered to customers. Add a verified carrier offer in the section below.")</p>
+                        }
                         <div><label class="form-label" for="m-name-@m.Id">@SiteText.Pick("Nom affiché au client", "Name shown to customers")</label><input class="form-control" id="m-name-@m.Id" name="Methods[@i].Name" value="@(typed is null ? m.Name : typed.Name)" /></div>
                         <div><label class="form-label" for="m-msg-@m.Id">@SiteText.Pick("Message affiché au client", "Message shown to customers")</label><input class="form-control" id="m-msg-@m.Id" name="Methods[@i].CustomerMessage" value="@(typed is null ? m.CustomerMessage : typed.CustomerMessage)" /></div>
                         <div class="row g-2">

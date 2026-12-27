@@ -53,9 +53,10 @@ public static class ShippingCalculator
     private static bool ZoneMatches(ShippingZone zone, string? postalCode)
     {
         if (string.IsNullOrWhiteSpace(zone.PostalPrefixes)) return true;
-        if (string.IsNullOrWhiteSpace(postalCode)) return false;
-        return zone.PostalPrefixes
+        if (postalCode is not { Length: 5 } || !postalCode.All(char.IsAsciiDigit)) return false;
+        var prefixes = zone.PostalPrefixes
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Any(p => postalCode.StartsWith(p, StringComparison.Ordinal));
+            .Where(prefix => prefix.Length > 0 && prefix.All(char.IsAsciiDigit));
+        return prefixes.Any(prefix => postalCode.StartsWith(prefix, StringComparison.Ordinal));
     }
 }

@@ -69,6 +69,8 @@ public class IndexModel : PageModel
         "Ce fichier n'est pas une sauvegarde du site (données introuvables)." => "This file is not a site backup: the data could not be found.",
         "Les données de la sauvegarde sont illisibles." => "The backup data could not be read.",
         "Cette sauvegarde provient d'une version incompatible du site." => "This backup is from an incompatible version of the site.",
+        "Cette sauvegarde contient des chemins de fichiers non autorisés."
+            => "This backup contains unauthorized file paths.",
         _ when error.StartsWith("La restauration a échoué et aucune donnée n'a été modifiée :", StringComparison.Ordinal)
             => "The restore failed and no data was changed.",
         _ => "Could not restore the backup."

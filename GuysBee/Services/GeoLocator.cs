@@ -1,9 +1,17 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using GuysBee.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Services;
+
+public enum FrenchAddressValidationStatus { Valid, Invalid, Unavailable }
+
+public sealed record FrenchAddressValidation(
+    FrenchAddressValidationStatus Status,
+    string? PostalCode = null,
+    string? City = null);
 
 /// <summary>
 /// Place les points de vente sur la carte : coordonnées lues dans le lien Google Maps,
@@ -39,6 +47,62 @@ public class GeoLocator
             _logger.LogWarning(ex, "Adresse introuvable sur la carte : {Address}", address);
             return null;
         }
+    }
+
+    public async Task<FrenchAddressValidation> ValidateFrenchAddressAsync(
+        string address, string postalCode, string city, CancellationToken ct = default)
+    {
+        address = address.Trim();
+        postalCode = postalCode.Trim();
+        city = city.Trim();
+        if (address.Length == 0 || postalCode is not { Length: 5 } || !postalCode.All(char.IsAsciiDigit)
+            || city.Length == 0)
+            return new(FrenchAddressValidationStatus.Invalid);
+
+        var query = Uri.EscapeDataString($"{address}, {city}");
+        var url = $"https://api-adresse.data.gouv.fr/search/?q={query}&postcode={postalCode}&limit=5";
+        try
+        {
+            var client = _http.CreateClient("geo");
+            await using var stream = await client.GetStreamAsync(url, ct);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+            if (!doc.RootElement.TryGetProperty("features", out var features)
+                || features.ValueKind != JsonValueKind.Array)
+                return new(FrenchAddressValidationStatus.Unavailable);
+
+            foreach (var feature in features.EnumerateArray())
+            {
+                if (!feature.TryGetProperty("properties", out var properties)
+                    || !properties.TryGetProperty("postcode", out var foundPostal)
+                    || !properties.TryGetProperty("city", out var foundCity)
+                    || !properties.TryGetProperty("score", out var scoreElement)
+                    || !scoreElement.TryGetDouble(out var score)
+                    || score < 0.6
+                    || !string.Equals(foundPostal.GetString(), postalCode, StringComparison.Ordinal)
+                    || NormalizePlace(foundCity.GetString()) != NormalizePlace(city))
+                    continue;
+
+                return new(FrenchAddressValidationStatus.Valid, foundPostal.GetString(), foundCity.GetString());
+            }
+            return new(FrenchAddressValidationStatus.Invalid);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException
+                                   || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        {
+            _logger.LogWarning(ex, "Vérification d'adresse française temporairement indisponible.");
+            return new(FrenchAddressValidationStatus.Unavailable);
+        }
+    }
+
+    private static string NormalizePlace(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        var result = new StringBuilder(value.Length);
+        foreach (var character in value.Normalize(NormalizationForm.FormD))
+            if (CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark
+                && char.IsLetterOrDigit(character))
+                result.Append(char.ToUpperInvariant(character));
+        return result.ToString();
     }
 
     /// <summary>Complète les coordonnées manquantes (quelques-unes à la fois, pour respecter le service gratuit).</summary>

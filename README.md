@@ -282,7 +282,8 @@ En développement, le compte préconfiguré est :
 
 Ces identifiants sont destinés **uniquement au développement local**. Changez le mot de passe dès l'ouverture du site dans `/Admin/MotDePasse`.
 
-En production, si aucun administrateur n'existe encore et si `Admin:Password` n'est pas configuré, un mot de passe temporaire aléatoire est créé une seule fois dans les journaux.
+En production, le premier démarrage échoue volontairement si aucun administrateur n'existe encore et si
+`Admin:Password` n'est pas configuré. Aucun mot de passe généré n'est enregistré dans les journaux.
 
 ## Configuration
 

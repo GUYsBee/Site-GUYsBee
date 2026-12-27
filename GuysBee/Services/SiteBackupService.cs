@@ -164,6 +164,9 @@ public class SiteBackupService
 
         using (zip)
         {
+            if (!ValidateFileEntries(zip))
+                return "Cette sauvegarde contient des chemins de fichiers non autorisés.";
+
             var dataEntry = zip.GetEntry(DataEntry);
             if (dataEntry is null) return "Ce fichier n'est pas une sauvegarde du site (donn\u00e9es introuvables).";
 
@@ -245,25 +248,74 @@ public class SiteBackupService
 
     private void ExtractFiles(ZipArchive zip)
     {
-        var root = Path.GetFullPath(WebRoot) + Path.DirectorySeparatorChar;
         foreach (var entry in zip.Entries)
         {
-            if (entry.FullName.StartsWith(ReceiptPrefix, StringComparison.Ordinal) && entry.Name.Length > 0)
-            {
-                // Name ne contient jamais de dossier : l'écriture reste dans le répertoire des justificatifs.
-                Directory.CreateDirectory(_receipts.Folder);
-                entry.ExtractToFile(Path.Combine(_receipts.Folder, Path.GetFileName(entry.Name)), overwrite: true);
-                continue;
-            }
-            if (!entry.FullName.StartsWith("fichiers/", StringComparison.Ordinal) || entry.Name.Length == 0) continue;
-            var relative = entry.FullName["fichiers/".Length..].Replace('/', Path.DirectorySeparatorChar);
-            if (!FileFolders.Any(f => relative.StartsWith(f + Path.DirectorySeparatorChar, StringComparison.Ordinal))) continue;
-
-            var target = Path.GetFullPath(Path.Combine(root, relative));
-            if (!target.StartsWith(root, StringComparison.Ordinal)) continue;
-
+            if (!TryResolveExtractionTarget(entry, out var target) || target is null) continue;
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             entry.ExtractToFile(target, overwrite: true);
         }
     }
+
+    private bool ValidateFileEntries(ZipArchive zip)
+        => zip.Entries.All(entry => TryResolveExtractionTarget(entry, out _));
+
+    private bool TryResolveExtractionTarget(ZipArchiveEntry entry, out string? target)
+    {
+        target = null;
+
+        if (entry.FullName.StartsWith(ReceiptPrefix, StringComparison.Ordinal))
+        {
+            var relative = entry.FullName[ReceiptPrefix.Length..];
+            if (relative.Length == 0) return true;
+            if (relative is "." or ".." || relative.Contains('/') || relative.Contains('\\')
+                || entry.Name != relative)
+                return false;
+
+            try
+            {
+                target = Path.GetFullPath(Path.Combine(_receipts.Folder, relative));
+                return IsUnderDirectory(target, _receipts.Folder);
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                return false;
+            }
+        }
+
+        const string webPrefix = "fichiers/";
+        if (!entry.FullName.StartsWith(webPrefix, StringComparison.Ordinal) || entry.Name.Length == 0)
+            return true;
+
+        var relativePath = entry.FullName[webPrefix.Length..];
+        var segments = relativePath.Split('/');
+        if (segments.Any(segment => segment.Length == 0 || segment is "." or "..")
+            || relativePath.Contains('\\'))
+            return false;
+
+        var allowedFolder = segments is ["media", ..] && segments.Length > 1 ? "media"
+            : segments is ["fonts", "custom", ..] && segments.Length > 2 ? Path.Combine("fonts", "custom")
+            : null;
+        if (allowedFolder is null) return true;
+
+        try
+        {
+            target = Path.GetFullPath(Path.Combine([WebRoot, .. segments]));
+            return IsUnderDirectory(target, Path.Combine(WebRoot, allowedFolder));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
+    }
+
+    private static bool IsUnderDirectory(string target, string directory)
+    {
+        var relative = Path.GetRelativePath(Path.GetFullPath(directory), Path.GetFullPath(target));
+        return !Path.IsPathRooted(relative)
+            && relative != ".."
+            && !relative.StartsWith(".." + Path.DirectorySeparatorChar, PathComparison);
+    }
+
+    private static StringComparison PathComparison =>
+        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 }

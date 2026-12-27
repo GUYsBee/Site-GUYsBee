@@ -85,23 +85,7 @@
                             @if (!string.IsNullOrWhiteSpace(q.Message)) { <br /><small>@q.Message</small> }
                         </label>
                     </div>
-                    @if (kind == ShippingKind.Relay)
-                    {
-                        <div class="gb-relay">
-                            @if (Model.Colissimo.WidgetAvailable)
-                            {
-                                <p><button type="button" class="gb-btn gb-btn-secondary" id="gb-relay-open" data-relay-token-url="/Commande?handler=RelayToken">Choisir mon point relais sur la carte</button></p>
-                                <p class="gb-summary-note">Vous pouvez aussi <a href="@Model.Config.RelayFinderUrl" target="_blank" rel="noopener">rechercher un point relais</a> et le saisir ci-dessous.</p>
-                            }
-                            else
-                            {
-                                <p><a href="@Model.Config.RelayFinderUrl" target="_blank" rel="noopener">Rechercher un point relais</a>, puis indiquez-le ci-dessous.</p>
-                            }
-                            <div class="gb-field"><label asp-for="Input.RelayName">Nom du point relais</label><input asp-for="Input.RelayName" class="gb-input" /></div>
-                            <div class="gb-field"><label asp-for="Input.RelayAddress">Adresse du point relais</label><input asp-for="Input.RelayAddress" class="gb-input" /></div>
-                        </div>
-                    }
-                    else if (GuysBee.Services.Shipping.RelayOffer.All.ContainsKey(kind))
+                    @if (GuysBee.Services.Shipping.RelayOffer.All.ContainsKey(kind))
                     {
                         <div class="gb-relay">
                             <p><button type="submit" class="gb-btn gb-btn-secondary" asp-page-handler="SearchRelay"
@@ -152,10 +136,4 @@
 </section>
 @section Scripts {
     <script src="~/js/shop.js" asp-append-version="true"></script>
-    @if (Model.Colissimo.WidgetAvailable)
-    {
-        <script src="~/lib/jquery/dist/jquery.min.js"></script>
-        <script src="https://ws.colissimo.fr/widget-colissimo/js/jquery.plugin.colissimo.min.js"></script>
-        <script src="~/js/relay-widget.js" asp-append-version="true"></script>
-    }
 }

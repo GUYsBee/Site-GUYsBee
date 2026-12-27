@@ -17,24 +17,25 @@ public class IndexModel : PageModel
     private readonly CartService _cart;
     private readonly ShopSettings _shop;
     private readonly IntegrationSettings _integrations;
-    private readonly IntegrationConnector _connector;
     private readonly RelayPointService _relays;
     private readonly LoyaltyService _loyalty;
+    private readonly GeoLocator _geo;
     private RelayConnections? _relayConnections;
     private Dictionary<int, int> _preparationDays = new();
     private int _parcelWeightGrams;
     private int _colissimoWeightGrams;
+    private HashSet<int> _restrictedShippingMethodIds = [];
 
     public IndexModel(AppDbContext db, CartService cart, ShopSettings shop, IntegrationSettings integrations,
-        IntegrationConnector connector, RelayPointService relays, LoyaltyService loyalty)
+        RelayPointService relays, LoyaltyService loyalty, GeoLocator geo)
     {
         _db = db;
         _cart = cart;
         _shop = shop;
         _integrations = integrations;
-        _connector = connector;
         _relays = relays;
         _loyalty = loyalty;
+        _geo = geo;
     }
 
     public ColissimoSettings Colissimo { get; private set; } = new();
@@ -61,16 +62,16 @@ public class IndexModel : PageModel
         [Required(ErrorMessage = "Merci d'indiquer votre nom.")] public string LastName { get; set; } = "";
         public string? Phone { get; set; }
         public string AddressLine { get; set; } = "";
+        [RegularExpression(@"^\d{5}$", ErrorMessage = "Indiquez un code postal français à cinq chiffres.")]
         public string PostalCode { get; set; } = "";
         public string City { get; set; } = "";
         public bool BillingSameAsDelivery { get; set; } = true;
         public string? BillingName { get; set; }
         public string? BillingAddressLine { get; set; }
+        [RegularExpression(@"^\d{5}$", ErrorMessage = "Indiquez un code postal français à cinq chiffres.")]
         public string? BillingPostalCode { get; set; }
         public string? BillingCity { get; set; }
         public int? ShippingMethodId { get; set; }
-        public string? RelayName { get; set; }
-        public string? RelayAddress { get; set; }
         public string? RelayPointCode { get; set; }
         public int? RelayMethodId { get; set; }
         public string? Note { get; set; }
@@ -105,11 +106,15 @@ public class IndexModel : PageModel
         var methods = await _db.ShippingMethods.AsNoTracking()
             .Include(m => m.Zones).ThenInclude(z => z.Rates)
             .Where(m => m.IsActive).ToListAsync();
+        methods.RemoveAll(method => method.Kind == ShippingKind.Relay);
         if (methods.Any(m => RelayOffer.All.ContainsKey(m.Kind)))
         {
             var connections = _relayConnections = await _integrations.GetRelayConnectionsAsync();
             methods.RemoveAll(m => RelayOffer.All.ContainsKey(m.Kind) && !_relays.IsAvailable(m.Kind, connections));
         }
+        _restrictedShippingMethodIds = methods
+            .Where(method => method.Zones.Any(zone => !string.IsNullOrWhiteSpace(zone.PostalPrefixes)))
+            .Select(method => method.Id).ToHashSet();
         Kinds = methods.ToDictionary(m => m.Id, m => m.Kind);
         _preparationDays = methods.ToDictionary(m => m.Id, m => m.PreparationDays);
         var lines = Items.Select(i => new CartLine(i.WeightGrams, i.Quantity, i.UnitPrice)).ToList();
@@ -128,16 +133,6 @@ public class IndexModel : PageModel
                     && RelayOffer.All.ContainsKey(m.Kind) ? lines : colissimoLines,
                 Input.PostalCode))
             .ToList();
-    }
-
-    public async Task<IActionResult> OnGetRelayTokenAsync()
-    {
-        Config = await _shop.GetAsync();
-        if (!Config.Enabled) return NotFound();
-        var settings = await _integrations.GetColissimoAsync();
-        if (!settings.WidgetAvailable) return NotFound();
-        var (token, _) = await _connector.GetColissimoTokenAsync(settings, HttpContext.RequestAborted);
-        return token is null ? StatusCode(StatusCodes.Status502BadGateway) : new JsonResult(new { token });
     }
 
     public async Task<IActionResult> OnGetAsync()
@@ -234,13 +229,6 @@ public class IndexModel : PageModel
         if (HasPhysicalItems && string.IsNullOrWhiteSpace(Input.City)) ModelState.AddModelError("Input.City", "Merci d'indiquer la ville.");
         if (HasPhysicalItems && quote is null)
             ModelState.AddModelError("Input.ShippingMethodId", "Merci de choisir un mode de livraison.");
-        else if (quote is not null && Kinds[quote.MethodId] == ShippingKind.Relay)
-        {
-            if (string.IsNullOrWhiteSpace(Input.RelayName) || string.IsNullOrWhiteSpace(Input.RelayAddress))
-                ModelState.AddModelError("Input.RelayName", "Merci d'indiquer le nom et l'adresse du point relais choisi.");
-            else
-                relayPointLabel = $"{Input.RelayName.Trim()} - {Input.RelayAddress.Trim()}";
-        }
         else if (quote is not null && RelayOffer.All.ContainsKey(Kinds[quote.MethodId]))
         {
             if (Input.RelayMethodId != quote.MethodId)
@@ -256,6 +244,12 @@ public class IndexModel : PageModel
                     relayPointLabel = $"{point.Name} - {point.Address} (réf. {point.Code})";
             }
         }
+        if (quote is not null && _restrictedShippingMethodIds.Contains(quote.MethodId)
+            && !string.IsNullOrWhiteSpace(Input.AddressLine)
+            && Input.PostalCode is { Length: 5 }
+            && Input.PostalCode.All(char.IsAsciiDigit)
+            && !string.IsNullOrWhiteSpace(Input.City))
+            await ValidateRestrictedDeliveryAddressAsync();
         if (!Input.BillingSameAsDelivery
             && (string.IsNullOrWhiteSpace(Input.BillingName) || string.IsNullOrWhiteSpace(Input.BillingAddressLine)
                 || string.IsNullOrWhiteSpace(Input.BillingPostalCode) || string.IsNullOrWhiteSpace(Input.BillingCity)))
@@ -368,6 +362,24 @@ public class IndexModel : PageModel
         _cart.Clear();
         TempData["OrderNumber"] = order.Number;
         return Redirect($"/Commande/Confirmation/{order.Number}");
+    }
+
+    private async Task ValidateRestrictedDeliveryAddressAsync()
+    {
+        var validation = await _geo.ValidateFrenchAddressAsync(
+            Input.AddressLine, Input.PostalCode, Input.City, HttpContext.RequestAborted);
+        if (validation.Status == FrenchAddressValidationStatus.Valid)
+        {
+            Input.PostalCode = validation.PostalCode!;
+            Input.City = validation.City!;
+            return;
+        }
+
+        ModelState.AddModelError(
+            "Input.AddressLine",
+            validation.Status == FrenchAddressValidationStatus.Unavailable
+                ? "Nous ne pouvons pas vérifier cette adresse pour la zone de livraison. Réessayez dans quelques instants."
+                : "Cette adresse ne correspond pas au code postal et à la ville indiqués.");
     }
 
     private async Task AddGiftAsync(Order order, LoyaltyOffer gift)

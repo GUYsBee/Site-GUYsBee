@@ -53,7 +53,7 @@ public class IndexModel : PageModel
     {
         ShippingKind.Pickup => SiteText.Pick("Retrait sur place", "Collection in person"),
         ShippingKind.Parcel => SiteText.Pick("Colissimo à domicile", "Colissimo home delivery"),
-        ShippingKind.Relay => SiteText.Pick("Point relais", "Collection point"),
+        ShippingKind.Relay => SiteText.Pick("Ancien point relais (indisponible)", "Legacy collection point (unavailable)"),
         _ => SiteText.Pick("Tournée locale", "Local delivery"),
     };
 
@@ -197,7 +197,7 @@ public class IndexModel : PageModel
 
             if (!string.IsNullOrWhiteSpace(input.Name)) m.Name = input.Name.Trim();
             var wasActive = m.IsActive;
-            m.IsActive = input.IsActive;
+            m.IsActive = m.Kind != ShippingKind.Relay && input.IsActive;
             m.CustomerMessage = input.CustomerMessage?.Trim();
 
             if (string.IsNullOrWhiteSpace(input.FreeAboveAmount)) m.FreeAboveAmount = null;

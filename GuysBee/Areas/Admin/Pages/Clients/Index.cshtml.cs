@@ -13,11 +13,13 @@ public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly UserManager<IdentityUser> _users;
+    private readonly ILogger<IndexModel> _logger;
 
-    public IndexModel(AppDbContext db, UserManager<IdentityUser> users)
+    public IndexModel(AppDbContext db, UserManager<IdentityUser> users, ILogger<IndexModel> logger)
     {
         _db = db;
         _users = users;
+        _logger = logger;
     }
 
     public bool ShopEnabled { get; private set; }
@@ -58,8 +60,20 @@ public class IndexModel : PageModel
     {
         var user = await _users.FindByIdAsync(id);
         if (user is null) return RedirectToPage();
-        await _users.SetLockoutEnabledAsync(user, true);
-        await _users.SetLockoutEndDateAsync(user, block ? DateTimeOffset.MaxValue : null);
+        var lockoutEnabled = await _users.SetLockoutEnabledAsync(user, true);
+        var lockoutEnd = lockoutEnabled.Succeeded
+            ? await _users.SetLockoutEndDateAsync(user, block ? DateTimeOffset.MaxValue : null)
+            : lockoutEnabled;
+        var stamp = lockoutEnd.Succeeded ? await _users.UpdateSecurityStampAsync(user) : lockoutEnd;
+        if (!stamp.Succeeded)
+        {
+            _logger.LogError("Modification du verrouillage impossible pour le compte {UserId} : {Errors}",
+                id, string.Join(", ", stamp.Errors.Select(error => error.Code)));
+            TempData["Error"] = SiteText.Pick(
+                "Le compte n’a pas pu être bloqué ou réactivé. Réessayez.",
+                "The account could not be blocked or reactivated. Try again.");
+            return RedirectToPage();
+        }
         TempData["Message"] = block
             ? SiteText.Pick("Compte bloqué : le client ne peut plus se connecter.", "Account blocked. The customer can no longer sign in.")
             : SiteText.Pick("Compte réactivé.", "Account reactivated.");

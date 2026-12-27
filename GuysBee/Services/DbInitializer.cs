@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using GuysBee.Data;
 using GuysBee.Data.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -381,13 +380,9 @@ public static class DbInitializer
 
         var email = config["Admin:Email"] ?? "admin@guysbee.local";
         var password = config["Admin:Password"];
-        var generated = false;
         if (string.IsNullOrWhiteSpace(password))
-        {
-            password = "Gb-" + Convert.ToBase64String(RandomNumberGenerator.GetBytes(9))
-                .Replace('+', 'a').Replace('/', 'b') + "9!";
-            generated = true;
-        }
+            throw new InvalidOperationException(
+                "Le premier compte administrateur ne peut pas être créé sans le secret Admin:Password.");
 
         var user = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
         var result = await users.CreateAsync(user, password);
@@ -398,10 +393,6 @@ public static class DbInitializer
             return;
         }
         await users.AddToRoleAsync(user, AdminRole);
-
-        if (generated)
-            logger.LogWarning("Compte administrateur créé. Identifiant : {Email} | Mot de passe temporaire : {Password} (à changer dès la première connexion).", email, password);
-        else
-            logger.LogInformation("Compte administrateur créé pour {Email}.", email);
+        logger.LogInformation("Compte administrateur créé pour {Email}.", email);
     }
 }
