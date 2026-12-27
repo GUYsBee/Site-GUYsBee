@@ -9,7 +9,7 @@
 ### Boutique
 - Les clients connectés reçoivent un cadeau selon le montant des produits de leur panier (hors livraison, animations et parrainages) : un seul cadeau, celui du palier le plus élevé atteint.
 - Le panier annonce le cadeau obtenu et le montant manquant pour le palier suivant ; la commande l'ajoute à 0 €.
-- Jeu de l'abeille : dans le panier et à la commande, une abeille se complète en 6 pièces (corps, rayures, tête, antennes, ailes) ; entière, elle s'envole et le cadeau est débloqué. L'essai de l'administration la montre aussi. Animations coupées si le visiteur a demandé moins de mouvement.
+- Rucher de fidélité : la mascotte GUYsBee se colore à mesure que le panier approche du prochain palier. À chaque seuil atteint dans le panier, elle apparaît entière dans un éclat doré, puis reprend sa progression vers le seuil suivant. Chaque ruche en bois complétée garde son abeille. Le rucher est visible dans le panier, à la commande et dans l'essai de l'administration. Animations coupées si le visiteur a demandé moins de mouvement.
 
 ### Administration
 - Plus d'outils > Programme de fidélité : activation, paliers (montant, nombre de commandes déjà payées), produit de la boutique (le stock diminue) ou cadeau personnalisé avec photo, essai sur un panier test.

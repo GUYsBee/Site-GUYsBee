@@ -14,7 +14,7 @@
 <header class="gb-admin-head gb-admin-section-head">
     <h1>@ViewData["Title"]</h1>
     <p class="gb-admin-help">@Pick("Offrez un cadeau aux clients connectés selon le montant de leur panier. Un seul cadeau par commande : celui du palier le plus élevé atteint. La livraison, les animations et les parrainages ne comptent pas.", "Give signed-in customers a free gift based on their basket amount. One gift per order: the highest tier reached. Delivery, workshops and sponsorships don’t count.")</p>
-    <p class="gb-admin-help">@Pick("Dans son panier, le client voit une abeille se compléter au fil de ses achats. Elle est entière dès le premier cadeau atteint.", "In the basket, customers see a bee being completed as they shop. It is whole once the first gift is reached.")</p>
+    <p class="gb-admin-help">@Pick("Dans son panier, une abeille rejoint une ruche à chaque palier atteint.", "In the basket, a bee joins a hive at each tier reached.")</p>
     @if (!Model.AccountsEnabled)
     {
         <p class="gb-live-banner">@Pick("Les comptes clients ou la commande en ligne sont désactivés : aucun cadeau ne sera proposé. Activez-les dans", "Customer accounts or online ordering are off: no gift will be offered. Turn them on in") <a asp-page="/Boutique/Index">@Pick("Boutique en ligne", "Online shop")</a>.</p>
@@ -88,11 +88,11 @@
         {
             <p class="alert alert-danger mb-0">@Model.PreviewError</p>
         }
-        else if (Model.Previewed)
+        else if (Model.PreviewResult is { } preview)
         {
-            <partial name="_LoyaltyBee" model="@(new LoyaltyResult(true, Model.PreviewGift, Model.PreviewNext, Model.PreviewAmount))" />
+            <partial name="_LoyaltyBee" model="preview" />
             <p class="mb-1">
-                @if (Model.PreviewGift is { } won)
+                @if (preview.Gift is { } won)
                 {
                     <span>@Pick("Cadeau offert :", "Free gift:") <strong>@won.Name</strong></span>
                 }
@@ -101,9 +101,9 @@
                     <span>@Pick("Aucun cadeau pour ce panier.", "No gift for this basket.")</span>
                 }
             </p>
-            @if (Model.PreviewNext is { } next)
+            @if (preview.NextText is { } next)
             {
-                <p class="gb-admin-help mb-0">@Pick($"Palier suivant : « {next.Name} », encore {next.MinAmount - Model.PreviewAmount:0.00} € de produits.", $"Next tier: ‘{next.Name}’, {next.MinAmount - Model.PreviewAmount:0.00} € more products.")</p>
+                <p class="gb-admin-help mb-0">@next</p>
             }
             @if (!Model.Enabled)
             {

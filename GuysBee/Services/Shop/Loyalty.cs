@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using GuysBee.Data;
 using GuysBee.Data.Entities;
@@ -14,65 +15,91 @@ public static class LoyaltyKeys
 public record LoyaltyOffer(int Id, decimal MinAmount, int MinPreviousOrders, string Name,
     int? VariantId = null, int WeightGrams = 0, MediaAsset? Media = null);
 
-/// <summary>Abeille à compléter : elle gagne des pièces à mesure que le panier approche du premier cadeau.</summary>
-public record LoyaltyBee(int Step)
+public record LoyaltyHive(string TierKey, string Name, string Threshold, string State, string Status);
+
+public record LoyaltyBee(int Step, int Filled, IReadOnlyList<LoyaltyHive> Hives)
 {
     public const int Parts = 6;
     public bool Complete => Step == Parts;
 
     public string Title => Complete
-        ? SiteText.Pick("Bzz ! Votre abeille est complète", "Buzz! Your bee is complete")
-        : SiteText.Pick("Complétez votre abeille", "Complete your bee");
+        ? SiteText.Pick("Bzz ! Votre rucher est complet", "Buzz! Your apiary is full")
+        : SiteText.Pick("Votre rucher de fidélité", "Your rewards apiary");
 
-    public string Progress => SiteText.Pick($"{Step} pièce(s) sur {Parts}", $"{Step} of {Parts} pieces");
+    public string Progress => SiteText.Pick(
+        $"{Filled} / {Hives.Count} {(Hives.Count == 1 ? "ruche peuplée" : "ruches peuplées")}",
+        $"{Filled} / {Hives.Count} {(Hives.Count == 1 ? "hive filled" : "hives filled")}");
 
-    /// <summary>Complète seulement une fois le montant atteint ; au moins une pièce dès le premier euro.</summary>
-    public static LoyaltyBee Toward(decimal amount, decimal target) => new(
+    public static int Toward(decimal amount, decimal target) =>
         amount >= target ? Parts
         : amount <= 0 ? 0
-        : Math.Clamp((int)(amount * Parts / target), 1, Parts - 1));
+        : Math.Clamp((int)(amount * Parts / target), 1, Parts - 1);
 }
 
-public record LoyaltyResult(bool SignedIn, LoyaltyOffer? Gift, LoyaltyOffer? Next, decimal Amount)
+public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, decimal Amount)
 {
-    public static readonly LoyaltyResult None = new(false, null, null, 0m);
+    public static readonly LoyaltyResult None = new(false, [], 0m);
 
-    public LoyaltyBee? Bee => Gift is not null ? new LoyaltyBee(LoyaltyBee.Parts)
-        : Next is not null ? LoyaltyBee.Toward(Amount, Next.MinAmount)
-        : null;
+    private LoyaltyOffer? Reached => Tiers.LastOrDefault(t => t.MinAmount <= Amount);
+    public LoyaltyOffer? Gift => SignedIn ? Reached : null;
+    public LoyaltyOffer? Next => Tiers.FirstOrDefault(t => t.MinAmount > Amount);
+
+    public LoyaltyBee? Bee
+    {
+        get
+        {
+            if (Tiers.Count == 0) return null;
+            var filled = Tiers.Count(t => t.MinAmount <= Amount);
+            var start = filled == 0 ? 0m : Tiers[filled - 1].MinAmount;
+            var step = filled == Tiers.Count ? LoyaltyBee.Parts
+                : LoyaltyBee.Toward(Amount - start, Tiers[filled].MinAmount - start);
+            var hives = Tiers.Select((tier, i) => new LoyaltyHive(tier.MinAmount.ToString("G29", CultureInfo.InvariantCulture), tier.Name,
+                SiteText.Pick($"Dès {tier.MinAmount:0.00} €", $"From {tier.MinAmount:0.00} €"),
+                i < filled ? "filled" : i == filled ? "next" : "locked",
+                i < filled ? SiteText.Pick("Habitée", "Filled")
+                    : i == filled ? SiteText.Pick("Prochaine ruche", "Next hive")
+                    : SiteText.Pick("À peupler", "To fill"))).ToArray();
+            return new LoyaltyBee(step, filled, hives);
+        }
+    }
 
     public string? GiftText => Gift is null
         ? null
         : SiteText.Pick($"Cadeau fidélité offert : {Gift.Name}", $"Free loyalty gift: {Gift.Name}");
 
-    public string? NextText => Next is null
-        ? null
-        : !SignedIn
-            ? Amount >= Next.MinAmount
-                ? SiteText.Pick($"Connectez-vous pour recevoir « {Next.Name} » offert.",
-                    $"Sign in to get ‘{Next.Name}’ for free.")
-                : SiteText.Pick($"Connectez-vous pour recevoir « {Next.Name} » offert dès {Next.MinAmount:0.00} € de produits.",
-                    $"Sign in to get ‘{Next.Name}’ free from {Next.MinAmount:0.00} € of products.")
-            : Gift is null
-                ? SiteText.Pick($"Plus que {Next.MinAmount - Amount:0.00} € de produits pour recevoir : {Next.Name}.",
-                    $"Spend {Next.MinAmount - Amount:0.00} € more on products to get: {Next.Name}.")
-                : SiteText.Pick($"Envie de mieux ? Encore {Next.MinAmount - Amount:0.00} € de produits pour recevoir à la place : {Next.Name}.",
-                    $"Fancy more? Spend {Next.MinAmount - Amount:0.00} € more on products to get this instead: {Next.Name}.");
+    public string? NextText
+    {
+        get
+        {
+            var reached = Reached;
+            var next = Next;
+            var signIn = SignedIn ? null : reached is not null
+                ? SiteText.Pick($"Connectez-vous pour recevoir « {reached.Name} » en cadeau.",
+                    $"Sign in to get ‘{reached.Name}’ for free.")
+                : next is not null ? SiteText.Pick("Connectez-vous pour profiter des cadeaux fidélité.",
+                    "Sign in to claim your loyalty gifts.") : null;
+            if (next is null) return signIn;
+            var remaining = next.MinAmount - Amount;
+            var progress = reached is null
+                ? SiteText.Pick($"Encore {remaining:0.00} € de produits pour peupler la première ruche et débloquer « {next.Name} ».",
+                    $"Spend {remaining:0.00} € more on products to fill your first hive and unlock ‘{next.Name}’.")
+                : SiteText.Pick($"Encore {remaining:0.00} € de produits pour peupler la prochaine ruche et recevoir « {next.Name} » à la place.",
+                    $"Spend {remaining:0.00} € more on products to fill the next hive and get ‘{next.Name}’ instead.");
+            return signIn is null ? progress : $"{progress} {signIn}";
+        }
+    }
 }
 
 public static class LoyaltyRules
 {
-    /// <summary>Un seul cadeau : celui du palier le plus élevé atteint. <c>Next</c> est le palier suivant.</summary>
-    public static (LoyaltyOffer? Gift, LoyaltyOffer? Next) Pick(IEnumerable<LoyaltyOffer> offers, decimal amount, int previousOrders)
+    public static LoyaltyResult Evaluate(IEnumerable<LoyaltyOffer> offers, decimal amount, int previousOrders, bool signedIn)
     {
-        var eligible = offers.Where(o => o.MinPreviousOrders <= previousOrders).ToList();
-        var gift = eligible.Where(o => o.MinAmount <= amount)
-            .OrderByDescending(o => o.MinAmount).ThenByDescending(o => o.MinPreviousOrders).ThenBy(o => o.Id)
-            .FirstOrDefault();
-        var next = eligible.Where(o => o.MinAmount > amount)
-            .OrderBy(o => o.MinAmount).ThenByDescending(o => o.MinPreviousOrders).ThenBy(o => o.Id)
-            .FirstOrDefault();
-        return (gift, next);
+        var tiers = offers.Where(o => o.MinPreviousOrders <= previousOrders)
+            .GroupBy(o => o.MinAmount)
+            .OrderBy(group => group.Key)
+            .Select(group => group.OrderByDescending(o => o.MinPreviousOrders).ThenBy(o => o.Id).First())
+            .ToArray();
+        return new LoyaltyResult(signedIn, tiers, amount);
     }
 }
 
@@ -103,15 +130,10 @@ public class LoyaltyService
         var amount = physical.Sum(i => i.LineTotal);
 
         var userId = user.Identity?.IsAuthenticated == true ? user.FindFirstValue(ClaimTypes.NameIdentifier) : null;
-        if (userId is null)
-        {
-            var first = offers.Where(o => o.MinPreviousOrders == 0).OrderBy(o => o.MinAmount).FirstOrDefault();
-            return new LoyaltyResult(false, null, first, amount);
-        }
+        if (userId is null) return LoyaltyRules.Evaluate(offers, amount, 0, signedIn: false);
 
         var previous = await _db.Orders.CountAsync(o => o.UserId == userId && Accounting.PaidStatuses.Contains(o.Status));
-        var (gift, next) = LoyaltyRules.Pick(offers, amount, previous);
-        return new LoyaltyResult(true, gift, next, amount);
+        return LoyaltyRules.Evaluate(offers, amount, previous, signedIn: true);
     }
 
     public async Task<List<LoyaltyGift>> LoadGiftsAsync()

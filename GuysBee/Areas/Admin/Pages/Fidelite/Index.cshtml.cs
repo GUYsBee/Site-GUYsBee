@@ -35,10 +35,7 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)] public string? TestAmount { get; set; }
     [BindProperty(SupportsGet = true)] public string? TestOrders { get; set; }
     public string? PreviewError { get; private set; }
-    public bool Previewed { get; private set; }
-    public LoyaltyOffer? PreviewGift { get; private set; }
-    public LoyaltyOffer? PreviewNext { get; private set; }
-    public decimal PreviewAmount { get; private set; }
+    public LoyaltyResult? PreviewResult { get; private set; }
 
     public async Task OnGetAsync()
     {
@@ -61,9 +58,7 @@ public class IndexModel : PageModel
             return;
         }
         var offers = Gifts.Where(g => g.IsActive).Select(g => LoyaltyService.ToOffer(g)).OfType<LoyaltyOffer>();
-        (PreviewGift, PreviewNext) = LoyaltyRules.Pick(offers, amount, orders);
-        PreviewAmount = amount;
-        Previewed = true;
+        PreviewResult = LoyaltyRules.Evaluate(offers, amount, orders, signedIn: true);
     }
 
     public async Task<IActionResult> OnPostToggleAsync(bool enabled)

@@ -1,0 +1,41 @@
+/* Alignements du site public. Chargée en dernier : règles additives uniquement. */
+
+/* En-tête calé sur la même largeur que le contenu et le pied de page. */
+body.theme-modern .gb-header-inner { width: var(--gb-showcase-width); }
+
+/* Pages de texte (exploitation, CGV, connexion…) : mêmes marges latérales sur mobile. */
+body.theme-modern .gb-main > .gb-prose,
+body.theme-modern .gb-main .gb-container.gb-prose:not(.gb-shop-page) { width: var(--gb-showcase-width); }
+
+body.theme-modern .gb-main .gb-container.gb-faq { width: var(--gb-showcase-width); }
+body.theme-modern .gb-main .gb-page-title { padding-inline: 1rem; }
+
+/* Accueil : le texte d'ouverture part du même bord que les sections. */
+body.theme-modern .gb-home-public .gb-hero-intro { padding-left: clamp(1rem, 4.75vw, 4rem); }
+
+/* Formulaire aussi large que le titre et les textes qui l'entourent. */
+body.theme-modern .gb-container.gb-prose > .gb-form { max-width: none; margin-inline: 0; }
+
+/* Cartes produits de la boutique : prix et boutons sur la même ligne d'une carte à l'autre. */
+body.theme-modern .gb-grid > .gb-card:has(> .gb-variants) > .gb-card-text { flex-grow: 1; }
+body.theme-modern .gb-grid > .gb-card > .gb-card-media.gb-card-placeholder { aspect-ratio: 4 / 3; }
+body.theme-modern .gb-grid + .gb-section-title { margin-top: 3.5rem; }
+body.theme-modern .gb-section-title + .gb-category-intro { text-align: center; }
+
+/* Cartes produits de l'accueil : prix aligné en bas. */
+body.theme-modern .gb-featured .gb-card-product .gb-featured-details { display: flex; flex: 1; flex-direction: column; }
+body.theme-modern .gb-featured .gb-card-product .gb-price { margin-top: auto; padding-top: .3rem; }
+
+/* Prestations */
+body.theme-modern .gb-presta-text > :first-child { margin-top: 0; }
+body.theme-modern .gb-presta-text > :last-child { margin-bottom: 0; }
+body.theme-modern .gb-presta-cta .gb-btn { margin-block: .35rem; }
+
+/* Où nous trouver : lignes resserrées en haut, et jour au-dessus de la fiche sur téléphone. */
+body.theme-modern .gb-agenda-item .gb-agenda-body { align-content: start; }
+
+@media (max-width: 599px) {
+    body.theme-modern .gb-find-liste .gb-agenda-item { flex-direction: column; gap: .5rem; }
+    body.theme-modern .gb-find-liste .gb-agenda-date { flex: none; width: auto; }
+    body.theme-modern .gb-find-liste .gb-agenda-item .gb-agenda-body-photo { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); }
+}
