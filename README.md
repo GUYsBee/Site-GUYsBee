@@ -147,6 +147,10 @@ Set-Location C:\Sites
 git clone https://github.com/GUYsBee/Site-GUYsBee.git
 ```
 
+Vous pouvez aussi récupérer le projet depuis **Ctrl+Maj+P > Git: Clone**. Dans la zone qui s'affiche, collez l'adresse `https://github.com/GUYsBee/Site-GUYsBee.git`.
+
+![VS Code : fenêtre Git Clone avec une adresse de dépôt](https://code.visualstudio.com/assets/docs/sourcecontrol/repos-remotes/github-clone.png)
+
 Une nouvelle fenêtre de connexion GitHub peut apparaître si le dépôt est privé. Connectez-vous avec un compte autorisé à consulter le dépôt.
 
 Dans VS Code, choisissez **Fichier > Ouvrir un dossier...**, puis ouvrez :
@@ -229,6 +233,10 @@ Dans VS Code, avant de récupérer une mise à jour :
 3. vérifiez que vos modifications locales ont été enregistrées ou mises de côté ;
 4. lancez **Récupérer**, puis **Extraire/Tirer** dans le contrôle de code source.
 
+Le nom de la branche ouverte apparaît en bas à gauche. Pour ce dépôt, vérifiez que la branche courante est `main` avant de relancer le site.
+
+![VS Code : branche courante dans la barre d'état et dans le contrôle de code source](https://code.visualstudio.com/assets/docs/sourcecontrol/branches-worktrees/current-branch.png)
+
 Depuis le terminal :
 
 ```powershell
@@ -238,6 +246,8 @@ git pull --ff-only
 ```
 
 La commande `--ff-only` refuse une mise à jour qui nécessiterait une fusion. Dans ce cas, ne forcez pas la commande : vérifiez d'abord les modifications locales.
+
+> Captures issues de la documentation officielle de Visual Studio Code. Les noms de comptes, dossiers ou branches visibles sur ces exemples peuvent différer du projet GUY's Bee.
 
 ### Un problème ?
 
