@@ -1,0 +1,40 @@
+/* Chargée uniquement dans les aperçus de « Idée nouvelle ». */
+body.theme-modern .gb-header { position: static; }
+
+body.theme-modern dialog,
+body.theme-modern dialog::backdrop { display: none; }
+
+body.theme-modern .gb-apercu-zone {
+    position: relative;
+    padding-block-start: 3rem;
+    outline: .3rem solid #c2410c;
+    outline-offset: -.3rem;
+}
+
+body.theme-modern .gb-apercu-zone::before {
+    content: attr(data-gb-apercu);
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 20;
+    padding: .3rem .9rem;
+    border-radius: 0 0 .5rem 0;
+    background: #c2410c;
+    color: #fff;
+    font: 700 1rem/1.4 system-ui, sans-serif;
+    letter-spacing: .06em;
+}
+
+body.theme-modern .gb-apercu-ancien { outline: .25rem dashed #6b625a; }
+body.theme-modern .gb-apercu-ancien::before { background: #6b625a; }
+
+body.theme-modern .gb-apercu-ici {
+    grid-column: 1 / -1;
+    margin: .75rem;
+    padding: 1.25rem 1rem;
+    border: .2rem dashed #6b625a;
+    border-radius: .75rem;
+    background: #eeeae4;
+    color: #3f382f;
+    font: 650 1rem/1.4 system-ui, sans-serif;
+    text-align: center;
+}

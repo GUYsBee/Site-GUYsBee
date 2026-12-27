@@ -1,0 +1,121 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Comptabilite.FacturesModel
+@{
+    ViewData["Title"] = Pick("Factures", "Invoices");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-compta.css" asp-append-version="true" />
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Créez une facture, puis imprimez-la ou enregistrez-la en PDF. Une facture émise ne se modifie pas : en cas d’erreur sur une facture envoyée à un client, créez un avoir puis une nouvelle facture. La suppression sert surtout à effacer des essais.", "Create an invoice, then print it or save it as a PDF. An issued invoice cannot be edited: if there is a mistake on an invoice already sent to a customer, issue a credit note and then a new invoice. Deleting is mainly for removing tests.")</p>
+</header>
+
+@if (!Model.Ready)
+{
+    <div class="alert alert-warning">
+        @Pick("Pour créer une facture, complétez d’abord vos informations de facturation (adresse, SIRET…).", "To create an invoice, first complete your invoicing details (address, SIRET…).")
+        <a asp-page="/Integrations/Index" asp-route-onglet="facturation" asp-fragment="facturation">@Pick("Compléter maintenant", "Complete now")</a>
+    </div>
+}
+<div class="gb-compta-actions">
+    @if (Model.Ready)
+    {
+        <a class="btn btn-warning" asp-page="NouvelleFacture">@Pick("Nouvelle facture", "New invoice")</a>
+    }
+    <a class="btn btn-outline-dark" asp-page="Importer">@Pick("Importer mes anciennes factures", "Import my past invoices")</a>
+</div>
+
+@if (Model.OrdersWithoutInvoice.Count > 0)
+{
+    <details class="gb-admin-module mb-3" id="gb-compta-orders">
+        <summary>@Pick($"Commandes en ligne sans facture ({Model.OrdersWithoutInvoice.Count})", $"Online orders without an invoice ({Model.OrdersWithoutInvoice.Count})")</summary>
+        <div class="gb-admin-module-content table-responsive">
+            <table class="table table-sm align-middle mb-0 gb-compta-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Pick("Commande", "Order")</th>
+                        <th scope="col">@Pick("Client", "Customer")</th>
+                        <th scope="col" class="gb-compta-amount">@Pick("Montant", "Amount")</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.OrdersWithoutInvoice)
+                    {
+                        <tr>
+                            <td>@order.Number</td>
+                            <td>@order.CustomerName</td>
+                            <td class="gb-compta-amount">@Accounting.Money(order.Total)</td>
+                            <td class="gb-compta-links">
+                                <a asp-page="NouvelleFacture" asp-route-commande="@order.Id">@Pick("Créer la facture", "Create invoice")<span class="visually-hidden"> — @order.Number</span></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </details>
+}
+
+<div class="gb-admin-card">
+    <h2>@Pick("Mes factures", "My invoices")</h2>
+    @if (Model.Invoices.Count == 0)
+    {
+        <p class="gb-admin-help">@Pick("Aucune facture pour le moment.", "No invoices yet.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle gb-compta-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Pick("Numéro", "Number")</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">@Pick("Client", "Customer")</th>
+                        <th scope="col" class="gb-compta-amount">@Pick("Montant", "Amount")</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var invoice in Model.Invoices)
+                    {
+                        <tr>
+                            <td>
+                                @invoice.Number
+                                @if (invoice.IsImported)
+                                {
+                                    <span class="gb-admin-help d-block">@Pick("Importée", "Imported")</span>
+                                }
+                                else if (invoice.CreditedNumber is not null)
+                                {
+                                    <span class="gb-admin-help d-block">@Pick($"Avoir sur {invoice.CreditedNumber}", $"Credit note for {invoice.CreditedNumber}")</span>
+                                }
+                                else if (Model.Credited.Contains(invoice.Id))
+                                {
+                                    <span class="gb-admin-help d-block">@Pick("Annulée par un avoir", "Cancelled by a credit note")</span>
+                                }
+                            </td>
+                            <td>@invoice.IssuedOn.ToString("dd/MM/yyyy")</td>
+                            <td>@invoice.CustomerName</td>
+                            <td class="gb-compta-amount">@Accounting.Money(invoice.Total)</td>
+                            <td class="gb-compta-links">
+                                @if (!invoice.IsImported)
+                                {
+                                    <a asp-page="Facture" asp-route-id="@invoice.Id">@Pick("Voir et imprimer", "View and print")<span class="visually-hidden"> — @invoice.Number</span></a>
+                                }
+                                else if (invoice.FileName is not null)
+                                {
+                                    <a asp-page="Facture" asp-route-id="@invoice.Id" target="_blank" rel="noopener">@Pick("Ouvrir le document", "Open the document")<span class="visually-hidden"> — @invoice.Number</span></a>
+                                }
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@invoice.Id" class="gb-compta-delete" data-gb-confirm="@Model.DeleteWarning(invoice)">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")<span class="visually-hidden"> — @invoice.Number</span></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

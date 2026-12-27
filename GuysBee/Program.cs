@@ -69,7 +69,10 @@ builder.Services.AddRazorPages(options =>
 builder.Services.AddSingleton<IHtmlCleaner, HtmlCleaner>();
 builder.Services.AddSingleton<GuysBee.Services.FontLibrary>();
 builder.Services.AddScoped<MediaService>();
+builder.Services.AddScoped<GalleryService>();
+builder.Services.AddScoped<HomeLive>();
 builder.Services.AddScoped<SiteBackupService>();
+builder.Services.AddSingleton<ReceiptStore>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o =>
@@ -81,6 +84,7 @@ builder.Services.AddSession(o =>
 });
 builder.Services.AddScoped<GuysBee.Services.Shop.ShopSettings>();
 builder.Services.AddScoped<GuysBee.Services.Shop.CartService>();
+builder.Services.AddScoped<GuysBee.Services.Shop.LoyaltyService>();
 builder.Services.AddScoped<GuysBee.Services.Shop.IntegrationSettings>();
 builder.Services.AddHttpClient("integrations", c => c.Timeout = TimeSpan.FromSeconds(15));
 builder.Services.AddHttpClient("direct-relays", c => c.Timeout = TimeSpan.FromSeconds(15))
@@ -134,6 +138,9 @@ app.UseHttpsRedirection();
 
 // Fichiers ajoutés à l'exécution (photos optimisées dans wwwroot/media).
 app.UseStaticFiles();
+
+// Placé avant le routage : la page publique est rendue en rejouant la suite du traitement.
+app.UseDraftRender();
 
 app.UseRouting();
 

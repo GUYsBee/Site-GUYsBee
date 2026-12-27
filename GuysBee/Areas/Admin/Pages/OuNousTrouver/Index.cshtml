@@ -76,6 +76,7 @@
         <label class="form-label" for="ShopsTitle">@SiteText.Pick("Titre de la section commerces", "Shops section heading")</label>
         <input id="ShopsTitle" name="ShopsTitle" class="form-control" value="@Model.ShopsTitle" maxlength="80" />
     </div>
+    <partial name="_PreviewButton" model='"/OuNousTrouver"' />
     <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
     <a class="btn btn-link" href="/OuNousTrouver" target="_blank" rel="noopener">@SiteText.Pick("Voir la page", "View page")</a>
 </form>

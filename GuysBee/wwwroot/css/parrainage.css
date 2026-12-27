@@ -31,15 +31,12 @@ body.theme-modern .gb-sponsorship-period select { width: 100%; min-height: 2.75r
 body.theme-modern .gb-sponsorship-purchase .gb-btn { align-self: end; width: 100%; min-height: 2.75rem; padding: .55rem 1rem; text-align: center; white-space: nowrap; }
 body.theme-modern .gb-sponsorship-card .gb-sponsorship-contact { justify-self: start; font-size: .9rem; font-weight: 700; }
 body.theme-modern .gb-sponsorship-story .gb-container { max-width: 800px; text-align: center; }
+/* Lignes partagées : photo, titre, textes, prix, avantages et boutons restent alignés d'une carte à l'autre. */
 @media (min-width: 901px) {
-    body.theme-modern .gb-sponsorship-subtitle { min-height: 3.4em; }
-    body.theme-modern .gb-sponsorship-description { min-height: 3.4em; }
-}
-@media (min-width: 901px) and (max-width: 1049px) {
-    body.theme-modern .gb-sponsorship-description { min-height: 5.1em; }
-}
-@media (min-width: 901px) and (max-width: 925px) {
-    body.theme-modern .gb-sponsorship-description { min-height: 6.8em; }
+    body.theme-modern .gb-sponsorship-grid { row-gap: 0; margin-bottom: -1.5rem; }
+    body.theme-modern .gb-sponsorship-card { display: grid; grid-row: span 8; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; margin-bottom: 1.5rem; }
+    body.theme-modern .gb-sponsorship-body { display: grid; grid-row: 2 / -1; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+    body.theme-modern .gb-sponsorship-benefits { align-content: start; }
 }
 @media (max-width: 900px) { body.theme-modern .gb-sponsorship-grid { grid-template-columns: 1fr; max-width: 620px; margin-inline: auto; } }
 @media (max-width: 430px) { body.theme-modern .gb-sponsorship-purchase .gb-btn { width: 100%; text-align: center; } }

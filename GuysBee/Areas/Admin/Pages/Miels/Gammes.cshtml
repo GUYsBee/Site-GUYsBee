@@ -19,7 +19,7 @@
         <summary id="gb-catalog-new-range"><span class="gb-catalog-symbol" aria-hidden="true">+</span>@SiteText.Pick("Nouvelle gamme", "New range")</summary>
         <form method="post" asp-page-handler="AddCategory" class="gb-catalog-fold-content">
             <partial name="_RangeFields" model="new GuysBee.Data.Entities.Category()" />
-            <div class="gb-catalog-save"><button id="gb-catalog-add-range" type="submit" class="btn btn-warning">@SiteText.Pick("Ajouter la gamme", "Add range")</button></div>
+            <div class="gb-catalog-save"><partial name="_PreviewButton" model='"/Produits"' /><button id="gb-catalog-add-range" type="submit" class="btn btn-warning">@SiteText.Pick("Ajouter la gamme", "Add range")</button></div>
         </form>
     </details>
 
@@ -34,7 +34,7 @@
                 <h2 class="h5" id="gb-range-title-@c.Id">@name</h2>
                 <span class="gb-catalog-chip">@products @SiteText.Pick(products > 1 ? "produits" : "produit", products > 1 ? "products" : "product")</span>
             </div>
-            <gb-edit-popup id="gb-range-edit-@c.Id" label="@SiteText.Pick("Modifier la gamme", "Edit range")" heading="@name" form-id="gb-range-form-@c.Id" submit-label="@SiteText.Pick("Enregistrer la gamme", "Save range")">
+            <gb-edit-popup id="gb-range-edit-@c.Id" preview="/Produits" label="@SiteText.Pick("Modifier la gamme", "Edit range")" heading="@name" form-id="gb-range-form-@c.Id" submit-label="@SiteText.Pick("Enregistrer la gamme", "Save range")">
                 <form id="gb-range-form-@c.Id" method="post" asp-page-handler="SaveCategory">
                     <input type="hidden" name="id" value="@c.Id" />
                     <partial name="_RangeFields" model="c" />

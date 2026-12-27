@@ -1,0 +1,32 @@
+/* Facture imprimable (écran et PDF via la boîte d'impression du navigateur). */
+.gb-invoice-page { margin: 0; padding: 1rem; background: #f6f3ea; color: #1d1710; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.gb-invoice-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; max-width: 800px; margin: 0 auto 1rem; }
+.gb-invoice-toolbar a { color: #6b4e00; }
+.gb-invoice-button { min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid #855b12; border-radius: 10px; background: #f5b700; color: #2b2118; font: inherit; font-weight: 600; cursor: pointer; }
+.gb-invoice-notice { flex-basis: 100%; margin: 0; padding: .6rem .9rem; border-radius: 10px; background: #fff3cf; }
+.gb-invoice-credit { flex-basis: 100%; }
+.gb-invoice-credit summary { cursor: pointer; }
+.gb-invoice { max-width: 800px; margin: 0 auto; padding: clamp(1rem, 5vw, 2.5rem); background: #fff; box-shadow: 0 4px 14px rgba(43, 33, 24, .1); box-sizing: border-box; overflow-x: auto; }
+.gb-invoice p { margin: 0 0 .15rem; }
+.gb-invoice h1 { margin: 0 0 .5rem; font-size: 1.35rem; }
+.gb-invoice-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; }
+.gb-invoice-seller { font-size: 1.2rem; font-weight: 700; }
+.gb-invoice-multiline { white-space: pre-line; }
+.gb-invoice-customer { margin: 2rem 0 1.5rem; padding: .9rem 1rem; border: 1px solid #d9cfb4; border-radius: 10px; }
+.gb-invoice-caption { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; color: #5f5646; }
+.gb-invoice-lines { width: 100%; border-collapse: collapse; }
+.gb-invoice-lines th, .gb-invoice-lines td { padding: .45rem .35rem; border-bottom: 1px solid #d9cfb4; text-align: right; }
+.gb-invoice-lines th:first-child, .gb-invoice-lines td:first-child { text-align: left; }
+.gb-invoice-totals { margin: 1rem 0 1.5rem auto; max-width: 18rem; }
+.gb-invoice-totals div { display: flex; justify-content: space-between; gap: 1rem; }
+.gb-invoice-totals dd { margin: 0; }
+.gb-invoice-grand-total { border-top: 2px solid #1d1710; font-weight: 700; font-size: 1.1rem; }
+.gb-invoice-footer { margin-top: 1.5rem; color: #5f5646; white-space: pre-line; }
+
+@page { size: A4; margin: 15mm; }
+@media print {
+    .gb-invoice-page { padding: 0; background: #fff; }
+    .gb-invoice-toolbar { display: none; }
+    .gb-invoice { max-width: none; padding: 0; box-shadow: none; overflow: visible; }
+    .gb-invoice-lines tr { break-inside: avoid; }
+}

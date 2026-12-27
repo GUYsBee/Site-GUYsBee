@@ -49,6 +49,7 @@
     </div>
     <div class="gb-ux-savebar">
         <a class="btn btn-outline-secondary" asp-page="/Miels/Index">@SiteText.Pick("Annuler", "Cancel")</a>
+        <partial name="_PreviewButton" model='"/Produits"' />
         <button type="submit" class="btn btn-warning">@SiteText.Pick("Créer le produit", "Create product")</button>
     </div>
 </form>

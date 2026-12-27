@@ -50,8 +50,8 @@
                         {
                             <li class="gb-agenda-item">
                                 <span class="gb-agenda-date">@GuysBee.Services.WeekDays.Format(e.DaysMask)</span>
-                                <div class="gb-agenda-body@(string.IsNullOrEmpty(e.PhotoBaseName) ? "" : " gb-agenda-body-photo")">
-                                    @if (Model.ShowPhotos && !string.IsNullOrEmpty(e.PhotoBaseName)) { <img class="gb-agenda-photo" src="@GuysBee.Services.MediaUrls.Src(e.PhotoBaseName, 480)" srcset="@GuysBee.Services.MediaUrls.SrcSet(e.PhotoBaseName)" sizes="(min-width: 900px) 20vw, 50vw" alt="@e.Title" loading="lazy" /> }
+                                <div class="gb-agenda-body@(Model.EventPhotos[e.Id].Count == 0 ? "" : " gb-agenda-body-photo")">
+                                    @if (Model.ShowPhotos && Model.EventPhotos[e.Id] is { Count: > 0 } photos) { <partial name="_Photos" model="@(new GuysBee.Services.PhotoSet(photos, "(min-width: 900px) 20vw, 50vw", FrameClass: "gb-agenda-photo", SrcWidth: 480))" /> }
                                     <strong>@e.Title</strong>
                                     @if (!string.IsNullOrWhiteSpace(e.Hours)) { <span class="gb-agenda-hours">@e.Hours</span> }
                                     @if (!string.IsNullOrWhiteSpace(e.Place)) { <span class="gb-agenda-place">@e.Place</span> }
@@ -79,8 +79,8 @@
                         var first = group.Locations.First();
                         <li class="gb-agenda-item gb-sale-point-group">
                             <span class="gb-agenda-date">@group.Locations.Count @(group.Locations.Count > 1 ? "points de vente" : "point de vente")</span>
-                            <div class="gb-agenda-body@(string.IsNullOrEmpty(group.PhotoBaseName) ? "" : " gb-agenda-body-photo")">
-                                @if (Model.ShowPhotos && !string.IsNullOrEmpty(group.PhotoBaseName)) { <img class="gb-agenda-photo" src="@GuysBee.Services.MediaUrls.Src(group.PhotoBaseName, 480)" srcset="@GuysBee.Services.MediaUrls.SrcSet(group.PhotoBaseName)" sizes="(min-width: 900px) 20vw, 50vw" alt="@group.Name" loading="lazy" /> }
+                            <div class="gb-agenda-body@(group.Photos.Count == 0 ? "" : " gb-agenda-body-photo")">
+                                @if (Model.ShowPhotos && group.Photos.Count > 0) { <partial name="_Photos" model="@(new GuysBee.Services.PhotoSet(group.Photos, "(min-width: 900px) 20vw, 50vw", FrameClass: "gb-agenda-photo", SrcWidth: 480))" /> }
                                 <strong>@group.Name</strong>
                                 @foreach (var sp in group.Locations)
                                 {

@@ -1,0 +1,251 @@
+@model GuysBee.Areas.Admin.Pages.Carte.IndexModel
+@* Réglages visuels de la carte. Chaque champ porte un attribut data-gb-… qui le fait retenir dans les modèles. *@
+@{
+    var themes = new (string Id, string Label)[]
+    {
+        ("miel", Pick("Miel", "Honey")), ("nuit", Pick("Nuit dorée", "Golden night")), ("nature", Pick("Nature", "Nature")),
+        ("printemps", Pick("Printemps", "Spring")), ("fetes", Pick("Fêtes", "Holidays")), ("lavande", Pick("Lavande", "Lavender")),
+        ("epure", Pick("Épurée", "Minimal"))
+    };
+    var today = DateOnly.FromDateTime(DateTime.Now);
+    var motifs = new (string Id, string Label)[]
+    {
+        ("", Pick("Ceux de l’ambiance", "Those of the mood")), ("none", Pick("Aucun", "None")),
+        ("snow", Pick("Flocons", "Snowflakes")), ("sparkle", Pick("Étincelles", "Sparkles")), ("star", Pick("Étoiles", "Stars")),
+        ("heart", Pick("Cœurs", "Hearts")), ("flower", Pick("Fleurs", "Flowers")), ("egg", Pick("Œufs", "Eggs")),
+        ("crepe", Pick("Crêpes", "Pancakes")), ("lily", Pick("Muguet", "Lily of the valley")), ("bee", Pick("Abeilles", "Bees")),
+        ("leaf", Pick("Feuilles", "Leaves"))
+    };
+    var colors = new (string Key, string Label, string Value)[]
+    {
+        ("dark", Pick("Bandeaux haut et bas", "Top and bottom bands"), "#2b2118"),
+        ("accent", Pick("Décorations et titres dorés", "Decorations and gold titles"), "#f5b700"),
+        ("paper", Pick("Fond de l’image", "Image background"), "#fff6dd"),
+        ("card", Pick("Fiches des produits", "Product cards"), "#ffffff"),
+        ("price", Pick("Prix", "Prices"), "#9a5b00")
+    };
+    var badges = new (string Id, string Label)[]
+    {
+        ("", Pick("Aucune étiquette", "No label")), ("new", Pick("Nouveau", "New")), ("favorite", Pick("Coup de cœur", "Favourite")),
+        ("promo", Pick("Promo", "Offer")), ("custom", Pick("Autre texte…", "Other text…"))
+    };
+}
+
+<div class="gb-admin-card gb-carte-design">
+    <h2>@Pick("Apparence", "Appearance")</h2>
+
+    <details class="gb-carte-details" open data-gb-carte-panel="theme">
+        <summary>@Pick("Ambiance et couleurs", "Mood and colours")</summary>
+        <fieldset class="gb-carte-fieldset">
+            <legend class="visually-hidden">@Pick("Ambiance", "Mood")</legend>
+            <h3 class="gb-carte-order-title">@Pick("Toute l’année", "All year round")</h3>
+            <div class="gb-carte-themes">
+                @foreach (var (id, label) in themes)
+                {
+                    <label class="gb-carte-theme">
+                        <input class="form-check-input" type="radio" name="gbCarteTheme" value="@id" checked="@(id == "miel")" data-gb-design="theme" />
+                        <span class="gb-carte-swatches gb-carte-swatches--@id" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span class="gb-carte-theme-name">@label</span>
+                    </label>
+                }
+            </div>
+            <h3 class="gb-carte-order-title">@Pick("Fêtes de l’année", "Holidays of the year")</h3>
+            <div class="gb-carte-themes">
+                @foreach (var holiday in Model.CardHolidays)
+                {
+                    <label class="gb-carte-theme">
+                        <input class="form-check-input" type="radio" name="gbCarteTheme" value="@holiday.Id" data-gb-design="theme" />
+                        <svg class="gb-carte-swatch-bar" viewBox="0 0 3 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                            <rect width="1" height="1" fill="@holiday.Colors.Dark" />
+                            <rect x="1" width="1" height="1" fill="@holiday.Colors.Accent" />
+                            <rect x="2" width="1" height="1" fill="@holiday.Colors.Paper" />
+                        </svg>
+                        <span class="gb-carte-theme-name">@Pick(holiday.Name, holiday.NameEn)</span>
+                        <span class="gb-carte-theme-date">@(holiday.Id is "paques" or "meres" or "peres" or "mamies" ? holiday.NextDate(today).ToString("d MMMM yyyy") : Pick(holiday.DateLabel, holiday.DateLabelEn))</span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+        <details class="gb-carte-new-holiday">
+            <summary>@Pick("Créer ma propre fête", "Create my own holiday")</summary>
+            <p class="gb-admin-help">@Pick("Fête du village, portes ouvertes, miellée… Réglez d’abord l’image (couleurs, décor, textes), puis enregistrez-la ici. Elle reviendra chaque année.", "Village fair, open day, honey harvest… Set up the image first (colours, decoration, text), then save it here. It comes back every year.")</p>
+            <label class="form-label" for="gbHolidayNewName">@Pick("Nom de la fête", "Holiday name")</label>
+            <input id="gbHolidayNewName" class="form-control mb-2" maxlength="30" autocomplete="off" data-gb-holiday-new-name />
+            <label class="form-label" for="gbHolidayNewDate">@Pick("Date", "Date")</label>
+            <input id="gbHolidayNewDate" type="date" class="form-control mb-2" data-gb-holiday-new-date />
+            <button type="button" class="btn btn-warning btn-sm" data-gb-holiday-create>@Pick("Enregistrer ma fête", "Save my holiday")</button>
+            <p class="gb-carte-save-status" role="status" data-gb-holiday-new-status></p>
+        </details>
+        <p class="gb-admin-help">@Pick("Une ambiance de fête prépare les textes, les dessins et le décor, tous modifiables.", "A holiday mood sets up text, drawings and decoration, all editable.")</p>
+        <p class="gb-admin-help">@Pick("Vous pouvez ensuite changer chaque couleur. Les textes restent lisibles automatiquement.", "You can then change each colour. Text stays readable automatically.")</p>
+        @foreach (var (key, label, value) in colors)
+        {
+            <div class="gb-carte-color">
+                <input id="gbCarteColor-@key" class="form-control form-control-color" type="color" value="@value" data-gb-carte-color="@key" />
+                <label for="gbCarteColor-@key">@label</label>
+            </div>
+        }
+        <button type="button" class="btn btn-outline-dark btn-sm mt-2" data-gb-carte-colors-reset>@Pick("Couleurs de l’ambiance", "Mood colours")</button>
+    </details>
+
+    <details class="gb-carte-details" data-gb-carte-panel="fonts">
+        <summary>@Pick("Polices et titres", "Fonts and titles")</summary>
+        <label class="form-label" for="gbCarteTitleFont">@Pick("Police des titres", "Title font")</label>
+        <select id="gbCarteTitleFont" class="form-select mb-2" data-gb-design="titleFont">
+            <option value="">@Pick("Celle du site", "Same as the site")</option>
+            @foreach (var font in Model.Fonts) { <option value="@font.Id">@font.Label</option> }
+        </select>
+        <label class="form-label" for="gbCarteBodyFont">@Pick("Police des autres textes", "Other text font")</label>
+        <select id="gbCarteBodyFont" class="form-select mb-2" data-gb-design="bodyFont">
+            <option value="">@Pick("Simple et lisible", "Plain and readable")</option>
+            @foreach (var font in Model.Fonts) { <option value="@font.Id">@font.Label</option> }
+        </select>
+        <label class="form-label" for="gbCarteTitleSize">@Pick("Taille des titres", "Title size")</label>
+        <select id="gbCarteTitleSize" class="form-select" data-gb-design="titleSize">
+            <option value="0.85">@Pick("Petits", "Small")</option>
+            <option value="1" selected>@Pick("Normaux", "Normal")</option>
+            <option value="1.18">@Pick("Grands", "Large")</option>
+        </select>
+    </details>
+
+    <details class="gb-carte-details" data-gb-carte-panel="photos">
+        <summary>@Pick("Photos et cadrage", "Photos and framing")</summary>
+        <label class="form-label" for="gbCartePhotoTarget">@Pick("Photo à régler", "Photo to adjust")</label>
+        <select id="gbCartePhotoTarget" class="form-select mb-2" data-gb-carte-photo-target>
+            <option value="header">@Pick("Haut de l’image", "Top of the image")</option>
+            @foreach (var product in Model.Products) { <option value="p@(product.Id)">@product.Name</option> }
+        </select>
+        <div class="gb-carte-photo-current">
+            <img class="gb-carte-photo-preview" alt="" data-gb-carte-photo-preview hidden />
+            <p class="gb-admin-help mb-0" data-gb-carte-photo-none hidden>@Pick("Sans photo", "No photo")</p>
+        </div>
+        <div class="gb-carte-actions mb-2">
+            <button type="button" class="btn btn-warning btn-sm" data-gb-carte-photo-pick>@Pick("Choisir une autre photo…", "Choose another photo…")</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" data-gb-carte-photo-reset>@Pick("Photo d’origine", "Original photo")</button>
+        </div>
+        <label class="form-label" for="gbCarteFocusX">@Pick("Cadrage : gauche ↔ droite", "Framing: left ↔ right")</label>
+        <input id="gbCarteFocusX" class="form-range" type="range" min="0" max="100" value="50" data-gb-carte-focus="x" />
+        <label class="form-label" for="gbCarteFocusY">@Pick("Cadrage : haut ↕ bas", "Framing: top ↕ bottom")</label>
+        <input id="gbCarteFocusY" class="form-range" type="range" min="0" max="100" value="50" data-gb-carte-focus="y" />
+        <label class="form-label" for="gbCarteFocusZoom">@Pick("Zoom", "Zoom")</label>
+        <input id="gbCarteFocusZoom" class="form-range" type="range" min="1" max="3" step="0.05" value="1" data-gb-carte-focus="zoom" />
+        <p class="gb-admin-help mb-0"><a asp-area="Admin" asp-page="/Photos/Index">@Pick("Ajouter des photos au site", "Add photos to the site")</a></p>
+        <input type="hidden" value="" data-gb-design="photos" />
+    </details>
+
+    <details class="gb-carte-details" data-gb-carte-panel="layout">
+        <summary>@Pick("Mise en page des produits", "Product layout")</summary>
+        <label class="form-label" for="gbCarteColumns">@Pick("Nombre de colonnes", "Number of columns")</label>
+        <select id="gbCarteColumns" class="form-select mb-2" data-gb-design="columns">
+            <option value="" selected>@Pick("Automatique", "Automatic")</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+        </select>
+        <label class="form-label" for="gbCartePlace">@Pick("Place de la photo", "Photo position")</label>
+        <select id="gbCartePlace" class="form-select mb-2" data-gb-design="place">
+            <option value="" selected>@Pick("Automatique", "Automatic")</option>
+            <option value="top">@Pick("Au-dessus du nom", "Above the name")</option>
+            <option value="side">@Pick("À côté du nom", "Beside the name")</option>
+        </select>
+        <label class="form-label" for="gbCarteShape">@Pick("Forme des photos", "Photo shape")</label>
+        <select id="gbCarteShape" class="form-select mb-2" data-gb-design="shape">
+            <option value="" selected>@Pick("Rectangle", "Rectangle")</option>
+            <option value="circle">@Pick("Ronde", "Round")</option>
+            <option value="hexagon">@Pick("Alvéole", "Honeycomb cell")</option>
+        </select>
+        <label class="form-label" for="gbCarteSize">@Pick("Taille des photos", "Photo size")</label>
+        <select id="gbCarteSize" class="form-select" data-gb-design="size">
+            <option value="s">@Pick("Petites", "Small")</option>
+            <option value="m" selected>@Pick("Normales", "Normal")</option>
+            <option value="l">@Pick("Grandes", "Large")</option>
+            <option value="none">@Pick("Sans photo", "No photos")</option>
+        </select>
+    </details>
+
+    <details class="gb-carte-details" data-gb-carte-panel="order">
+        <summary>@Pick("Ordre des blocs", "Block order")</summary>
+        <h3 class="gb-carte-order-title">@Pick("Gammes de produits", "Product ranges")</h3>
+        <ol class="gb-carte-order" data-gb-carte-order="range"></ol>
+        <h3 class="gb-carte-order-title">@Pick("Activités", "Activities")</h3>
+        <ol class="gb-carte-order" data-gb-carte-order="group"></ol>
+        <div class="form-check">
+            <input id="gbCarteOffersFirst" class="form-check-input" type="checkbox" data-gb-design="offersFirst" />
+            <label class="form-check-label" for="gbCarteOffersFirst">@Pick("Placer les activités avant les produits", "Put activities above products")</label>
+        </div>
+        <input type="hidden" value="" data-gb-design="rangeOrder" />
+        <input type="hidden" value="" data-gb-design="groupOrder" />
+    </details>
+
+    <details class="gb-carte-details" data-gb-carte-panel="decor">
+        <summary>@Pick("Décor, bandeau et étiquettes", "Decoration, banner and labels")</summary>
+        <div class="form-check">
+            <input id="gbCarteLogo" class="form-check-input" type="checkbox" checked data-gb-design="logo" />
+            <label class="form-check-label" for="gbCarteLogo">@Pick("Logo en haut", "Logo at the top")</label>
+        </div>
+        <div class="form-check">
+            <input id="gbCarteComb" class="form-check-input" type="checkbox" checked data-gb-design="comb" />
+            <label class="form-check-label" for="gbCarteComb">@Pick("Motif nid d’abeille", "Honeycomb pattern")</label>
+        </div>
+        <div class="form-check mb-2">
+            <input id="gbCarteDrips" class="form-check-input" type="checkbox" checked data-gb-design="drips" />
+            <label class="form-check-label" for="gbCarteDrips">@Pick("Coulures de miel", "Honey drips")</label>
+        </div>
+
+        <label class="form-label" for="gbCarteMotif">@Pick("Petits dessins", "Small drawings")</label>
+        <select id="gbCarteMotif" class="form-select mb-2" data-gb-design="motif">
+            @foreach (var (id, label) in motifs) { <option value="@id">@label</option> }
+        </select>
+        <label class="form-label" for="gbCarteMotifAmount">@Pick("Nombre de dessins", "Number of drawings")</label>
+        <select id="gbCarteMotifAmount" class="form-select mb-2" data-gb-design="motifAmount">
+            <option value="0.5">@Pick("Quelques-uns", "A few")</option>
+            <option value="1" selected>@Pick("Normal", "Normal")</option>
+            <option value="2">@Pick("Beaucoup", "Lots")</option>
+        </select>
+        <label class="form-label" for="gbCarteMotifSize">@Pick("Taille des dessins", "Drawing size")</label>
+        <select id="gbCarteMotifSize" class="form-select mb-2" data-gb-design="motifSize">
+            <option value="0.75">@Pick("Petits", "Small")</option>
+            <option value="1" selected>@Pick("Normaux", "Normal")</option>
+            <option value="1.35">@Pick("Grands", "Large")</option>
+        </select>
+        <label class="form-label" for="gbCarteOrnament">@Pick("Guirlande ou cadre", "Garland or frame")</label>
+        <select id="gbCarteOrnament" class="form-select mb-3" data-gb-design="ornament">
+            <option value="">@Pick("Celui de l’ambiance", "That of the mood")</option>
+            <option value="none">@Pick("Aucun", "None")</option>
+            <option value="garland">@Pick("Guirlande en haut", "Garland at the top")</option>
+            <option value="frame">@Pick("Cadre autour de l’image", "Frame around the image")</option>
+        </select>
+        <input type="hidden" value="" data-gb-design="plain" />
+
+        <label class="form-label" for="gbCarteBanner">@Pick("Bandeau d’annonce (facultatif)", "Announcement banner (optional)")</label>
+        <input id="gbCarteBanner" class="form-control mb-3" maxlength="60" placeholder="@Pick("Ex. : Marché de Noël samedi !", "E.g. Christmas market on Saturday!")" data-gb-carte-text="banner" />
+
+        @if (Model.Products.Count > 0)
+        {
+            <h3 class="gb-carte-order-title">@Pick("Étiquettes sur les produits", "Labels on products")</h3>
+            <div class="form-check mb-2">
+                <input id="gbCarteAutoPromo" class="form-check-input" type="checkbox" data-gb-design="autoPromo" />
+                <label class="form-check-label" for="gbCarteAutoPromo">@Pick("« Promo » automatique sur les produits en promotion", "Automatic ‘Offer’ on discounted products")</label>
+            </div>
+            @foreach (var product in Model.Products)
+            {
+                <div class="gb-carte-badge">
+                    <label class="form-label" for="gbCarteBadge-@product.Id">@product.Name</label>
+                    <select id="gbCarteBadge-@product.Id" class="form-select form-select-sm" data-gb-carte-badge="@product.Id">
+                        @foreach (var (id, label) in badges) { <option value="@id">@label</option> }
+                    </select>
+                    <input class="form-control form-control-sm mt-1" maxlength="20" hidden
+                           aria-label="@Pick("Texte de l’étiquette", "Label text") : @product.Name" data-gb-carte-badge-text="@product.Id" />
+                </div>
+            }
+        }
+    </details>
+</div>
+
+<dialog class="gb-carte-dialog" aria-labelledby="gbCartePickerTitle" data-gb-carte-picker>
+    <div class="gb-carte-dialog-head">
+        <h2 id="gbCartePickerTitle" data-gb-carte-picker-title></h2>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-gb-carte-picker-close>@Pick("Fermer", "Close")</button>
+    </div>
+    <div class="gb-carte-photo-grid" data-gb-carte-picker-grid></div>
+</dialog>

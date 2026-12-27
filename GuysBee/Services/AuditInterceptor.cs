@@ -40,6 +40,8 @@ public class AuditInterceptor : SaveChangesInterceptor
         var userName = user.Identity.Name ?? "admin";
         var entries = context.ChangeTracker.Entries()
             .Where(e => e.Entity is not AuditEntry
+                        // La mémoire automatique des fêtes change à chaque retouche : elle encombrerait l'historique.
+                        && e.Entity is not SiteSetting { Key: HolidayStore.VersionsKey }
                         && e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
                         && !e.Metadata.ClrType.Namespace!.StartsWith("Microsoft.AspNetCore.Identity", StringComparison.Ordinal))
             .ToList();

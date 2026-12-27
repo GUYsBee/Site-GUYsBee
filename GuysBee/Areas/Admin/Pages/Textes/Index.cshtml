@@ -38,7 +38,10 @@
                                 : Pick("Anglais non renseigné", "No English translation"))
                         </span>
                     </div>
-                    <a class="btn btn-warning btn-sm" asp-page="Edit" asp-route-id="@p.Id" aria-label="@($"{Pick("Modifier", "Edit")} : {Pick(p.Title, p.TitleEn)}")">@Pick("Modifier", "Edit")</a>
+                    <div class="d-flex flex-wrap gap-2 justify-content-end">
+                        <a class="btn btn-outline-dark btn-sm" href="@(address)?gbApercu=1" target="_blank" rel="noopener" aria-label="@($"{Pick("Voir", "View")} : {Pick(p.Title, p.TitleEn)}")">@Pick("Voir", "View")</a>
+                        <a class="btn btn-warning btn-sm" asp-page="Edit" asp-route-id="@p.Id" aria-label="@($"{Pick("Modifier", "Edit")} : {Pick(p.Title, p.TitleEn)}")">@Pick("Modifier", "Edit")</a>
+                    </div>
                 </li>
             }
         </ul>
@@ -85,6 +88,7 @@
             }
         </select>
     </div>
+    <partial name="_PreviewButton" model='"/"' />
     <button type="submit" class="btn btn-warning">@Pick("Enregistrer les polices", "Save fonts")</button>
 </form>
 <form method="post" asp-page-handler="UploadFont" enctype="multipart/form-data" class="gb-admin-card mb-3">

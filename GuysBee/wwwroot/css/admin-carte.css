@@ -13,7 +13,114 @@
 .gb-admin .gb-carte-product legend { font-size: .95rem; margin-bottom: .25rem; }
 .gb-admin .gb-carte-note { margin-bottom: .35rem; color: #7a4b00; }
 
+/* Présentation par gamme */
+.gb-admin .gb-carte-layout-choice { margin-bottom: 1rem; }
+.gb-admin .gb-carte-layout-choice .form-check { display: block; min-height: 2rem; cursor: pointer; }
+.gb-admin .gb-carte-range { margin-bottom: 1rem; }
+.gb-admin .gb-carte-range-title { margin: 0 0 .5rem; padding-bottom: .25rem; border-bottom: 2px solid #f5b700; font-size: 1.05rem; font-weight: 700; }
+.gb-admin .gb-carte-range-title .form-check { min-height: 2rem; margin: 0; cursor: pointer; }
+.gb-admin .gb-carte-range .gb-carte-product { padding-left: 1rem; }
+
+/* Retouche en direct */
+.gb-admin .gb-carte-stage { position: relative; }
+.gb-admin .gb-carte-hotspots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gb-admin .gb-carte-zone { cursor: text; outline: none; }
+.gb-admin .gb-carte-zone rect { fill: transparent; stroke: transparent; stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: all; }
+.gb-admin .gb-carte-zone:hover rect { fill: rgba(232, 89, 12, .1); stroke: #e8590c; stroke-dasharray: 6 4; }
+.gb-admin .gb-carte-zone:focus-visible rect { stroke: #1d5fd1; stroke-width: 4px; }
+.gb-admin .gb-carte-zone.is-active rect { fill: rgba(232, 89, 12, .12); stroke: #e8590c; stroke-width: 3px; }
+.gb-admin .gb-carte-hint { margin-bottom: .6rem; }
+.gb-admin .gb-carte-preview.is-editing .gb-carte-canvas { max-height: 45vh; }
+.gb-admin .gb-carte-editor,
+.gb-admin .gb-carte-changes { margin-top: .85rem; padding: .85rem 1rem; border: 2px solid #f5b700; border-radius: .75rem; background: #fff9e6; text-align: left; }
+.gb-admin .gb-carte-editor h2,
+.gb-admin .gb-carte-changes h2 { margin-bottom: .6rem; font-size: 1.05rem; }
+.gb-admin [data-gb-carte-editor-fields] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; }
+.gb-admin .gb-carte-editor-field { grid-column: 1 / -1; margin-bottom: .5rem; }
+.gb-admin .gb-carte-editor-short { grid-column: auto; }
+.gb-admin .gb-carte-editor-start { grid-column-start: 1; }
+.gb-admin .gb-carte-editor-field .form-label { margin-bottom: .15rem; font-size: .9rem; font-weight: 600; }
+.gb-admin .gb-carte-editor-field .form-control { min-height: 2.75rem; }
+.gb-admin .gb-carte-editor-hint { grid-column: 1 / -1; margin: 0 0 .5rem; font-size: .85rem; }
+.gb-admin .gb-carte-editor-error { margin: .15rem 0 0; color: #a8321f; font-weight: 600; }
+.gb-admin .gb-carte-editor-error:empty { display: none; }
+.gb-admin .gb-carte-changes ul { margin-bottom: .75rem; padding-left: 1.1rem; overflow-wrap: anywhere; }
+.gb-admin .gb-carte-save-status { margin: .5rem 0 0; font-weight: 600; }
+.gb-admin .gb-carte-save-status:empty { display: none; }
+
+/* Apparence */
+.gb-admin .gb-carte-details { border-top: 1px solid #ead9ab; padding-block: .25rem; }
+.gb-admin .gb-carte-details summary { min-height: 2.75rem; padding-block: .6rem; font-weight: 700; cursor: pointer; }
+.gb-admin .gb-carte-details[open] { padding-bottom: .85rem; }
+.gb-admin .gb-carte-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; margin-bottom: .6rem; }
+.gb-admin .gb-carte-theme { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; min-height: 3.5rem; padding: .5rem .6rem; border: 2px solid #ead9ab; border-radius: .75rem; cursor: pointer; }
+.gb-admin .gb-carte-theme:has(input:checked) { border-color: #9a5b00; background: #fff6dd; }
+.gb-admin .gb-carte-theme .form-check-input { margin: 0; }
+.gb-admin .gb-carte-theme-name { font-weight: 600; font-size: .9rem; }
+.gb-admin .gb-carte-swatches { display: flex; width: 100%; height: 1rem; overflow: hidden; border: 1px solid rgba(0, 0, 0, .2); border-radius: .35rem; }
+.gb-admin .gb-carte-swatches span { flex: 1; }
+.gb-admin .gb-carte-swatches--miel span:nth-child(1) { background: #2b2118; }
+.gb-admin .gb-carte-swatches--miel span:nth-child(2) { background: #f5b700; }
+.gb-admin .gb-carte-swatches--miel span:nth-child(3) { background: #fff6dd; }
+.gb-admin .gb-carte-swatches--nuit span:nth-child(1) { background: #0d1322; }
+.gb-admin .gb-carte-swatches--nuit span:nth-child(2) { background: #f2c14e; }
+.gb-admin .gb-carte-swatches--nuit span:nth-child(3) { background: #1b2438; }
+.gb-admin .gb-carte-swatches--nature span:nth-child(1) { background: #1f3a2b; }
+.gb-admin .gb-carte-swatches--nature span:nth-child(2) { background: #e9b949; }
+.gb-admin .gb-carte-swatches--nature span:nth-child(3) { background: #f1f5e8; }
+.gb-admin .gb-carte-swatches--printemps span:nth-child(1) { background: #5b2a4a; }
+.gb-admin .gb-carte-swatches--printemps span:nth-child(2) { background: #f29fb5; }
+.gb-admin .gb-carte-swatches--printemps span:nth-child(3) { background: #fff3f6; }
+.gb-admin .gb-carte-swatches--fetes span:nth-child(1) { background: #5a0f16; }
+.gb-admin .gb-carte-swatches--fetes span:nth-child(2) { background: #e8c36a; }
+.gb-admin .gb-carte-swatches--fetes span:nth-child(3) { background: #fbf3e6; }
+.gb-admin .gb-carte-swatches--lavande span:nth-child(1) { background: #2e2557; }
+.gb-admin .gb-carte-swatches--lavande span:nth-child(2) { background: #c7b3f5; }
+.gb-admin .gb-carte-swatches--lavande span:nth-child(3) { background: #f4f0ff; }
+.gb-admin .gb-carte-swatches--epure span:nth-child(1) { background: #1f1f1f; }
+.gb-admin .gb-carte-swatches--epure span:nth-child(2) { background: #f5b700; }
+.gb-admin .gb-carte-swatches--epure span:nth-child(3) { background: #ffffff; }
+.gb-admin .gb-carte-theme-date { width: 100%; margin-top: -.35rem; color: #6b6253; font-size: .8rem; }
+.gb-admin .gb-carte-swatch-bar { display: block; width: 100%; height: 1rem; border: 1px solid rgba(0, 0, 0, .2); border-radius: .35rem; }
+.gb-admin .gb-carte-new-holiday { margin-bottom: .75rem; }
+.gb-admin .gb-carte-new-holiday summary { min-height: 2.75rem; padding-block: .6rem; font-weight: 600; cursor: pointer; }
+.gb-admin .gb-carte-next { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.gb-admin .gb-carte-next-title { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; font-size: 1.15rem; }
+.gb-admin .gb-carte-next-after { flex-basis: 100%; margin: 0; }
+.gb-admin .gb-carte-next-after .btn { min-height: 2.75rem; }
+.gb-admin .gb-carte-holiday { border: 2px solid #f5b700; }
+.gb-admin .gb-carte-holiday .form-check { min-height: 2rem; cursor: pointer; }
+.gb-admin .gb-carte-site-status { font-weight: 600; }
+.gb-admin .gb-carte-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem; }
+.gb-admin .gb-carte-color { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; }
+.gb-admin .gb-carte-color .form-control-color { flex: none; width: 3rem; height: 2.5rem; }
+
+.gb-admin .gb-carte-photo-current { margin-bottom: .5rem; }
+.gb-admin .gb-carte-photo-preview { display: block; width: 100%; max-height: 10rem; object-fit: contain; border-radius: .5rem; background: #fff6dd; }
+.gb-admin .gb-carte-order-title { margin: .5rem 0 .35rem; font-size: .95rem; font-weight: 700; }
+.gb-admin .gb-carte-order { margin: 0 0 .75rem; padding: 0; list-style: none; }
+.gb-admin .gb-carte-order-item { display: flex; align-items: center; gap: .35rem; margin-bottom: .35rem; }
+.gb-admin .gb-carte-order-item span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gb-admin .gb-carte-order-item button { min-width: 2.75rem; min-height: 2.75rem; }
+.gb-admin .gb-carte-badge { margin-bottom: .6rem; }
+.gb-admin .gb-carte-badge .form-label { margin-bottom: .15rem; font-size: .9rem; }
+.gb-admin .gb-carte-editor-shortcuts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+
+/* Choix d'une photo */
+.gb-admin .gb-carte-dialog { width: min(46rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 1rem; border: 2px solid #f5b700; border-radius: 1rem; }
+.gb-admin .gb-carte-dialog::backdrop { background: rgba(43, 33, 24, .6); }
+.gb-admin .gb-carte-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.gb-admin .gb-carte-dialog-head h2 { margin: 0; font-size: 1.1rem; }
+.gb-admin .gb-carte-photo-choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.gb-admin .gb-carte-photo-heading { font-size: .95rem; font-weight: 700; }
+.gb-admin .gb-carte-photo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+.gb-admin .gb-carte-photo-option { padding: 0; border: 3px solid transparent; border-radius: .6rem; background: none; cursor: pointer; }
+.gb-admin .gb-carte-photo-option img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; }
+.gb-admin .gb-carte-photo-option:hover,
+.gb-admin .gb-carte-photo-option:focus-visible { border-color: #1d5fd1; }
+.gb-admin .gb-carte-photo-option[aria-pressed="true"] { border-color: #e8590c; }
+
 @media (min-width: 1100px) {
     .gb-admin .gb-carte-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); }
-    .gb-admin .gb-carte-preview { position: sticky; top: 1rem; }
+    .gb-admin .gb-carte-preview { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
 }

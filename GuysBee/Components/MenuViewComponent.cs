@@ -33,7 +33,10 @@ public class MenuViewComponent : ViewComponent
         // Une gamme encore vide (ex. « Idées cadeaux ») reste hors du menu tant qu'elle n'a aucun produit.
         var categories = footer
             ? new List<Category>()
-            : await _db.Categories.AsNoTracking().Where(c => c.Products.Any(p => p.IsActive)).OrderBy(c => c.SortOrder).ToListAsync();
+            : await _db.Categories.AsNoTracking()
+                .Where(c => c.Products.Any(p => p.IsActive)
+                    || (c.Slug == Data.MarketingSeeder.GiftRangeSlug && _db.Products.Any(p => p.IsActive && p.IsGiftIdea)))
+                .OrderBy(c => c.SortOrder).ToListAsync();
 
         foreach (var category in categories)
         {

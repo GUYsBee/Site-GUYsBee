@@ -24,7 +24,7 @@
         var p = Model.Items[i];
         <div class="gb-admin-card">
             <h3 class="h5">@(i + 1). @SiteText.Pick(p.Title, p.TitleEn) @if (!p.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h3>
-            <gb-edit-popup id="gb-service-edit-@p.Id" label="@SiteText.Pick("Modifier la prestation", "Edit service")" heading="@SiteText.Pick(p.Title, p.TitleEn)" form-id="gb-service-form-@p.Id">
+            <gb-edit-popup id="gb-service-edit-@p.Id" preview="/Prestations" label="@SiteText.Pick("Modifier la prestation", "Edit service")" heading="@SiteText.Pick(p.Title, p.TitleEn)" form-id="gb-service-form-@p.Id">
             <form id="gb-service-form-@p.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="@p.Id" />
                 <div class="form-check form-switch mb-3">
@@ -46,8 +46,9 @@
                         <label class="form-check-label" for="rp-@p.Id">@SiteText.Pick("Retirer la photo", "Remove photo")</label>
                     </div>
                 }
-                <label class="form-label d-block" for="ph-@p.Id">@SiteText.Pick("Photo (facultatif)", "Photo (optional)")</label>
+                <label class="form-label d-block" for="ph-@p.Id">@SiteText.Pick("Photo principale (facultatif)", "Main photo (optional)")</label>
                 <input id="ph-@p.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-3" />
+                <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor($"gb-service-gallery-{p.Id}", Model.Extras.GetValueOrDefault(p.Id) ?? [], Model.Photos))" />
                 <details class="gb-admin-module" id="gb-service-english-@p.Id">
                     <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
                     <div class="gb-admin-module-content">
@@ -136,6 +137,7 @@
                         <textarea id="pg-intro-en" name="introEn" class="form-control gb-richtext" lang="en-GB" rows="4">@pg.BodyHtmlEn</textarea>
                     </div>
                 </details>
+                <partial name="_PreviewButton" model='"/Prestations"' />
                 <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer la présentation", "Save introduction")</button>
             </form>
         </div>

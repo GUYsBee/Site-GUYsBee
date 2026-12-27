@@ -6,6 +6,8 @@
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/accueil-motion.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-carte.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-accueil-live.css" asp-append-version="true" />
 }
 
 <div class="gb-home-admin" data-gb-motion>
@@ -19,6 +21,48 @@
     </div>
 </header>
 
+<section class="gb-admin-card gb-home-live" id="gbHomeLive" aria-labelledby="gbHomeLiveTitle">
+    <h2 id="gbHomeLiveTitle">@Pick("Modifier en direct", "Edit live")</h2>
+    <p class="gb-admin-help">@Pick("Touchez un élément de l’aperçu pour corriger ses textes ou ses prix : il change pendant que vous écrivez. Vos visiteurs ne voient rien avant « Enregistrer sur le site ».", "Touch an item in the preview to correct its text or prices: it changes as you type. Visitors see nothing until you choose ‘Save to the site’.")</p>
+    <div class="gb-home-live-layout">
+        <div class="gb-home-live-preview">
+            <div class="gb-home-live-devices" role="group" aria-label="@Pick("Taille de l’aperçu", "Preview size")">
+                <button type="button" class="btn btn-sm btn-outline-dark" data-gb-live-device="phone" aria-pressed="true">@Pick("Téléphone", "Phone")</button>
+                <button type="button" class="btn btn-sm btn-outline-dark" data-gb-live-device="wide" aria-pressed="false">@Pick("Grand écran", "Wide screen")</button>
+            </div>
+            <div class="gb-home-live-stage">
+                <iframe class="gb-home-live-frame is-phone" title="@Pick("Aperçu de la page d’accueil", "Home page preview")" src="/?gbRetouche=1"></iframe>
+            </div>
+        </div>
+        <div class="gb-home-live-panel">
+            <p class="gb-admin-help" role="status" data-gb-live-status>@Pick("Chargement de l’aperçu…", "Loading the preview…")</p>
+            <partial name="_LiveEditor" model='Pick("Enregistrer sur le site", "Save to the site")' />
+        </div>
+    </div>
+    @{
+        var live = new
+        {
+            saveUrl = Url.Page("/Accueil/Index", "Live", new { area = "Admin" }),
+            decimalSeparator = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator,
+            labels = new
+            {
+                edit = Pick("Modifier", "Edit"),
+                siteField = Pick("Sera visible sur le site après enregistrement.", "Visible on the site once saved."),
+                imageField = "",
+                badPrice = Pick("Indiquez un prix, par exemple 9,50.", "Enter a price, for example 9.50."),
+                emptyName = Pick("Ce champ ne peut pas être vide.", "This field cannot be empty."),
+                saving = Pick("Enregistrement…", "Saving…"),
+                saveFailed = Pick("L’enregistrement n’a pas abouti. Rechargez la page et réessayez.", "Saving did not work. Reload the page and try again."),
+                ready = Pick("Touchez un élément de l’aperçu.", "Touch an item in the preview."),
+                unavailable = Pick("L’aperçu n’a pas pu être chargé. Rechargez la page.", "The preview could not be loaded. Reload the page."),
+                nothing = Pick("Rien à corriger ici.", "Nothing to correct here."),
+                leave = Pick("Des changements de l’aperçu ne sont pas enregistrés et seront perdus. Continuer ?", "Some preview changes are not saved and will be lost. Continue?")
+            }
+        };
+    }
+    <script type="application/json" data-gb-live-config>@Html.Raw(System.Text.Json.JsonSerializer.Serialize(live, System.Text.Json.JsonSerializerOptions.Web))</script>
+</section>
+
 <div class="gb-home-admin-list" aria-label="@Pick("Blocs de la page d’accueil", "Home page blocks")">
 @foreach (var s in Model.Sections)
 {
@@ -30,11 +74,11 @@
                 <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@s.Id" /><input type="hidden" name="direction" value="1" /><button class="btn btn-sm btn-outline-dark" aria-label="@Pick("Descendre", "Move down")">&darr;</button></form>
             </div>
         </div>
-        @if (IndexModel.Source(s) is { Page: { } sourcePage } source)
+        @foreach (var source in IndexModel.Sources(s))
         {
-            <p class="gb-admin-help mb-2">@source.Text <a asp-page="@sourcePage">@source.Link</a></p>
+            <p class="gb-admin-help mb-2">@source.Text <a href="@Url.Page(source.Page, null, null, null, null, source.Fragment)">@source.Link</a></p>
         }
-        <gb-edit-popup id="gb-home-edit-@s.Id" label="@Pick("Modifier le bloc", "Edit block")" heading="@IndexModel.KindLabel(s.Kind)" form-id="gb-home-form-@s.Id">
+        <gb-edit-popup id="gb-home-edit-@s.Id" preview="/" label="@Pick("Modifier le bloc", "Edit block")" heading="@IndexModel.KindLabel(s.Kind)" form-id="gb-home-form-@s.Id">
         <form id="gb-home-form-@s.Id" method="post" asp-page-handler="Save">
             <input type="hidden" name="id" value="@s.Id" />
             <input type="hidden" name="sortOrder" value="@s.SortOrder" />
@@ -160,4 +204,6 @@
 @section Scripts {
     <partial name="_RichTextEditor" />
     <script src="~/js/accueil-motion.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-live-editor.js" asp-append-version="true"></script>
+    <script src="~/js/admin-accueil-live.js" asp-append-version="true"></script>
 }

@@ -7,27 +7,34 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.Animations;
 
+[RequestSizeLimit(GalleryService.MaxRequestBytes)]
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly MediaService _media;
     private readonly IHtmlCleaner _cleaner;
+    private readonly GalleryService _gallery;
 
-    public IndexModel(AppDbContext db, MediaService media, IHtmlCleaner cleaner)
+    public IndexModel(AppDbContext db, MediaService media, IHtmlCleaner cleaner, GalleryService gallery)
     {
         _db = db;
         _media = media;
         _cleaner = cleaner;
+        _gallery = gallery;
     }
 
     public List<Workshop> Workshops { get; private set; } = new();
     public List<WorkshopSession> Upcoming { get; private set; } = new();
     public ExperienceBanner Banner { get; private set; } = new();
+    public Dictionary<int, List<MediaAsset>> Extras { get; private set; } = new();
+    public List<MediaAsset> Photos { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
         Banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Animations);
         Workshops = await _db.Workshops.AsNoTracking().Include(w => w.Media).OrderBy(w => w.SortOrder).ToListAsync();
+        Extras = await _gallery.LoadAsync(GalleryOwner.Workshop);
+        Photos = await AdminPhoto.LibraryAsync(_db);
         Upcoming = await _db.WorkshopSessions.AsNoTracking().Include(s => s.Workshop).Include(s => s.Bookings)
             .Where(s => s.StartsAt >= DateTime.Today.AddDays(-1)).OrderBy(s => s.StartsAt).ToListAsync();
     }
@@ -53,7 +60,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostSaveWorkshopAsync(int id, string name, string? nameEn, string? description,
         string? descriptionEn, string? conditions, string? conditionsEn, decimal price, bool requiresSuit,
-        bool isVisible, IFormFile? photo, bool removePhoto, bool isFamilyFriendly)
+        bool isVisible, IFormFile? photo, bool removePhoto, bool isFamilyFriendly, [Bind(Prefix = "gallery")] GalleryInput gallery)
     {
         var workshop = await _db.Workshops.FindAsync(id);
         if (workshop is null) return NotFound();
@@ -62,6 +69,7 @@ public class IndexModel : PageModel
             TempData["Error"] = SiteText.Pick("Le nom et le tarif sont obligatoires.", "Enter a name and a valid price.");
             return RedirectToPage();
         }
+        var previousMain = workshop.MediaId;
         workshop.Name = name.Trim();
         workshop.NameEn = NullIfWhite(nameEn);
         workshop.Description = _cleaner.Clean(description);
@@ -83,7 +91,11 @@ public class IndexModel : PageModel
             catch (Exception ex) { TempData["Error"] = SiteText.Pick(ex.Message, "Could not upload the photo. Use a JPG, PNG or WebP up to 15 MB."); return RedirectToPage(); }
         }
         await _db.SaveChangesAsync();
+        var photos = await _gallery.SaveAsync(GalleryOwner.Workshop, workshop.Id, gallery, previousMain, workshop.MediaId);
+        workshop.MediaId = photos.MainMediaId;
+        await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick("Animation enregistrée.", "Workshop saved.");
+        if (photos.Errors.Count > 0) TempData["Error"] = string.Join(" ", photos.Errors);
         return RedirectToPage();
     }
 
@@ -120,6 +132,7 @@ public class IndexModel : PageModel
             return RedirectToPage();
         }
         _db.Workshops.Remove(workshop);
+        await _gallery.StageRemovalAsync(GalleryOwner.Workshop, workshop.Id);
         await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick("Animation supprimée.", "Workshop deleted.");
         return RedirectToPage();

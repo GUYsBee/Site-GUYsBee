@@ -1,0 +1,172 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Comptabilite.IndexModel
+@using GuysBee.Data.Entities
+@using GuysBee.Areas.Admin.Pages.Comptabilite
+@{
+    ViewData["Title"] = Pick("Recettes et dépenses", "Income and expenses");
+    var period = Model.Month is >= 1 and <= 12 ? $"{IndexModel.MonthName(Model.Month)} {Model.SelectedYear}" : Pick($"Année {Model.SelectedYear}", $"Year {Model.SelectedYear}");
+    var result = Model.Sales - Model.Expenses;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-compta.css" asp-append-version="true" />
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Les commandes en ligne payées sont comptées automatiquement. Ajoutez ici les ventes faites ailleurs (marchés, ferme, revendeurs) et vos dépenses.", "Paid online orders are counted automatically. Add your other sales (markets, farm, stockists) and your expenses here.")</p>
+</header>
+
+<div class="gb-compta-actions">
+    <a class="btn btn-warning" asp-page="Saisie" asp-route-type="vente">@Pick("Ajouter une vente", "Add a sale")</a>
+    <a class="btn btn-outline-dark" asp-page="Saisie" asp-route-type="depense">@Pick("Ajouter une dépense", "Add an expense")</a>
+    <a class="btn btn-outline-dark" asp-page="ImporterDepenses">@Pick("Importer des factures fournisseurs", "Import supplier invoices")</a>
+    <a class="btn btn-outline-dark" asp-page="Factures">@Pick("Factures", "Invoices")</a>
+</div>
+
+@if (Model.PendingExpenses > 0)
+{
+    <div class="alert alert-warning">
+        @Pick($"{Model.PendingExpenses} dépense(s) importée(s) sans montant.", $"{Model.PendingExpenses} imported expense(s) without an amount.")
+        <a asp-page="ImporterDepenses">@Pick("Compléter maintenant", "Complete now")</a>
+    </div>
+}
+
+<div class="gb-admin-card">
+    <form method="get" class="gb-compta-filter">
+        <div>
+            <label class="form-label" for="annee">@Pick("Année", "Year")</label>
+            <select class="form-select" id="annee" name="annee">
+                @foreach (var year in Model.Years)
+                {
+                    <option value="@year" selected="@(year == Model.SelectedYear)">@year</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="mois">@Pick("Période", "Period")</label>
+            <select class="form-select" id="mois" name="mois">
+                <option value="0">@Pick("Toute l’année", "Whole year")</option>
+                @for (var m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(m == Model.Month)">@IndexModel.MonthName(m)</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-dark">@Pick("Afficher", "Show")</button>
+    </form>
+</div>
+
+<h2 class="gb-compta-period">@period</h2>
+<div class="gb-compta-totals">
+    <div class="gb-admin-card">
+        <h3>@Pick("Recettes", "Income")</h3>
+        <p class="gb-admin-stat">@Accounting.Money(Model.Sales)</p>
+        <p class="gb-admin-help">@Pick("Boutique en ligne", "Online shop") : @Accounting.Money(Model.OnlineSales)<br />@Pick("Autres ventes", "Other sales") : @Accounting.Money(Model.OtherSales)</p>
+    </div>
+    <div class="gb-admin-card">
+        <h3>@Pick("Dépenses", "Expenses")</h3>
+        <p class="gb-admin-stat">@Accounting.Money(Model.Expenses)</p>
+    </div>
+    <div class="gb-admin-card">
+        <h3>@Pick("Recettes moins dépenses", "Income minus expenses")</h3>
+        <p class="gb-admin-stat @(result < 0 ? "gb-compta-negative" : "")">@Accounting.Money(result)</p>
+        <p class="gb-admin-help">@Pick("Avant impôts et cotisations.", "Before taxes and contributions.")</p>
+    </div>
+</div>
+
+<details class="gb-admin-module mb-3" id="gb-compta-months">
+    <summary>@Pick($"Mois par mois en {Model.SelectedYear}", $"Month by month in {Model.SelectedYear}")</summary>
+    <div class="gb-admin-module-content table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">@Pick("Mois", "Month")</th>
+                    <th scope="col" class="gb-compta-amount">@Pick("Recettes", "Income")</th>
+                    <th scope="col" class="gb-compta-amount">@Pick("Dépenses", "Expenses")</th>
+                    <th scope="col" class="gb-compta-amount">@Pick("Différence", "Difference")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var month in Model.Months)
+                {
+                    <tr>
+                        <th scope="row"><a asp-page="Index" asp-route-annee="@Model.SelectedYear" asp-route-mois="@month.Month">@IndexModel.MonthName(month.Month)</a></th>
+                        <td class="gb-compta-amount">@Accounting.Money(month.Sales)</td>
+                        <td class="gb-compta-amount">@Accounting.Money(month.Expenses)</td>
+                        <td class="gb-compta-amount">@Accounting.Money(month.Sales - month.Expenses)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</details>
+
+<div class="gb-admin-card">
+    <div class="gb-compta-detail-head">
+        <h2>@Pick("Détail", "Details")</h2>
+        @if (Model.Rows.Count > 0)
+        {
+            <a class="btn btn-outline-dark btn-sm" asp-page="Index" asp-page-handler="Export" asp-route-annee="@Model.SelectedYear" asp-route-mois="@Model.Month">@Pick("Exporter pour le comptable (Excel)", "Export for the accountant (Excel)")</a>
+        }
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="gb-admin-help">@Pick("Rien pour cette période.", "Nothing for this period.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle gb-compta-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">@Pick("Libellé", "Description")</th>
+                        <th scope="col">@Pick("Catégorie", "Category")</th>
+                        <th scope="col">@Pick("Paiement", "Payment")</th>
+                        <th scope="col" class="gb-compta-amount">@Pick("Montant", "Amount")</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        var expense = row.Kind == AccountingKind.Expense;
+                        <tr>
+                            <td>@row.Date.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @row.Label
+                                @if (!string.IsNullOrEmpty(row.Party))
+                                {
+                                    <span class="gb-admin-help d-block">@row.Party</span>
+                                }
+                            </td>
+                            <td>@Accounting.CategoryLabel(row.Category)</td>
+                            <td>@Accounting.ModeLabel(row.PaymentMode)</td>
+                            <td class="gb-compta-amount @(expense ? "gb-compta-negative" : "")">@(row.Amount == 0 ? Pick("À compléter", "To complete") : (expense ? "− " : "") + Accounting.Money(row.Amount))</td>
+                            <td class="gb-compta-links">
+                                @if (row.OrderId is { } orderId)
+                                {
+                                    <a asp-page="/Commandes/Index">@Pick("Commandes", "Orders")</a>
+                                    <a asp-page="NouvelleFacture" asp-route-commande="@orderId">@Pick("Facture", "Invoice")<span class="visually-hidden"> — @row.Label</span></a>
+                                }
+                                else if (row.EntryId is { } entryId)
+                                {
+                                    <a asp-page="Saisie" asp-route-id="@entryId">@Pick("Modifier", "Edit")<span class="visually-hidden"> — @row.Label</span></a>
+                                    @if (row.ReceiptFile is not null)
+                                    {
+                                        <a asp-page="Index" asp-page-handler="Receipt" asp-route-id="@entryId" target="_blank" rel="noopener">@Pick("Justificatif", "Receipt")<span class="visually-hidden"> — @row.Label</span></a>
+                                    }
+                                    @if (!expense)
+                                    {
+                                        <a asp-page="NouvelleFacture" asp-route-vente="@entryId">@(Model.EntryInvoices.TryGetValue(entryId, out var invoice) ? invoice.Number : Pick("Facture", "Invoice"))<span class="visually-hidden"> — @row.Label</span></a>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<p class="gb-admin-help">@Pick("Cet écran vous aide à suivre votre activité et à préparer vos documents. Il ne remplace pas les conseils d’un comptable. Conservez vos justificatifs originaux et pensez à noter les frais PayPal en dépense.", "This screen helps you track your activity and prepare your paperwork. It does not replace an accountant. Keep your original receipts and remember to record PayPal fees as expenses.")</p>

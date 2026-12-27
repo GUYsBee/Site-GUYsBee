@@ -17,14 +17,17 @@ public class SiteBackupService
     private const string DataEntry = "donnees.json";
     private const int FormatVersion = 1;
     private static readonly string[] FileFolders = { "media", Path.Combine("fonts", "custom") };
+    private const string ReceiptPrefix = "prive/justificatifs/";
 
     private readonly AppDbContext _db;
     private readonly IWebHostEnvironment _env;
+    private readonly ReceiptStore _receipts;
 
-    public SiteBackupService(AppDbContext db, IWebHostEnvironment env)
+    public SiteBackupService(AppDbContext db, IWebHostEnvironment env, ReceiptStore receipts)
     {
         _db = db;
         _env = env;
+        _receipts = receipts;
     }
 
     private string WebRoot => _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
@@ -80,6 +83,10 @@ public class SiteBackupService
                     zip.CreateEntryFromFile(file, name, CompressionLevel.NoCompression);
                 }
             }
+
+            if (Directory.Exists(_receipts.Folder))
+                foreach (var file in Directory.EnumerateFiles(_receipts.Folder))
+                    zip.CreateEntryFromFile(file, ReceiptPrefix + Path.GetFileName(file), CompressionLevel.NoCompression);
         }
 
         await SaveLastExportAsync();
@@ -241,6 +248,13 @@ public class SiteBackupService
         var root = Path.GetFullPath(WebRoot) + Path.DirectorySeparatorChar;
         foreach (var entry in zip.Entries)
         {
+            if (entry.FullName.StartsWith(ReceiptPrefix, StringComparison.Ordinal) && entry.Name.Length > 0)
+            {
+                // Name ne contient jamais de dossier : l'écriture reste dans le répertoire des justificatifs.
+                Directory.CreateDirectory(_receipts.Folder);
+                entry.ExtractToFile(Path.Combine(_receipts.Folder, Path.GetFileName(entry.Name)), overwrite: true);
+                continue;
+            }
             if (!entry.FullName.StartsWith("fichiers/", StringComparison.Ordinal) || entry.Name.Length == 0) continue;
             var relative = entry.FullName["fichiers/".Length..].Replace('/', Path.DirectorySeparatorChar);
             if (!FileFolders.Any(f => relative.StartsWith(f + Path.DirectorySeparatorChar, StringComparison.Ordinal))) continue;

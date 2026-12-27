@@ -28,7 +28,7 @@
                 <img class="gb-card-preview" src="@MediaUrls.Src(m, 480)" alt="" />
             }
             <p class="gb-admin-help">@card.Text</p>
-            <gb-edit-popup id="gb-highlight-@card.Id" label="@Pick("Modifier la carte", "Edit card")" heading="@card.Title" form-id="gb-highlight-form-@card.Id">
+            <gb-edit-popup id="gb-highlight-@card.Id" preview="/" label="@Pick("Modifier la carte", "Edit card")" heading="@card.Title" form-id="gb-highlight-form-@card.Id">
                 <form id="gb-highlight-form-@card.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                     <input type="hidden" name="id" value="@card.Id" />
                     <div class="form-check form-switch mb-3">

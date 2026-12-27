@@ -17,7 +17,8 @@ public class NewsletterModel : PageModel
     public string? Message { get; private set; }
     public string? Error { get; private set; }
 
-    public async Task OnGetAsync() => Config = await NewsletterConfig.LoadAsync(_db, includeMarketingIdea: true);
+    public async Task OnGetAsync() => Config = await NewsletterConfig.LoadAsync(_db, includeMarketingIdea: true,
+        MarketingPreview.Read(HttpContext, MarketingIdea.Newsletter));
 
     public async Task<IActionResult> OnPostSubscribeAsync(string? email, string? website)
     {

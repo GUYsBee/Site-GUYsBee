@@ -5,19 +5,17 @@
     var p = Model.Product;
     var name = SiteText.Pick(p.Name, p.NameEn);
     ViewData["Title"] = name;
+    ViewData["PreviewUrl"] = $"/Produits/{p.Slug}?gbApercu=1";
     var current = Model.Medias.FirstOrDefault(m => m.Id == Model.Input.MainMediaId);
 }
 <header class="gb-admin-section-head">
     <h1 class="h3 mb-1">@name</h1>
     <p class="gb-admin-help">@SiteText.Pick("Un seul bouton « Enregistrer », en bas de l'écran, garde tous vos changements.", "A single ‘Save’ button at the bottom keeps all your changes.")</p>
     <a class="gb-admin-back" asp-page="/Miels/Index">&larr; @SiteText.Pick("Tous les produits", "All products")</a>
-    @if (p.IsActive)
-    {
-        <a class="gb-admin-back ms-3" asp-area="" asp-page="/Produits/Detail" asp-route-slug="@p.Slug" target="_blank" rel="noopener">@SiteText.Pick("Voir sur le site", "View on the website") &#8599;</a>
-    }
+    <a class="gb-admin-back ms-3" href="/Produits/@p.Slug?gbApercu=1" target="_blank" rel="noopener">@(p.IsActive ? SiteText.Pick("Voir sur le site", "View on the website") : SiteText.Pick("Voir avant publication", "Preview before publishing")) &#8599;</a>
 </header>
 
-<form method="post" id="gb-product-form">
+<form method="post" id="gb-product-form" enctype="multipart/form-data">
     <section class="gb-admin-card" aria-labelledby="gb-essential-title">
         <h2 id="gb-essential-title">@SiteText.Pick("L'essentiel", "The essentials")</h2>
         <div class="row g-3">
@@ -41,6 +39,17 @@
                     }
                 </select>
             </div>
+            @if (Model.Categories.FirstOrDefault(c => c.Slug == GuysBee.Data.MarketingSeeder.GiftRangeSlug) is { } gifts)
+            {
+                var giftsName = SiteText.Pick(gifts.Name, gifts.NameEn);
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" role="switch" asp-for="Input.IsGiftIdea" aria-describedby="gb-gift-help" />
+                        <label class="form-check-label" asp-for="Input.IsGiftIdea">@SiteText.Pick($"Proposer aussi dans « {giftsName} »", $"Also show in ‘{giftsName}’")</label>
+                    </div>
+                    <p class="gb-admin-help mb-0" id="gb-gift-help">@SiteText.Pick("Le produit reste dans sa gamme et s'affiche en plus avec les idées cadeaux.", "The product stays in its range and also appears with the gift ideas.")</p>
+                </div>
+            }
             <div class="col-12">
                 <label class="form-label" for="badge-@p.Id">@SiteText.Pick("Étiquette sur la photo", "Label on the photo")</label>
                 <select id="badge-@p.Id" class="form-select" asp-for="Input.Badge">
@@ -60,7 +69,7 @@
     </section>
 
     <section class="gb-admin-card" aria-labelledby="gb-photo-title">
-        <h2 id="gb-photo-title">@SiteText.Pick("Photo", "Photo")</h2>
+        <h2 id="gb-photo-title">@SiteText.Pick("Photos", "Photos")</h2>
         <div class="gb-ux-item-head">
             @if (current is not null)
             {
@@ -71,7 +80,7 @@
                 <span class="gb-ux-thumb gb-ux-thumb-empty">@SiteText.Pick("Sans photo", "No photo")</span>
             }
             <p class="gb-admin-help gb-ux-item-text mb-0">
-                @SiteText.Pick("Pour ajouter une nouvelle photo à la liste, passez par", "To add a new photo to the list, use")
+                @SiteText.Pick("Voici la photo principale. Pour ajouter une nouvelle photo à la liste, ajoutez-la ci-dessous en photo supplémentaire ou passez par", "This is the main photo. To add a new photo to the list, add it below as an extra photo or use")
                 <a asp-page="/Photos/Gestionnaire">@SiteText.Pick("le gestionnaire photo", "the photo manager")</a>.
             </p>
         </div>
@@ -96,6 +105,7 @@
                 </div>
             </fieldset>
         </details>
+        <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor("gb-product-gallery", Model.Extras, Model.Medias, Model.Gallery))" />
     </section>
 
     <section class="gb-admin-card" aria-labelledby="gb-pots-title">
@@ -215,6 +225,7 @@
 
     <div class="gb-ux-savebar">
         <a class="btn btn-outline-secondary" asp-page="/Miels/Index">@SiteText.Pick("Retour à la liste", "Back to the list")</a>
+        <partial name="_PreviewButton" model='$"/Produits/{p.Slug}?gbApercu=1"' />
         <button type="submit" class="btn btn-warning" id="gb-product-save">@SiteText.Pick("Enregistrer", "Save")</button>
     </div>
 </form>

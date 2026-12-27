@@ -35,6 +35,13 @@ public static class PhotoUi
         _ => SiteText.Pick("Brouillon", "Draft")
     };
 
+    public static string State(PhotoState state) => state switch
+    {
+        PhotoState.Online => SiteText.Pick("En ligne", "Online"),
+        PhotoState.Hidden => SiteText.Pick("Masquée", "Hidden"),
+        _ => SiteText.Pick("Brouillon", "Draft")
+    };
+
     public static string Caption(MediaAsset photo) => SiteText.Pick(photo.Caption, photo.CaptionEn);
 
     public static string Alt(MediaAsset photo)

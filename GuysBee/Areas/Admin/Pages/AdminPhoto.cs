@@ -8,6 +8,9 @@ namespace GuysBee.Areas.Admin.Pages;
 /// <summary>Choix d'une photo dans un formulaire : un envoi l'emporte sur la photo cochée dans la liste.</summary>
 public record PhotoChoice(string Id, int? Current, IReadOnlyList<MediaAsset> Photos);
 
+/// <summary>Photos supplémentaires d'une fiche. <see cref="Input"/> rétablit la saisie quand la page est réaffichée après une erreur.</summary>
+public record GalleryEditor(string Id, IReadOnlyList<MediaAsset> Current, IReadOnlyList<MediaAsset> Library, GalleryInput? Input = null);
+
 public static class AdminPhoto
 {
     public static async Task<List<MediaAsset>> LibraryAsync(AppDbContext db) =>

@@ -52,9 +52,9 @@
                         {
                             <p class="gb-sponsorship-ribbon">@(english ? "Most popular" : "La plus choisie")</p>
                         }
-                        @if (plan.Media is { } media)
+                        @if (Model.Photos[plan.Id] is { Count: > 0 } photos)
                         {
-                            <img class="gb-sponsorship-media" src="@MediaUrls.Src(media, 800)" srcset="@MediaUrls.SrcSet(media)" sizes="(min-width: 900px) 33vw, 100vw" alt="@MediaUrls.Alt(media)" loading="lazy" width="800" height="500" />
+                            <partial name="_Photos" model="@(new PhotoSet(photos, "(min-width: 900px) 33vw, 100vw", "gb-sponsorship-media", Width: 800, Height: 500))" />
                         }
                         <div class="gb-sponsorship-body">
                             <h3>@name</h3>

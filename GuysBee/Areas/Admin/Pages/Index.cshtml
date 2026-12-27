@@ -108,6 +108,11 @@
         @{ var (tip, tipPage, tipAction) = GuysBee.Areas.Admin.Pages.MarketingAdvice.Month(DateTime.Now.Month); }
         <div class="gb-dash-grid">
             <div class="gb-marketing-tip">
+                <h2>@Pick("Prochaine fête", "Next holiday")</h2>
+                <p><strong>@Pick(Model.NextHoliday.Holiday.Name, Model.NextHoliday.Holiday.NameEn)</strong> : @GuysBee.Services.Holidays.DaysText(Model.NextHoliday.Days)</p>
+                <a asp-page="/Carte/Index" asp-route-fete="@Model.NextHoliday.Holiday.Id">@Pick("Préparer mon image de fête", "Prepare my holiday image") →</a>
+            </div>
+            <div class="gb-marketing-tip">
                 <h2>@Pick("Le conseil du mois", "Tip of the month")</h2>
                 <p>@tip</p>
                 <a asp-page="@tipPage">@tipAction →</a>
@@ -196,7 +201,7 @@
                         </li>
                     }
                 </ul>
-                <a class="gb-dashboard-more" asp-page="/Photos/Index" asp-route-filter="publiee" asp-fragment="photoList">@Pick("Voir les photos publiées", "View published photos") (@Model.PublishedPhotos)</a>
+                <a class="gb-dashboard-more" asp-page="/Photos/Index" asp-route-filter="publiee" asp-fragment="photoList">@Pick("Voir les photos en ligne", "View online photos") (@Model.OnlinePhotos)</a>
             </details>
             <details class="gb-panel gb-dashboard-fold" data-gb-reveal>
                 <summary>@Pick("État de la boutique", "Shop status") <span class="gb-dashboard-badge">@shopStatus</span></summary>

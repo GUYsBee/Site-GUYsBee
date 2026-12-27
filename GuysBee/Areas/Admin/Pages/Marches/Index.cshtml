@@ -64,10 +64,12 @@
         <label class="form-label" for="new-map">@SiteText.Pick("Lien Google Maps du lieu", "Google Maps link")</label>
         <input id="new-map" name="mapUrl" type="url" class="form-control mb-2" maxlength="500" placeholder="https://maps.app.goo.gl/..." />
         <p class="gb-admin-help"><a href="https://www.google.com/maps" target="_blank" rel="noopener">@SiteText.Pick("Ouvrir Google Maps", "Open Google Maps")</a> — @SiteText.Pick("Cherchez le lieu, cliquez sur « Partager », puis sur « Copier le lien » et collez-le ici.", "Find the location, select ‘Share’, then ‘Copy link’, and paste it here.")</p>
-        <label class="form-label" for="new-photo">@SiteText.Pick("Photo (JPG, PNG ou WebP)", "Photo (JPG, PNG or WebP)")</label>
+        <label class="form-label" for="new-photo">@SiteText.Pick("Photo principale (JPG, PNG ou WebP)", "Main photo (JPG, PNG or WebP)")</label>
         <input id="new-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
+        <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor("gb-market-gallery-new", [], Model.Photos))" />
         <label class="form-label" for="new-details">@SiteText.Pick("Précisions", "Additional details")</label>
         <textarea id="new-details" name="details" class="form-control mb-2" rows="2"></textarea>
+        <partial name="_PreviewButton" model='"/OuNousTrouver"' />
         <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Ajouter", "Add")</button>
     </form>
         </div>
@@ -83,7 +85,7 @@
 {
     <div class="gb-admin-card">
         <h2>@DaysLabel(e.DaysMask) – @e.Title</h2>
-        <gb-edit-popup id="gb-market-edit-@e.Id" label="@SiteText.Pick("Modifier le rendez-vous", "Edit market event")" heading="@e.Title" form-id="gb-market-form-@e.Id">
+        <gb-edit-popup id="gb-market-edit-@e.Id" preview="/OuNousTrouver" label="@SiteText.Pick("Modifier le rendez-vous", "Edit market event")" heading="@e.Title" form-id="gb-market-form-@e.Id">
         <form id="gb-market-form-@e.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
             <input type="hidden" name="id" value="@e.Id" />
             <label class="form-label" for="t-@e.Id">@SiteText.Pick("Titre", "Title")</label>
@@ -103,8 +105,9 @@
                     <label class="form-check-label" for="rp-@e.Id">@SiteText.Pick("Supprimer la photo", "Remove photo")</label>
                 </div>
             }
-            <label class="form-label" for="ph-@e.Id">@SiteText.Pick("Photo (JPG, PNG ou WebP)", "Photo (JPG, PNG or WebP)")</label>
+            <label class="form-label" for="ph-@e.Id">@SiteText.Pick("Photo principale (JPG, PNG ou WebP)", "Main photo (JPG, PNG or WebP)")</label>
             <input id="ph-@e.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
+            <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor($"gb-market-gallery-{e.Id}", Model.Extras.GetValueOrDefault(e.Id) ?? [], Model.Photos))" />
             <label class="form-label" for="x-@e.Id">@SiteText.Pick("Précisions", "Additional details")</label>
             <textarea id="x-@e.Id" name="details" class="form-control mb-2" rows="2">@e.Details</textarea>
             <div class="form-check mb-2">

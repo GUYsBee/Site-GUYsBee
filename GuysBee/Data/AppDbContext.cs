@@ -13,6 +13,7 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
+    public DbSet<GalleryPhoto> GalleryPhotos => Set<GalleryPhoto>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<SalePoint> SalePoints => Set<SalePoint>();
     public DbSet<MarketEvent> MarketEvents => Set<MarketEvent>();
@@ -37,11 +38,15 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<EmailTemplate> EmailTemplates => Set<EmailTemplate>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
+    public DbSet<LoyaltyGift> LoyaltyGifts => Set<LoyaltyGift>();
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
     public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
     public DbSet<HomeHighlight> HomeHighlights => Set<HomeHighlight>();
     public DbSet<Testimonial> Testimonials => Set<Testimonial>();
     public DbSet<SeasonalMessage> SeasonalMessages => Set<SeasonalMessage>();
+    public DbSet<AccountingEntry> AccountingEntries => Set<AccountingEntry>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -81,6 +86,9 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
         b.Entity<NewsletterSubscriber>().HasIndex(x => x.Email).IsUnique();
         b.Entity<HomeHighlight>().HasOne(x => x.Media).WithMany().HasForeignKey(x => x.MediaId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<Testimonial>().HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.SetNull);
+        b.Entity<LoyaltyGift>().Property(x => x.MinAmount).HasPrecision(18, 2);
+        b.Entity<LoyaltyGift>().HasOne(x => x.ProductVariant).WithMany().HasForeignKey(x => x.ProductVariantId).OnDelete(DeleteBehavior.SetNull);
+        b.Entity<LoyaltyGift>().HasOne(x => x.Media).WithMany().HasForeignKey(x => x.MediaId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<OrderLine>().Property(x => x.UnitPrice).HasPrecision(18, 2);
         b.Entity<Order>().Property(x => x.ItemsTotal).HasPrecision(18, 2);
         b.Entity<Order>().Property(x => x.ShippingCost).HasPrecision(18, 2);
@@ -88,7 +96,14 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
         b.Entity<ShippingMethod>().Property(x => x.FreeAboveAmount).HasPrecision(18, 2);
         b.Entity<ShippingZone>().Property(x => x.FlatPrice).HasPrecision(18, 2);
         b.Entity<ShippingRate>().Property(x => x.Price).HasPrecision(18, 2);
+        b.Entity<AccountingEntry>().Property(x => x.Amount).HasPrecision(18, 2);
+        b.Entity<Invoice>().Property(x => x.Total).HasPrecision(18, 2);
+        b.Entity<Invoice>().Property(x => x.VatRate).HasPrecision(5, 2);
+        b.Entity<Invoice>().HasIndex(x => new { x.Year, x.Sequence }).IsUnique();
+        b.Entity<InvoiceLine>().Property(x => x.UnitPrice).HasPrecision(18, 2);
 
+        b.Entity<GalleryPhoto>().HasOne(x => x.Media).WithMany().HasForeignKey(x => x.MediaId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<GalleryPhoto>().HasIndex(x => new { x.Owner, x.OwnerId, x.MediaId }).IsUnique();
         b.Entity<Product>().HasOne(x => x.MainMedia).WithMany().HasForeignKey(x => x.MainMediaId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<Product>().HasOne(x => x.Category).WithMany(c => c.Products).HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<Post>().HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.SetNull);

@@ -68,6 +68,7 @@
                     </div>
                 </details>
                 <div class="gb-menu-actions">
+                    <partial name="_PreviewButton" model='"/"' />
                     <button type="submit" id="@(prefix)-submit" class="btn btn-warning">@SiteText.Pick("Ajouter le lien", "Add link")</button>
                 </div>
             </form>
@@ -111,7 +112,7 @@
                                                 <span class="gb-menu-row-target">@SiteText.Pick($"Ouvre : la gamme {c.Name}", $"Opens: the {rangeName} range")</span>
                                             </div>
                                             <div class="gb-menu-row-actions">
-                                                <gb-edit-popup id="gb-menu-range-edit-@c.Id" label="@SiteText.Pick("Modifier", "Edit")" heading="@rangeName" form-id="gb-menu-range-form-@c.Id" button-class="btn btn-outline-dark gb-menu-edit">
+                                                <gb-edit-popup id="gb-menu-range-edit-@c.Id" preview="/" label="@SiteText.Pick("Modifier", "Edit")" heading="@rangeName" form-id="gb-menu-range-form-@c.Id" button-class="btn btn-outline-dark gb-menu-edit">
                                                     <form id="gb-menu-range-form-@c.Id" method="post" asp-page-handler="SaveRange" class="gb-ux-stack">
                                                         <input type="hidden" name="id" value="@c.Id" />
                                                         <div class="gb-menu-field">

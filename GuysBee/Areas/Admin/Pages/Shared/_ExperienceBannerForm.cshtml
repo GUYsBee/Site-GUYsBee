@@ -38,6 +38,7 @@
                 <input id="banner-button-en" asp-for="ButtonLabelEn" class="form-control" lang="en-GB" maxlength="80" />
             </div>
         </details>
+        <partial name="_PreviewButton" model='GuysBee.Areas.Admin.Pages.SitePreview.For((string)ViewContext.RouteData.Values["page"]!)!' />
         <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer le bandeau", "Save banner")</button>
     </form>
 </section>

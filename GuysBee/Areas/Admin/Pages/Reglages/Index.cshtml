@@ -16,5 +16,6 @@
             @if (!string.IsNullOrEmpty(help)) { <div class="gb-admin-help">@help</div> }
         </div>
     }
+    <partial name="_PreviewButton" model='"/Contact"' />
     <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
 </form>

@@ -8,6 +8,7 @@
     ViewData["Title"] = GuysBee.Services.SiteText.IsEnglish
         ? "Beekeeper in Saint-Julien-sur-Bibost"
         : "Apiculteur à Saint-Julien-sur-Bibost";
+    ViewData["HomeTexts"] = Model.HomeTexts;
 }
 
 @section Styles {
@@ -25,6 +26,8 @@
     var blockTitle = GuysBee.Services.SiteText.Pick(block.Title, block.TitleEn);
     var blockBody = GuysBee.Services.SiteText.Pick(block.BodyHtml, block.BodyHtmlEn);
     var blockButton = GuysBee.Services.SiteText.Pick(block.ButtonLabel, block.ButtonLabelEn);
+    var blockContext = GuysBee.Services.HomeLive.Context(block);
+    ViewData["HomeBlock"] = block;
     switch (block.Kind)
     {
         case "Hero":
@@ -44,7 +47,7 @@
             var rangeUrl = string.IsNullOrEmpty(block.ButtonUrl) ? "/Produits" : block.ButtonUrl;
             var rangeSlug = GuysBee.Areas.Admin.Pages.Accueil.IndexModel.SlugOf(rangeUrl);
             const int featuredCount = 5;
-            var productsInRange = Model.Products.Where(x => rangeSlug == null || x.Category?.Slug == rangeSlug).ToList();
+            var productsInRange = Model.Products.Where(x => rangeSlug == null || GuysBee.Data.ProductRanges.IsInRange(x, rangeSlug)).ToList();
             // Une gamme encore vide (ex. « Idées cadeaux ») ne laisse pas de trou sur l'accueil.
             if (productsInRange.Count == 0 && rangeSlug is not null)
             {
@@ -53,10 +56,14 @@
 
             <section class="gb-section gb-section-alt gb-featured">
                 <div class="gb-container">
-                    <div class="gb-featured-heading">
-                        <h2 class="gb-section-title">@blockTitle</h2>
+                    <div class="gb-featured-heading" @Live.Item(blockTitle)>
+                        <h2 class="gb-section-title" @Live.Title(block)>@blockTitle</h2>
                         <a class="gb-btn gb-btn-secondary gb-featured-more" href="@rangeUrl">
-                            @(string.IsNullOrWhiteSpace(blockButton) ? SiteText.Pick("Voir tous les produits", "Browse all products") : blockButton)
+                            @{
+                                var moreLabel = SiteText.Pick("Voir tous les produits", "Browse all products");
+                                var shownButton = string.IsNullOrWhiteSpace(blockButton) ? moreLabel : blockButton;
+                            }
+                            @Live.Wrap(Live.Field($"section:{block.Id}:button", blockContext, SiteText.Pick("Texte du bouton", "Button text"), blockButton, "section.button", block.Id, required: false, max: 60, whenEmpty: moreLabel), shownButton)
                             <partial name="_HomeIcon" model="@("arrow")" />
                         </a>
                     </div>
@@ -92,20 +99,32 @@
         case "Calendrier":
             if (block == monthBlock && Model.CurrentMonth is { } c)
             {
+                var month = c.Id;
+                var monthTitle = GuysBee.Services.SiteText.Pick(c.Title, c.TitleEn);
+                var monthContext = SiteText.Pick("Le mois à la ruche", "This month at the hive");
+                var bees = GuysBee.Services.SiteText.Pick(c.WhatBeesDo, c.WhatBeesDoEn);
+                var keeper = GuysBee.Services.SiteText.Pick(c.WhatBeekeeperDoes, c.WhatBeekeeperDoesEn);
+                var plainBees = GuysBee.Services.PlainParagraphs.Read(bees);
+                var plainKeeper = GuysBee.Services.PlainParagraphs.Read(keeper);
+                var formattedNote = plainBees is null || plainKeeper is null
+                    ? SiteText.Pick("Un texte avec mise en forme se modifie dans « Calendrier de la ruche ».", "Formatted text is edited under ‘Hive calendar’.")
+                    : null;
                 <div class="gb-section gb-container gb-home-discover">
                     <section class="gb-home-month">
-                        <h2 class="gb-section-title">@blockTitle</h2>
-                        <article class="gb-calendar-item gb-calendar-item-current">
+                        <h2 class="gb-section-title" @Live.Item(blockTitle) @Live.Title(block)>@blockTitle</h2>
+                        <article class="gb-calendar-item gb-calendar-item-current gb-month-card" @Live.Item(monthContext, formattedNote)>
                             @if (c.Media is { } photo)
                             {
-                                <img class="gb-calendar-photo" src="@MediaUrls.Src(photo, 800)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 861px) 40vw, 100vw" alt="@MediaUrls.Alt(photo)" loading="lazy" />
+                                <img class="gb-calendar-photo" src="@MediaUrls.Src(photo, 800)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 861px) 25vw, (min-width: 600px) 40vw, 100vw" alt="@MediaUrls.Alt(photo)" loading="lazy" />
                             }
-                            <h3>@GuysBee.Services.SiteText.Pick(c.Title, c.TitleEn)</h3>
-                            <p><strong>@(GuysBee.Services.SiteText.IsEnglish ? "The bees:" : "Les abeilles :")</strong></p>
-                            <div>@GuysBee.Services.RichText.Render(GuysBee.Services.SiteText.Pick(c.WhatBeesDo, c.WhatBeesDoEn))</div>
-                            <p><strong>@(GuysBee.Services.SiteText.IsEnglish ? "The beekeeper:" : "L'apiculteur :")</strong></p>
-                            <div>@GuysBee.Services.RichText.Render(GuysBee.Services.SiteText.Pick(c.WhatBeekeeperDoes, c.WhatBeekeeperDoesEn))</div>
-                            <p><a href="/Calendrier">@(GuysBee.Services.SiteText.IsEnglish ? "See the whole year" : "Voir toute l'année")</a></p>
+                            <div class="gb-month-text">
+                                <h3 @Live.Field($"calendar:{month}:title", monthContext, SiteText.Pick("Titre du mois", "Month title"), monthTitle, "calendar.title", month)>@monthTitle</h3>
+                                <p class="gb-month-label"><strong>@(GuysBee.Services.SiteText.IsEnglish ? "The bees:" : "Les abeilles :")</strong></p>
+                                <div @(plainBees is null ? Microsoft.AspNetCore.Html.HtmlString.Empty : Live.Field($"calendar:{month}:bees", monthContext, SiteText.Pick("Les abeilles", "The bees"), plainBees, "calendar.bees", month, "paragraphs", max: 4000))>@GuysBee.Services.RichText.Render(bees)</div>
+                                <p class="gb-month-label"><strong>@(GuysBee.Services.SiteText.IsEnglish ? "The beekeeper:" : "L'apiculteur :")</strong></p>
+                                <div @(plainKeeper is null ? Microsoft.AspNetCore.Html.HtmlString.Empty : Live.Field($"calendar:{month}:keeper", monthContext, SiteText.Pick("L’apiculteur", "The beekeeper"), plainKeeper, "calendar.keeper", month, "paragraphs", max: 4000))>@GuysBee.Services.RichText.Render(keeper)</div>
+                                <p class="gb-month-more"><a href="/Calendrier">@(GuysBee.Services.SiteText.IsEnglish ? "See the whole year" : "Voir toute l'année")</a></p>
+                            </div>
                         </article>
                     </section>
                     <partial name="_HomeGallery" model="Model.GalleryTeaser" />
@@ -139,7 +158,7 @@
             {
                 <section class="gb-section gb-reviews">
                     <div class="gb-container">
-                        <h2 class="gb-section-title">@blockTitle</h2>
+                        <h2 class="gb-section-title" @Live.Item(blockTitle) @Live.Title(block)>@blockTitle</h2>
                         <partial name="_Testimonials" model="@((IReadOnlyList<GuysBee.Data.Entities.Testimonial>)Model.Testimonials)" />
                     </div>
                 </section>
@@ -151,8 +170,8 @@
             {
                 <section class="gb-section gb-section-alt gb-news">
                     <div class="gb-container">
-                        <div class="gb-featured-heading">
-                            <h2 class="gb-section-title">@blockTitle</h2>
+                        <div class="gb-featured-heading" @Live.Item(blockTitle)>
+                            <h2 class="gb-section-title" @Live.Title(block)>@blockTitle</h2>
                             <a class="gb-btn gb-btn-secondary" href="/Actualites">@SiteText.Pick("Toutes les actualités", "All news") <partial name="_HomeIcon" model="@("arrow")" /></a>
                         </div>
                         <partial name="_NewsCards" model="@((IReadOnlyList<GuysBee.Data.Entities.Post>)Model.News)" />
@@ -169,10 +188,18 @@
             break;
 
         default:
+            var plainBody = GuysBee.Services.PlainParagraphs.Read(blockBody);
             <section class="gb-section">
-                <div class="gb-container gb-prose">
-                    <h2>@blockTitle</h2>
-                    @Html.Raw(blockBody)
+                <div class="gb-container gb-prose" @Live.Item(blockTitle, plainBody is null ? SiteText.Pick("Ce texte a une mise en forme : modifiez-le avec « Modifier le bloc ».", "This text is formatted: change it with ‘Edit block’.") : null)>
+                    <h2 @Live.Title(block)>@blockTitle</h2>
+                    @if (Live.Active && plainBody is not null)
+                    {
+                        <div @Live.Field($"section:{block.Id}:body", blockContext, SiteText.Pick("Texte", "Text"), plainBody, "section.body", block.Id, "paragraphs", max: 4000)>@Html.Raw(blockBody)</div>
+                    }
+                    else
+                    {
+                        @Html.Raw(blockBody)
+                    }
                 </div>
             </section>
             break;
@@ -186,6 +213,7 @@
     </div>
 }
 </div>
+@Live.Script()
 
 @section Scripts {
     <script src="~/js/accueil-motion.js" asp-append-version="true" defer></script>

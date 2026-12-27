@@ -24,7 +24,7 @@ public class IndexModel : PageModel
         Photos = await _db.MediaAssets.AsNoTracking().Where(m => ids.Contains(m.Id)).ToDictionaryAsync(m => m.Id);
     }
 
-    public async Task<IActionResult> OnPostSaveStockAsync(List<PotInput> pots)
+    public async Task<IActionResult> OnPostSaveStockAsync(List<PotInput> pots, List<GiftInput> gifts)
     {
         var ids = pots.Select(p => p.Id).ToList();
         var variants = await _db.ProductVariants.Include(v => v.Product)
@@ -42,10 +42,17 @@ public class IndexModel : PageModel
             if (input.Price != input.OriginalPrice) v.Price = price;
             if (input.Stock != input.OriginalStock) v.Stock = stock;
         }
+        var toggled = gifts.Where(g => g.Selected != g.Original).ToDictionary(g => g.ProductId, g => g.Selected);
+        var toggledIds = toggled.Keys.ToList();
+        foreach (var product in await _db.Products.Where(p => toggledIds.Contains(p.Id)).ToListAsync())
+        {
+            product.IsGiftIdea = toggled[product.Id];
+            product.UpdatedUtc = DateTime.UtcNow;
+        }
         var changed = await _db.SaveChangesAsync();
         TempData["Message"] = changed == 0
             ? SiteText.Pick("Aucun changement à enregistrer.", "Nothing to save.")
-            : SiteText.Pick("Prix et stocks enregistrés.", "Prices and stock saved.");
+            : SiteText.Pick("Changements enregistrés.", "Changes saved.");
         return RedirectToPage();
     }
 }

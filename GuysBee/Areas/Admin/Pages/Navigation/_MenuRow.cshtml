@@ -26,7 +26,7 @@
         </div>
 
         <div class="gb-menu-row-actions">
-            <gb-edit-popup id="gb-menu-edit-@m.Id" label="@SiteText.Pick("Modifier", "Edit")" heading="@menuLabel" form-id="gb-menu-form-@m.Id" button-class="btn btn-outline-dark gb-menu-edit">
+            <gb-edit-popup id="gb-menu-edit-@m.Id" preview="/" label="@SiteText.Pick("Modifier", "Edit")" heading="@menuLabel" form-id="gb-menu-form-@m.Id" button-class="btn btn-outline-dark gb-menu-edit">
                 <form id="gb-menu-form-@m.Id" method="post" asp-page-handler="Save" class="gb-ux-stack">
                     <input type="hidden" name="id" value="@m.Id" />
 

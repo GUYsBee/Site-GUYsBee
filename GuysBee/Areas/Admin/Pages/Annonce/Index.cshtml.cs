@@ -62,6 +62,7 @@ public class IndexModel : PageModel
         (season.StartDay, season.StartMonth, season.EndDay, season.EndMonth) = (startDay, startMonth, endDay, endMonth);
         season.IsActive = isActive;
         await _db.SaveChangesAsync();
+        HttpContext.Items[DraftRender.SeasonKey] = season;
         TempData["Message"] = SiteText.Pick("Bandeau de saison enregistré.", "Seasonal banner saved.");
         return RedirectToPage();
     }

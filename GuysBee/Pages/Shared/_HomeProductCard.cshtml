@@ -7,14 +7,19 @@
     var minPrice = Model.Variants.Where(v => v.IsActive).Select(v => (decimal?)v.EffectivePrice(now)).Min();
     var onPromo = Model.Variants.Any(v => v.IsActive && v.IsOnPromo(now));
     var badge = ProductBadges.For(Model);
+    var description = SiteText.Pick(Model.ShortDescription, Model.ShortDescriptionEn);
+    var pots = Live.Active
+        ? Model.Variants.Where(v => v.IsActive).OrderBy(v => v.Price).Select(v => Live.Variant(v, name)).ToList()
+        : new();
 }
-<article class="gb-card gb-card-product">
+<article class="gb-card gb-card-product" @Live.Item(name) @Live.More(pots.SelectMany(keys => keys).ToArray())>
     <div class="gb-card-media">
         @if (badge is not null)
         {
             <span class="gb-badge gb-badge-over @badge.Css">@badge.Label</span>
         }
-        @if (Model.MainMedia is { Status: MediaStatus.Published, Kind: MediaKind.Image } photo)
+        @* Une photo choisie pour un produit s'affiche même en brouillon ; seule « Masquée » la retire. *@
+        @if (Model.MainMedia is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image } photo)
         {
             <img src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)"
                  sizes="(min-width: 1100px) 19vw, (min-width: 700px) 31vw, 48vw" alt="@MediaUrls.Alt(photo)"
@@ -27,12 +32,12 @@
     </div>
     <div class="gb-featured-details">
         <h3 class="gb-card-title">
-            <a href="/Produits/@Model.Slug">@name<span class="gb-card-arrow"><partial name="_HomeIcon" model="@("arrow")" /></span></a>
+            <a href="/Produits/@Model.Slug">@Live.Wrap(Live.Field($"product:{Model.Id}", name, SiteText.Pick("Nom du produit", "Product name"), name, "product", Model.Id, max: 80), name)<span class="gb-card-arrow"><partial name="_HomeIcon" model="@("arrow")" /></span></a>
         </h3>
-        <p class="gb-card-text">@SiteText.Pick(Model.ShortDescription, Model.ShortDescriptionEn)</p>
+        <p class="gb-card-text" @Live.Field($"product:{Model.Id}:description", name, SiteText.Pick("Description courte", "Short description"), description, "product.description", Model.Id, "multiline", max: 600)>@description</p>
         @if (minPrice is { } price)
         {
-            <p class="gb-price">@(SiteText.IsEnglish ? "From" : "À partir de") @price.ToString("0.00") €</p>
+            <p class="gb-price">@(SiteText.IsEnglish ? "From" : "À partir de") @Live.Wrap(Live.Min(pots.Select(keys => keys.ElementAtOrDefault(1)).ToArray()), price.ToString("0.00")) €</p>
         }
         @if (onPromo)
         {

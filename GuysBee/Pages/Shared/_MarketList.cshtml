@@ -8,16 +8,20 @@
     @foreach (var o in Model)
     {
         var m = o.Market;
-        <li class="gb-week-card">
+        var hours = SiteText.Pick("Horaires", "Opening hours");
+        var place = SiteText.Pick("Lieu", "Place");
+        <li class="gb-week-card" @Live.Item(m.Title) @Live.More(
+                string.IsNullOrWhiteSpace(m.Hours) ? Live.Hidden($"market:{m.Id}:hours", m.Title, hours, m.Hours, "market.hours", m.Id, required: false, max: 100) : null,
+                string.IsNullOrWhiteSpace(m.Place) ? Live.Hidden($"market:{m.Id}:place", m.Title, place, m.Place, "market.place", m.Id, required: false) : null)>
             <time class="gb-week-date" datetime="@o.Date.ToString("yyyy-MM-dd")">
                 <span class="gb-week-day">@MarketSchedule.DayLabel(o.Date, now)</span>
                 <span class="gb-week-number">@o.Date.Day</span>
                 <span class="gb-week-month">@o.Date.ToString("MMM", culture)</span>
             </time>
             <div class="gb-week-info">
-                <strong class="gb-week-name">@m.Title</strong>
-                @if (!string.IsNullOrWhiteSpace(m.Hours)) { <span>@m.Hours</span> }
-                @if (!string.IsNullOrWhiteSpace(m.Place)) { <span class="gb-week-place">@m.Place</span> }
+                <strong class="gb-week-name" @Live.Field($"market:{m.Id}:title", m.Title, SiteText.Pick("Nom du marché", "Market name"), m.Title, "market.title", m.Id)>@m.Title</strong>
+                @if (!string.IsNullOrWhiteSpace(m.Hours)) { <span @Live.Field($"market:{m.Id}:hours", m.Title, hours, m.Hours, "market.hours", m.Id, required: false, max: 100)>@m.Hours</span> }
+                @if (!string.IsNullOrWhiteSpace(m.Place)) { <span class="gb-week-place" @Live.Field($"market:{m.Id}:place", m.Title, place, m.Place, "market.place", m.Id, required: false)>@m.Place</span> }
                 @if (MapLinks.Clean(m.MapUrl) is { } map)
                 {
                     <a class="gb-week-route" href="@map" target="_blank" rel="noopener">@SiteText.Pick("Itinéraire", "Directions")<span class="gb-visually-hidden"> : @m.Title</span></a>

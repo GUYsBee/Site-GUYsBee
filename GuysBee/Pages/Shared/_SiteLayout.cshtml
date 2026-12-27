@@ -19,13 +19,31 @@
     {
         brandHtml = System.Net.WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(Setting("site.brandName")) ? "GUY's Bee" : Setting("site.brandName"));
     }
-    var announcement = GuysBee.Services.AnnouncementResolver.Resolve(s, Context.Request.Path.Value ?? "/", DateTime.Now)
+    var today = DateOnly.FromDateTime(DateTime.Now);
+    var holiday = GuysBee.Services.SiteHoliday.Read(Setting(GuysBee.Services.SiteHoliday.Key)) is { } published && published.IsActive(today) ? published : null;
+    // Aperçu d'un bandeau de saison : montré même hors de sa période.
+    var draftSeason = Context.Items[GuysBee.Services.DraftRender.SeasonKey] as GuysBee.Data.Entities.SeasonalMessage;
+    // Aperçu d'un thème de fête, réservé à l'administrateur (page « Thème du site »).
+    var previewedTheme = Context.Request.Query["apercuTheme"].ToString();
+    var isThemePreview = previewedTheme.Length > 0 && User.IsInRole(GuysBee.Services.DbInitializer.AdminRole);
+    if (isThemePreview)
+    {
+        holiday = GuysBee.Services.HolidayStore.Preview(s, previewedTheme,
+            Context.Request.Query.TryGetValue("apercuBandeau", out var typed) ? typed.ToString() : null);
+    }
+    var announcement = isThemePreview && holiday?.Announcement() is { } previewed
+        ? previewed with { Closable = false, Version = "apercu" }
+        : draftSeason is not null
+        ? GuysBee.Services.AnnouncementResolver.Seasonal([draftSeason], new DateTime(2028, draftSeason.StartMonth, draftSeason.StartDay))
+        : GuysBee.Services.AnnouncementResolver.Resolve(s, Context.Request.Path.Value ?? "/", DateTime.Now)
+        ?? holiday?.Announcement()
         ?? GuysBee.Services.AnnouncementResolver.Seasonal(await Db.SeasonalMessages.AsNoTracking().Where(m => m.IsActive).ToListAsync(), DateTime.Now);
     var ogImage = ViewData["OgImage"] as string ?? logoUrl;
     var facebook = TextTools.IsWebAddress(Setting("social.facebook")) ? Setting("social.facebook").Trim() : null;
     var shopOn = GuysBee.Services.Shop.ShopKeys.IsOn(s, GuysBee.Services.Shop.ShopKeys.Enabled);
     var accountsOn = shopOn && GuysBee.Services.Shop.ShopKeys.IsOn(s, GuysBee.Services.Shop.ShopKeys.AccountsEnabled);
-    var newsletter = NewsletterConfig.From(s, includeMarketingIdea: true);
+    var newsletter = NewsletterConfig.From(s, includeMarketingIdea: true,
+        MarketingPreview.Read(Context, MarketingIdea.Newsletter));
     var fontTitle = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TitleKey));
     var fontText = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TextKey));
     var fontBrand = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.BrandKey));
@@ -66,8 +84,15 @@
     <link rel="stylesheet" href="~/css/guysbee-community.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/guysbee-marketing.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/marketing-ideas.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/photos.css" asp-append-version="true" />
+    @if (holiday is not null)
+    {
+        <style>
+            body.theme-modern.gb-body.gb-holiday { @Html.Raw(holiday.CssVariables()) }
+        </style>
+    }
 </head>
-<body class="gb-body theme-modern @(fontTitle is null ? "gb-default-display" : null)">
+<body class="gb-body theme-modern @(fontTitle is null ? "gb-default-display" : null) @(holiday is null ? null : "gb-holiday")">
     <a class="gb-skip" href="#contenu">@GuysBee.Services.SiteText.T("SkipContent")</a>
     @if (!string.IsNullOrWhiteSpace(banner))
     {
@@ -115,16 +140,22 @@
         @if (newsletter.Enabled && ViewData["HideFooterNewsletter"] is not true)
         {
             <section class="gb-container gb-newsletter" aria-labelledby="gb-newsletter-title">
-                <div>
-                    <h2 id="gb-newsletter-title" class="gb-footer-title">@SiteText.Pick(newsletter.Title, newsletter.TitleEn)</h2>
-                    <p>@SiteText.Pick(newsletter.Text, newsletter.TextEn)</p>
+                <div class="gb-footer-newsletter-intro">
+                    <span class="gb-footer-newsletter-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
+                    </span>
+                    <div>
+                        <h2 id="gb-newsletter-title" class="gb-footer-title">@SiteText.Pick(newsletter.Title, newsletter.TitleEn)</h2>
+                        <p>@SiteText.Pick(newsletter.Text, newsletter.TextEn)</p>
+                    </div>
                 </div>
-                <partial name="_NewsletterForm" model="newsletter" />
+                <partial name="_NewsletterForm" model="newsletter"
+                         view-data='@new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["CompactNewsletter"] = true }' />
             </section>
         }
         <div class="gb-container gb-footer-inner">
             <div>
-                <p class="gb-footer-title">GUY's Bee</p>
+                <p class="gb-footer-title gb-footer-brand">GUY's Bee</p>
                 <p>@Setting("business.postalCode") @Setting("business.city")</p>
                 @if (!string.IsNullOrWhiteSpace(Setting("business.phone")))
                 {
@@ -132,7 +163,7 @@
                 }
                 <p><a href="mailto:@Setting("business.email")">@Setting("business.email")</a></p>
             </div>
-            <div>
+            <div class="gb-footer-social">
                 <p class="gb-footer-title">@SiteText.T("FollowHive")</p>
                 <p><a href="https://www.instagram.com/@Setting("social.instagram")" rel="noopener" target="_blank">Instagram</a></p>
                 @if (facebook is not null)
@@ -145,24 +176,13 @@
                 <vc:menu footer="true" />
             </nav>
         </div>
-        @if (shopOn)
-        {
-            <section class="gb-container gb-footer-commerce" aria-labelledby="gb-footer-commerce-title">
-                <h2 id="gb-footer-commerce-title" class="gb-footer-title">@SiteText.Pick("Votre commande", "Your order")</h2>
-                <div class="gb-footer-commerce-grid">
-                    <a class="gb-footer-service" href="/p/cgv">
-                        <strong>@SiteText.Pick("Livraison", "Delivery")</strong>
-                        <span>@SiteText.Pick("Modes, délais et frais selon votre choix.", "Delivery methods, lead times and costs.")</span>
-                    </a>
-                    <a class="gb-footer-service" href="/p/cgv">
-                        <strong>@SiteText.Pick("Retours & remboursement", "Returns & refunds")</strong>
-                        <span>@SiteText.Pick("Conditions de rétractation et modalités de retour.", "Cancellation conditions and return arrangements.")</span>
-                    </a>
-                    <a class="gb-footer-service" href="/p/cgv">
-                        <strong>@SiteText.Pick("Paiement sécurisé", "Secure payment")</strong>
-                        <span>@SiteText.Pick("PayPal ou carte bancaire via PayPal.", "PayPal or bank card through PayPal.")</span>
-                    </a>
-                </div>
+        <div class="gb-container gb-footer-bottom">
+            @if (shopOn)
+            {
+                <section class="gb-footer-commerce" aria-labelledby="gb-footer-commerce-title">
+                    <h2 id="gb-footer-commerce-title" class="gb-footer-title">@SiteText.Pick("Votre commande", "Your order")</h2>
+                    <a class="gb-footer-service" href="/p/cgv">@SiteText.Pick("Livraison, retours et paiement", "Delivery, returns and payment")</a>
+                </section>
                 <div class="gb-footer-payments">
                     <span class="gb-footer-payments-label">@SiteText.Pick("Moyens de paiement", "Payment methods")</span>
                     <ul class="gb-payment-logos" aria-label="@SiteText.Pick("Moyens de paiement acceptés", "Accepted payment methods")">
@@ -171,9 +191,9 @@
                         <li><span class="gb-payment-logo gb-payment-mastercard" role="img" aria-label="Mastercard"><span aria-hidden="true">Mastercard</span></span></li>
                     </ul>
                 </div>
-            </section>
-        }
-        <p class="gb-footer-note">&copy; 2026 GUY's Bee</p>
+            }
+            <p class="gb-footer-note">&copy; 2026 GUY's Bee</p>
+        </div>
     </footer>
 
     <script src="~/js/site-public.js" asp-append-version="true"></script>

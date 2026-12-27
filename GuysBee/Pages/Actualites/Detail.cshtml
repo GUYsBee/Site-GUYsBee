@@ -6,20 +6,24 @@
     var title = SiteText.Pick(post.Title, post.TitleEn);
     ViewData["Title"] = title;
     ViewData["Description"] = SiteText.Pick(post.Summary, post.SummaryEn);
-    if (post.CoverMedia is { } share)
+    if (Model.Photos.Count > 0)
     {
-        ViewData["OgImage"] = MediaUrls.Src(share, 1200);
+        ViewData["OgImage"] = MediaUrls.Src(Model.Photos[0].BaseName, 1200);
     }
     var culture = System.Globalization.CultureInfo.GetCultureInfo(SiteText.IsEnglish ? "en-GB" : "fr-FR");
 }
 <article class="gb-section gb-article">
     <div class="gb-container gb-prose">
+        @if (Model.IsDraft)
+        {
+            <partial name="_DraftNotice" />
+        }
         <p class="gb-breadcrumb"><a href="/Actualites">&larr; @SiteText.Pick("Toutes les actualités", "All news")</a></p>
         <h1>@title</h1>
         <p class="gb-article-date"><time datetime="@post.PublishedUtc.ToString("yyyy-MM-dd")">@post.PublishedUtc.ToLocalTime().ToString("d MMMM yyyy", culture)</time></p>
-        @if (post.CoverMedia is { } photo)
+        @if (Model.Photos.Count > 0)
         {
-            <img class="gb-article-cover" src="@MediaUrls.Src(photo, 1200)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 861px) 760px, 100vw" alt="@MediaUrls.Alt(photo)" />
+            <partial name="_Photos" model="@(new PhotoSet(Model.Photos, "(min-width: 861px) 760px, 100vw", "gb-article-cover", SrcWidth: 1200, Lazy: false))" />
         }
         @RichText.Render(SiteText.Pick(post.Body, post.BodyEn))
         <p class="gb-article-actions">

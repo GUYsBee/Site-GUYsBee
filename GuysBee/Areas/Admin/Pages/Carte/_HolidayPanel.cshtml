@@ -1,0 +1,61 @@
+@model GuysBee.Areas.Admin.Pages.Carte.IndexModel
+@* Affiché seulement quand une ambiance de fête est choisie (admin-carte-holidays.js). *@
+
+<div class="gb-admin-card gb-carte-holiday" data-gb-holiday hidden>
+    <h2 data-gb-holiday-title></h2>
+    <p class="gb-admin-help" data-gb-holiday-when></p>
+
+    <details class="gb-carte-details" open>
+        <summary>@Pick("Textes prêts", "Ready-made text")</summary>
+        @foreach (var (key, label) in new[] { ("headline", Pick("Titre", "Headline")), ("tagline", Pick("Phrase d’accroche", "Tagline")), ("banner", Pick("Bandeau d’annonce", "Announcement banner")), ("invitation", Pick("Message du bas", "Closing message")) })
+        {
+            <label class="form-label" for="gbHolidayText-@key">@label</label>
+            <select id="gbHolidayText-@key" class="form-select mb-2" data-gb-holiday-proposal="@key"></select>
+        }
+        <p class="gb-admin-help mb-0">@Pick("Vous pouvez ensuite retoucher chaque texte.", "You can then edit each text.")</p>
+    </details>
+
+    @if (Model.Products.Count > 0)
+    {
+        <details class="gb-carte-details">
+            <summary>@Pick("Idées cadeaux à mettre en avant", "Gift ideas to highlight")</summary>
+            <p class="gb-admin-help">@Pick("Les produits cochés sont entourés et reçoivent l’étiquette ci-dessous.", "Ticked products are outlined and get the label below.")</p>
+            @foreach (var product in Model.Products)
+            {
+                <label class="form-check">
+                    <input class="form-check-input" type="checkbox" data-gb-carte-gift="@product.Id" />
+                    <span class="form-check-label">@product.Name</span>
+                </label>
+            }
+            <label class="form-label mt-2" for="gbHolidayGiftLabel">@Pick("Texte de l’étiquette", "Label text")</label>
+            <input id="gbHolidayGiftLabel" class="form-control" maxlength="20" data-gb-design="giftLabel" />
+        </details>
+    }
+
+    <details class="gb-carte-details">
+        <summary>@Pick("Afficher aussi sur le site", "Also show on the website")</summary>
+        <p class="gb-admin-help">@Pick("Le site prend les couleurs de cette fête et affiche le bandeau d’annonce, puis revient à la normale.", "The website takes these holiday colours and shows the banner, then goes back to normal.")</p>
+        <p class="gb-carte-site-status" data-gb-holiday-site></p>
+        <div class="gb-carte-dates">
+            <div>
+                <label class="form-label" for="gbHolidayStart">@Pick("Du", "From")</label>
+                <input id="gbHolidayStart" type="date" class="form-control" data-gb-holiday-start />
+            </div>
+            <div>
+                <label class="form-label" for="gbHolidayEnd">@Pick("Au", "To")</label>
+                <input id="gbHolidayEnd" type="date" class="form-control" data-gb-holiday-end />
+            </div>
+        </div>
+        <div class="gb-carte-actions mt-2">
+            <button type="button" class="btn btn-warning btn-sm" data-gb-holiday-publish>@Pick("Afficher sur le site", "Show on the website")</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" data-gb-holiday-unpublish hidden>@Pick("Retirer du site", "Remove from the website")</button>
+        </div>
+        <p class="gb-admin-help mt-2 mb-0">@Pick("Une annonce en cours dans « Annonce du site » reste prioritaire sur ce bandeau.", "An active site announcement takes priority over this banner.") <a asp-area="Admin" asp-page="/Theme/Index">@Pick("Voir l’aperçu dans « Thème du site »", "Preview it under ‘Website theme’")</a></p>
+    </details>
+
+    <p class="gb-carte-save-status" role="status" data-gb-holiday-status></p>
+    <div class="gb-carte-actions">
+        <button type="button" class="btn btn-link btn-sm" data-gb-holiday-reset>@Pick("Revenir aux réglages proposés", "Back to suggested settings")</button>
+        <button type="button" class="btn btn-link btn-sm text-danger" data-gb-holiday-delete hidden>@Pick("Supprimer cette fête", "Delete this holiday")</button>
+    </div>
+</div>

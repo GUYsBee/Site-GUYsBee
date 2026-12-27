@@ -23,12 +23,13 @@
     {
         <article class="gb-admin-card">
             <h3 class="h5">@SiteText.Pick(workshop.Name, workshop.NameEn) @if (workshop.IsFamilyFriendly) { <span class="badge text-bg-warning">@SiteText.Pick("en famille", "family")</span> } @if (!workshop.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h3>
-            <gb-edit-popup id="gb-workshop-edit-@workshop.Id" label="@SiteText.Pick("Modifier l’animation", "Edit workshop")" heading="@SiteText.Pick(workshop.Name, workshop.NameEn)" form-id="gb-workshop-form-@workshop.Id" submit-label="@SiteText.Pick("Enregistrer l’animation", "Save workshop")">
+            <gb-edit-popup id="gb-workshop-edit-@workshop.Id" preview="/Animations" label="@SiteText.Pick("Modifier l’animation", "Edit workshop")" heading="@SiteText.Pick(workshop.Name, workshop.NameEn)" form-id="gb-workshop-form-@workshop.Id" submit-label="@SiteText.Pick("Enregistrer l’animation", "Save workshop")">
             <form id="gb-workshop-form-@workshop.Id" method="post" asp-page-handler="SaveWorkshop" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="@workshop.Id" />
                 @if (workshop.Media is { } media) { <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(media, 480)" alt="@SiteText.Pick("Photo de l’animation", "Workshop photo")" /><div class="form-check mb-2"><input id="rm-@workshop.Id" name="removePhoto" value="true" class="form-check-input" type="checkbox" /><label class="form-check-label" for="rm-@workshop.Id">@SiteText.Pick("Retirer la photo", "Remove photo")</label></div> }
-                <label class="form-label" for="photo-@workshop.Id">@SiteText.Pick("Photo (facultatif)", "Photo (optional)")</label>
+                <label class="form-label" for="photo-@workshop.Id">@SiteText.Pick("Photo principale (facultatif)", "Main photo (optional)")</label>
                 <input id="photo-@workshop.Id" class="form-control mb-2" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+                <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor($"gb-workshop-gallery-{workshop.Id}", Model.Extras.GetValueOrDefault(workshop.Id) ?? [], Model.Photos))" />
                 <label class="form-label" for="price-@workshop.Id">@SiteText.Pick("Tarif par personne (€)", "Price per person (€)")</label><input id="price-@workshop.Id" class="form-control mb-2" name="price" value="@workshop.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" required />
                 <fieldset class="mb-3">
                     <legend class="h6">@SiteText.Pick("L’animation", "The workshop")</legend>
@@ -61,6 +62,7 @@
                 <div class="row g-2 mb-2"><div class="col"><label class="form-label" for="dur-@workshop.Id">@SiteText.Pick("Durée (min)", "Duration (min)")</label><input id="dur-@workshop.Id" class="form-control" name="durationMinutes" type="number" min="15" value="60" required /></div><div class="col"><label class="form-label" for="cap-@workshop.Id">@SiteText.Pick("Places", "Places")</label><input id="cap-@workshop.Id" class="form-control" name="capacity" type="number" min="1" value="8" required /></div></div>
                 <label class="form-label" for="loc-@workshop.Id">@SiteText.Pick("Lieu (facultatif)", "Location (optional)")</label><input id="loc-@workshop.Id" class="form-control mb-2" name="location" />
                 <label class="form-label" for="spec-@workshop.Id">@SiteText.Pick("Précision pour cette date", "Details for this session")</label><input id="spec-@workshop.Id" class="form-control mb-2" name="specificConditions" placeholder="@SiteText.Pick("Ex. Combinaison fournie, matériel recommandé", "E.g. suit provided, equipment to bring")" />
+                <partial name="_PreviewButton" model='"/Animations"' />
                 <button type="submit" class="btn btn-outline-dark">@SiteText.Pick("Ajouter le créneau", "Add session")</button>
             </form>
             </details>

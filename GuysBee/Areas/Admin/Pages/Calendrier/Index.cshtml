@@ -20,7 +20,7 @@
     var monthName = IndexModel.MonthName(e.Month);
     <div class="gb-admin-card @(e.Month == DateTime.Now.Month ? "gb-current-card" : "")">
         <h2>@monthName@(e.Month == DateTime.Now.Month ? SiteText.Pick(" (mois en cours)", " (current month)") : "")</h2>
-        <gb-edit-popup id="gb-calendar-edit-@e.Id" label="@SiteText.Pick("Modifier le mois", "Edit month")" heading="@monthName" form-id="gb-calendar-form-@e.Id">
+        <gb-edit-popup id="gb-calendar-edit-@e.Id" preview="/Calendrier" label="@SiteText.Pick("Modifier le mois", "Edit month")" heading="@monthName" form-id="gb-calendar-form-@e.Id">
                 <form id="gb-calendar-form-@e.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                     <input type="hidden" name="id" value="@e.Id" />
                     @if (e.Media is { } photo)

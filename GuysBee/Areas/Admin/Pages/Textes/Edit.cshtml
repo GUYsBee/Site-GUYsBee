@@ -2,6 +2,8 @@
 @model GuysBee.Areas.Admin.Pages.Textes.EditModel
 @{
     ViewData["Title"] = Pick("Modifier une page", "Edit a page");
+    var previewUrl = Model.PublicUrl + "?gbApercu=1";
+    ViewData["PreviewUrl"] = previewUrl;
 }
 <header class="gb-admin-section-head">
     <a class="gb-admin-back" asp-page="Index">&larr; @Pick("Textes du site", "Website text")</a>
@@ -83,9 +85,10 @@
         </div>
     </section>
     <div class="gb-admin-editor-actions">
+        <partial name="_PreviewButton" model="previewUrl" />
         <button type="submit" class="btn btn-warning">@Pick("Enregistrer", "Save")</button>
         <a class="btn btn-outline-dark" asp-page="Index">@Pick("Annuler", "Cancel")</a>
-        <a class="btn btn-outline-secondary" href="@Model.PublicUrl" target="_blank" rel="noopener">@Pick("Voir la page sur le site", "View page on the website") <span aria-hidden="true">&#8599;</span></a>
+        <a class="btn btn-outline-secondary" href="@previewUrl" target="_blank" rel="noopener">@Pick("Voir la page sur le site", "View page on the website") <span aria-hidden="true">&#8599;</span></a>
     </div>
 </form>
 

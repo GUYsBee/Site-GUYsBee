@@ -1,0 +1,19 @@
+@* Champs de la retouche en direct, communs à la carte à partager et à la page d’accueil. Modèle : libellé du bouton d’enregistrement. *@
+@model string
+<div class="gb-carte-editor" role="group" aria-labelledby="gbCarteEditorTitle" data-gb-carte-editor hidden>
+    <h2 id="gbCarteEditorTitle" data-gb-carte-editor-title></h2>
+    <div data-gb-carte-editor-fields></div>
+    <div class="gb-carte-actions">
+        <button type="button" class="btn btn-warning" data-gb-carte-editor-done>@Pick("Terminé", "Done")</button>
+        <button type="button" class="btn btn-outline-dark" data-gb-carte-editor-cancel>@Pick("Annuler", "Cancel")</button>
+    </div>
+</div>
+<div class="gb-carte-changes" data-gb-carte-changes hidden>
+    <h2>@Pick("Pas encore sur le site", "Not on the site yet")</h2>
+    <ul data-gb-carte-change-list></ul>
+    <div class="gb-carte-actions">
+        <button type="button" class="btn btn-warning" data-gb-carte-save>@Model</button>
+        <button type="button" class="btn btn-outline-dark" data-gb-carte-revert>@Pick("Annuler ces changements", "Undo these changes")</button>
+    </div>
+</div>
+<p class="gb-carte-save-status" role="status" data-gb-carte-save-status></p>

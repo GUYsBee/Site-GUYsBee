@@ -32,7 +32,7 @@
                 <text>@Pick($" · s’arrête quand il reste {stop} pot(s)", $" · stops when {stop} jar(s) remain")</text>
             }
         </p>
-        <gb-edit-popup id="gb-promo-edit-@v.Id" label="@Pick("Modifier l’offre", "Edit offer")" heading="@heading" form-id="gb-promo-form-@v.Id">
+        <gb-edit-popup id="gb-promo-edit-@v.Id" preview="/Promotions" label="@Pick("Modifier l’offre", "Edit offer")" heading="@heading" form-id="gb-promo-form-@v.Id">
             <form id="gb-promo-form-@v.Id" method="post" asp-page-handler="Save">
                 <input type="hidden" name="variantId" value="@v.Id" />
                 <label class="form-label" for="promo-price-@v.Id">@Pick("Prix réduit (€)", "Offer price (€)")</label>
@@ -92,6 +92,7 @@ else
                 <input id="promo-new-stop" name="stopAtStock" type="number" min="0" step="1" class="form-control mb-2" />
                 <label class="form-label" for="promo-new-label">@Pick("Étiquette (facultatif)", "Label (optional)")</label>
                 <input id="promo-new-label" name="label" class="form-control mb-2" lang="fr" maxlength="40" placeholder="@Pick("Ex. Offre de printemps", "E.g. Spring offer")" />
+                <partial name="_PreviewButton" model='"/Promotions"' />
                 <button type="submit" class="btn btn-warning">@Pick("Créer l’offre", "Create offer")</button>
             </form>
         </div>
@@ -115,6 +116,7 @@ else
                     <input id="promo-intro-en" name="introEn" class="form-control" lang="en-GB" maxlength="300" value="@Model.Texts.IntroEn" />
                 </div>
             </details>
+            <partial name="_PreviewButton" model='"/Promotions"' />
             <button type="submit" class="btn btn-warning">@Pick("Enregistrer", "Save")</button>
         </form>
     </div>

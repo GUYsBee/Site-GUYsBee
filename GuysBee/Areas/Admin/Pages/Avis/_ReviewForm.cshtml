@@ -37,6 +37,7 @@
     </details>
     @if (r is null)
     {
+        <partial name="_PreviewButton" model='"/"' />
         <button type="submit" class="btn btn-warning">@Pick("Ajouter l’avis", "Add review")</button>
     }
 </form>

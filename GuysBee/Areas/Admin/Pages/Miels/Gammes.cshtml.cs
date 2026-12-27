@@ -66,6 +66,11 @@ public class GammesModel : PageModel
             TempData["Error"] = SiteText.Pick("Cette gamme contient encore des produits : changez leur gamme avant de la supprimer.", "This range still contains products. Move them to another range before deleting it.");
             return RedirectToPage();
         }
+        if (c.Slug == MarketingSeeder.GiftRangeSlug && await _db.Products.AnyAsync(p => p.IsGiftIdea))
+        {
+            TempData["Error"] = SiteText.Pick("Des produits sont proposés dans cette gamme : décochez-les dans « Mes produits » avant de la supprimer.", "Some products are shown in this range. Untick them under ‘My products’ before deleting it.");
+            return RedirectToPage();
+        }
         _db.Categories.Remove(c);
         await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick("Gamme supprimée.", "Range deleted.");

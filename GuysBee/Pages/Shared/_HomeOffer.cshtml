@@ -1,18 +1,22 @@
 @using GuysBee.Data.Entities
 @using GuysBee.Services
 @model (string Title, string Subtitle, IReadOnlyList<(Product Product, ProductVariant Variant)> Offers)
+@{ var block = ViewData["HomeBlock"] as HomeSection; }
 <section class="gb-section gb-offer" aria-labelledby="gb-offer-title">
     <div class="gb-container gb-offer-box">
-        <div>
-            <h2 id="gb-offer-title" class="gb-section-title">@Model.Title</h2>
-            <p>@Model.Subtitle</p>
+        <div @Live.Item(Model.Title) @Live.More(Live.SubtitleKey(block))>
+            <h2 id="gb-offer-title" class="gb-section-title" @Live.Title(block)>@Model.Title</h2>
+            <p @Live.Subtitle(block)>@Model.Subtitle</p>
             <a class="gb-btn" href="/Promotions">@SiteText.Pick("Voir les offres", "See the offers")</a>
         </div>
         <ul class="gb-offer-list">
             @foreach (var (product, variant) in Model.Offers)
             {
-                <li class="gb-offer-item">
-                    <a href="/Produits/@product.Slug">@SiteText.Pick(product.Name, product.NameEn) · @SiteText.Pick(variant.Label, variant.LabelEn)</a>
+                var productName = SiteText.Pick(product.Name, product.NameEn);
+                var format = SiteText.Pick(variant.Label, variant.LabelEn);
+                var pot = Live.Variant(variant, productName);
+                <li class="gb-offer-item" @Live.Item(productName) @Live.More(pot)>
+                    <a href="/Produits/@product.Slug">@Live.Wrap(Live.Field($"product:{product.Id}", productName, SiteText.Pick("Nom du produit", "Product name"), productName, "product", product.Id, max: 80), productName) · @Live.Wrap(Live.Shows($"format:{variant.Id}"), format)</a>
                     <partial name="_VariantPrice" model="variant" />
                 </li>
             }

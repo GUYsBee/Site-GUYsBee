@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using QRCoder;
 
 namespace GuysBee.Areas.Admin.Pages.IdeeNouvelle;
 
@@ -16,16 +15,33 @@ public class IndexModel(AppDbContext db) : PageModel
     public MarketingIdeaDefinition Current { get; private set; } = null!;
     public IReadOnlyList<SelectListItem> Products { get; private set; } = [];
     public IReadOnlyList<SelectListItem> Photos { get; private set; } = [];
+    public IReadOnlySet<MarketingIdea> EnabledIdeas { get; private set; } = new HashSet<MarketingIdea>();
     public MarketingIdea Idea => Current.Idea;
     public string? SavedQrOrigin { get; private set; }
+    public string? CustomQrUrl { get; private set; }
+    public IdeaImpact Impact { get; private set; } = null!;
 
     public async Task<IActionResult> OnGetAsync(MarketingIdea? idea, CancellationToken ct)
     {
         if (!SelectIdea(idea)) return BadRequest();
-        Input = await MarketingIdeas.LoadAsync(db, Idea, ct);
+        var saved = await LoadSavedIdeasAsync(ct);
+        Input = saved;
         await PrepareFormAsync(ct);
+        await BuildImpactAsync(saved, null, ct);
         return Page();
     }
+
+    /// <summary>Actualise l'aperçu pendant la saisie, sans rien enregistrer.</summary>
+    public async Task<IActionResult> OnPostApercuAsync(MarketingIdea? idea, string? vue, CancellationToken ct)
+    {
+        if (!SelectIdea(idea) || idea is null) return BadRequest();
+        var saved = await LoadSavedIdeasAsync(ct);
+        await BuildImpactAsync(saved, vue, ct);
+        return Partial("_IdeaImpact", Impact);
+    }
+
+    private async Task BuildImpactAsync(MarketingIdeaContent saved, string? view, CancellationToken ct) =>
+        Impact = await new IdeaImpactBuilder(db, Url, Idea).BuildAsync(saved, Input, view, HttpContext.Session, ct);
 
     public async Task<IActionResult> OnPostAsync(MarketingIdea? idea, CancellationToken ct)
     {
@@ -34,7 +50,11 @@ public class IndexModel(AppDbContext db) : PageModel
             ModelState.AddModelError("", SiteText.Pick("Trop de lignes ont été envoyées.", "Too many rows were submitted."));
         await PrepareFormAsync(ct);
         ValidateInput();
-        if (!ModelState.IsValid) return Page();
+        if (!ModelState.IsValid)
+        {
+            await BuildImpactAsync(await LoadSavedIdeasAsync(ct), MarketingPreview.Draft, ct);
+            return Page();
+        }
 
         if (Idea == MarketingIdea.ProductQr)
             Input.PublicOrigin = MarketingIdeas.NormalizePublicOrigin(Input.PublicOrigin);
@@ -55,10 +75,34 @@ public class IndexModel(AppDbContext db) : PageModel
         var path = Url.Page("/Produits/Detail", new { area = "", slug });
         if (path is null) return NotFound();
 
-        using var data = QRCodeGenerator.GenerateQrCode(origin + path, QRCodeGenerator.ECCLevel.M);
-        using var qr = new PngByteQRCode(data);
-        return File(qr.GetGraphic(12), "image/png", $"guysbee-qr-{productId}.png");
+        return DownloadQr(origin + path, $"guysbee-qr-{productId}.png");
     }
+
+    public async Task<IActionResult> OnPostCustomQrAsync(string? customQrUrl, CancellationToken ct)
+    {
+        CustomQrUrl = customQrUrl?.Trim();
+        if (!WebQrCode.IsWebLink(CustomQrUrl))
+        {
+            ModelState.AddModelError(nameof(CustomQrUrl), SiteText.Pick(
+                "Collez un lien web complet commençant par https:// ou http://, sans identifiants.",
+                "Paste a full web link starting with https:// or http://, without credentials."));
+        }
+        else if (WebQrCode.IsTooLong(CustomQrUrl))
+        {
+            ModelState.AddModelError(nameof(CustomQrUrl), SiteText.Pick(
+                "Ce lien est trop long pour le QR code. Utilisez un lien plus court.",
+                "This link is too long for the QR code. Use a shorter link."));
+        }
+        else
+        {
+            return DownloadQr(CustomQrUrl, "guysbee-qr-lien.png");
+        }
+
+        return await OnGetAsync(MarketingIdea.ProductQr, ct);
+    }
+
+    private FileContentResult DownloadQr(string target, string fileName) =>
+        File(WebQrCode.Png(target), "image/png", fileName);
 
     private bool SelectIdea(MarketingIdea? idea)
     {
@@ -66,6 +110,19 @@ public class IndexModel(AppDbContext db) : PageModel
         if (definition is null || ModelState["idea"]?.Errors.Count > 0) return false;
         Current = definition;
         return true;
+    }
+
+    private async Task<MarketingIdeaContent> LoadSavedIdeasAsync(CancellationToken ct)
+    {
+        var keys = MarketingIdeas.All.Select(d => MarketingIdeas.Key(d.Idea)).ToArray();
+        var values = await db.SiteSettings.AsNoTracking().Where(s => keys.Contains(s.Key))
+            .ToDictionaryAsync(s => s.Key, s => s.Value, ct);
+        var saved = MarketingIdeas.All.ToDictionary(d => d.Idea, d => MarketingIdeas.Read(values.GetValueOrDefault(MarketingIdeas.Key(d.Idea))));
+        EnabledIdeas = saved.Where(pair => pair.Value.Enabled).Select(pair => pair.Key).ToHashSet();
+        var current = saved[Idea];
+        if (Idea == MarketingIdea.ProductQr && current.Enabled)
+            SavedQrOrigin = MarketingIdeas.NormalizePublicOrigin(current.PublicOrigin);
+        return current;
     }
 
     private async Task PrepareFormAsync(CancellationToken ct)
@@ -76,7 +133,7 @@ public class IndexModel(AppDbContext db) : PageModel
             if (Idea is MarketingIdea.Tasting or MarketingIdea.Harvest)
                 products = products.Where(p => p.Category != null && p.Category.Slug == "miels");
             else if (Idea == MarketingIdea.Gifts)
-                products = products.Where(p => p.Category != null && p.Category.Slug == MarketingSeeder.GiftRangeSlug);
+                products = products.InRange(MarketingSeeder.GiftRangeSlug);
 
             Products = await products.OrderBy(p => p.Name)
                 .Select(p => new SelectListItem(p.Name, p.Id.ToString())).ToListAsync(ct);
@@ -88,12 +145,6 @@ public class IndexModel(AppDbContext db) : PageModel
                 .Where(p => p.Status == MediaStatus.Published && p.Kind == MediaKind.Image)
                 .OrderBy(p => p.Caption ?? p.SourceFileName)
                 .Select(p => new SelectListItem(p.Caption ?? p.SourceFileName, p.Id.ToString())).ToListAsync(ct);
-        }
-
-        if (Idea == MarketingIdea.ProductQr)
-        {
-            var saved = await MarketingIdeas.LoadAsync(db, Idea, ct);
-            if (saved.Enabled) SavedQrOrigin = MarketingIdeas.NormalizePublicOrigin(saved.PublicOrigin);
         }
 
         while (Input.Rows.Count < MarketingIdeas.RowCount(Idea)) Input.Rows.Add(new());

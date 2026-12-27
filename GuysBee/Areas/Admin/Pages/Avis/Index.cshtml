@@ -25,7 +25,7 @@
         <div class="gb-admin-card @(r.IsVisible && r.HasConsent ? "" : "gb-muted-card")">
             <h2 class="h5">@r.Author @if (!r.IsVisible) { <span class="badge text-bg-secondary">@Pick("masqué", "hidden")</span> }</h2>
             <p>« @r.Text »</p>
-            <gb-edit-popup id="gb-review-@r.Id" label="@Pick("Modifier", "Edit")" heading="@r.Author" form-id="gb-review-form-@r.Id">
+            <gb-edit-popup id="gb-review-@r.Id" preview="/" label="@Pick("Modifier", "Edit")" heading="@r.Author" form-id="gb-review-form-@r.Id">
                 <partial name="_ReviewForm" model="@(((GuysBee.Data.Entities.Testimonial?)r, (IReadOnlyList<GuysBee.Data.Entities.Product>)Model.Products))" />
             </gb-edit-popup>
             <form method="post" asp-page-handler="Delete" class="mt-2" data-gb-confirm="@Pick("Supprimer cet avis ?", "Delete this review?")">

@@ -82,6 +82,7 @@
                     <input id="nl-text-en" name="textEn" class="form-control" value="@Model.Config.TextEn" lang="en-GB" maxlength="300" />
                 </div>
             </details>
+            <partial name="_PreviewButton" model='"/Newsletter"' />
             <button type="submit" class="btn btn-warning">@Pick("Enregistrer", "Save")</button>
         </form>
     </div>

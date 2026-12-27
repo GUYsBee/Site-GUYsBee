@@ -1,0 +1,11 @@
+@model bool
+@* Model : la zone compare deux versions côte à côte. *@
+
+<span class="gb-impact-screen-actions">
+    @if (Model)
+    {
+        <button type="button" class="gb-impact-only" data-gb-impact-solo aria-pressed="false">@Pick("Avec l’idée seulement", "With the idea only")</button>
+    }
+    <button type="button" class="gb-impact-open" data-gb-impact-full>@Pick("Voir en plein écran", "View full screen")</button>
+    <button type="button" class="gb-impact-close" data-gb-impact-exit>@Pick("Fermer le plein écran", "Exit full screen")</button>
+</span>

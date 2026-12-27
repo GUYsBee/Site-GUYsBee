@@ -35,6 +35,8 @@ public class Product
     public string? UsageTipsEn { get; set; }
     public bool IsSeasonal { get; set; }
     public bool IsActive { get; set; } = true;
+    /// <summary>Proposé aussi dans « Idées cadeaux », en plus de sa gamme.</summary>
+    public bool IsGiftIdea { get; set; }
     public ProductBadge Badge { get; set; }
     public int SortOrder { get; set; }
     public int? CategoryId { get; set; }
@@ -101,6 +103,19 @@ public class MediaAsset
     /// <summary>Afficher cette photo dans le bandeau d'accueil (gb-hero).</summary>
     public bool ShowInHero { get; set; }
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+}
+
+public enum GalleryOwner { Product = 1, Prestation = 2, Workshop = 3, SponsorshipPlan = 4, Post = 5, SalePoint = 6, MarketEvent = 7 }
+
+/// <summary>Photo supplémentaire d'un produit, d'une prestation, etc. La photo principale reste sur la fiche elle-même.</summary>
+public class GalleryPhoto
+{
+    public int Id { get; set; }
+    public GalleryOwner Owner { get; set; }
+    public int OwnerId { get; set; }
+    public int MediaId { get; set; }
+    public MediaAsset? Media { get; set; }
+    public int SortOrder { get; set; }
 }
 
 public class Post

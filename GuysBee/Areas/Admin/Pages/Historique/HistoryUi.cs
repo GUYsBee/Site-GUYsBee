@@ -28,6 +28,7 @@ public static class HistoryUi
         nameof(Product) => SiteText.Pick("Produit", "Product"),
         nameof(ProductVariant) => SiteText.Pick("Variante de produit", "Product variant"),
         nameof(MediaAsset) => SiteText.Pick("Photo", "Photo"),
+        nameof(GalleryPhoto) => SiteText.Pick("Photo supplémentaire", "Extra photo"),
         nameof(Post) => SiteText.Pick("Actualité", "News post"),
         nameof(SalePoint) => SiteText.Pick("Point de vente", "Stockist"),
         nameof(MarketEvent) => SiteText.Pick("Marché", "Market"),
@@ -51,11 +52,15 @@ public static class HistoryUi
         nameof(ContactMessage) => SiteText.Pick("Message de contact", "Contact message"),
         nameof(EmailTemplate) => SiteText.Pick("Modèle d'e-mail", "Email template"),
         nameof(CustomerProfile) => SiteText.Pick("Profil client", "Customer profile"),
+        nameof(LoyaltyGift) => SiteText.Pick("Cadeau fidélité", "Loyalty gift"),
         nameof(TeamMember) => SiteText.Pick("Membre de l'équipe", "Team member"),
         nameof(NewsletterSubscriber) => SiteText.Pick("Inscrit à la newsletter", "Newsletter subscriber"),
         nameof(HomeHighlight) => SiteText.Pick("Carte à la une", "Featured card"),
         nameof(Testimonial) => SiteText.Pick("Avis client", "Customer review"),
         nameof(SeasonalMessage) => SiteText.Pick("Bandeau de saison", "Seasonal banner"),
+        nameof(AccountingEntry) => SiteText.Pick("Vente ou dépense", "Sale or expense"),
+        nameof(Invoice) => SiteText.Pick("Facture", "Invoice"),
+        nameof(InvoiceLine) => SiteText.Pick("Ligne de facture", "Invoice line"),
         _ => value
     };
 
@@ -64,6 +69,43 @@ public static class HistoryUi
     // The shared release notes remain the source of the French text. New notes fall back to French until translated here.
     private static readonly Dictionary<string, string> EnglishReleases = new(StringComparer.Ordinal)
     {
+        ["Programme de fidélité"] = "Loyalty programme",
+        ["Un cadeau offert aux clients connectés selon le montant de leur panier."] =
+            "A free gift for signed-in customers based on their basket amount.",
+        ["Page « Programme de fidélité » : paliers de montant, produit de la boutique ou cadeau personnalisé avec photo, essai sur un panier test."] =
+            "Loyalty programme page: amount tiers, a shop product or custom gift with a photo, and a test basket.",
+        ["Le cadeau s'affiche dans le panier et s'ajoute gratuitement à la commande."] =
+            "The gift shows in the basket and is added to the order free of charge.",
+
+        ["Comptabilité"] = "Accounting",
+        ["Une nouvelle rubrique pour suivre les recettes et les dépenses et créer des factures."] =
+            "A new section to track income and expenses and create invoices.",
+        ["Recettes et dépenses : commandes en ligne comptées automatiquement, ventes hors site et dépenses avec justificatif, export pour le comptable."] =
+            "Income and expenses: online orders counted automatically, other sales and expenses with receipts, export for the accountant.",
+        ["Factures numérotées à imprimer ou enregistrer en PDF, annulation par avoir."] =
+            "Numbered invoices to print or save as PDF, cancelled with credit notes.",
+        ["Factures supprimables après confirmation ; import des anciennes factures (PDF, photo ou liste CSV) et de plusieurs factures fournisseurs à la fois."] =
+            "Invoices can be deleted after confirmation; import past invoices (PDF, photo or CSV list) and several supplier invoices at once.",
+
+        ["Page d'accueil : correction en direct"] = "Home page: live corrections",
+        ["La rubrique Accueil montre la vraie page et permet d'en corriger les textes et les prix en les touchant."] =
+            "The Home page screen shows the real page and lets you correct its text and prices by touching them.",
+        ["Page d'accueil : aperçu au format téléphone ou grand écran, chaque élément se corrige en direct puis s'enregistre."] =
+            "Home page: phone or wide-screen preview, where each item is corrected live and then saved.",
+        ["Carte à partager : par gamme et en direct"] = "Card to share: by range and edited live",
+        ["L'image à partager range les produits par gamme et se corrige en la touchant."] =
+            "The shareable image groups products by range and can be corrected by touching it.",
+        ["Carte à partager : un titre par gamme, et toute une gamme se coche ou se décoche d'un geste."] =
+            "Card to share: one title per range, and a whole range can be ticked or unticked at once.",
+        ["Correction en direct des textes et des prix sur l'aperçu, avec enregistrement possible sur le site."] =
+            "Correct texts and prices live on the preview, and optionally save them to the site.",
+        ["Plusieurs photos par fiche"] = "Several photos per listing",
+        ["Chaque produit, prestation ou rendez-vous peut désormais montrer plusieurs photos."] =
+            "Each product, service or market can now show several photos.",
+        ["Photos supplémentaires : ajout de plusieurs photos à la fois, ordre modifiable et retrait en un clic."] =
+            "Extra photos: add several at once, change their order and remove them in one click.",
+        ["Grande photo et vignettes sur les produits, prestations, animations, parrainage, actualités, marchés et lieux de revente."] =
+            "Large photo with thumbnails on products, services, workshops, sponsorship, news, markets and stockists.",
         ["Mises en avant et fidélisation"] = "Promotion and customer loyalty",
         ["L'accueil met en valeur toute l'activité, avec des outils simples pour la faire vivre."] =
             "The home page shows everything you offer, with simple tools to keep it lively.",

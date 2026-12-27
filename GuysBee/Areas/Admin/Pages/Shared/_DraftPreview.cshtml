@@ -1,0 +1,36 @@
+@* Aperçu avant enregistrement : modèle de la vue, commun aux fenêtres de modification et aux formulaires des pages. *@
+<template data-gb-draft-template>
+    <div class="gb-draft-view" data-device="phone" hidden
+         data-loading="@Pick("Préparation de l’aperçu…", "Preparing the preview…")"
+         data-failed="@Pick("L’aperçu n’a pas pu être préparé. Vérifiez les champs puis réessayez.", "The preview could not be prepared. Check the fields and try again.")"
+         data-refused="@Pick("À corriger avant d’enregistrer :", "Please correct before saving:")"
+         data-hidden-note="@Pick("Désactivé, masqué ou en brouillon : montré ici, mais vos visiteurs ne le verront pas.", "Disabled, hidden or draft: shown here, but visitors will not see it.")"
+         data-missing-note="@Pick("La fiche n’est pas visible ici : essayez la vue « Ordinateur ». Elle peut aussi ne pas encore apparaître sur cette page.", "The item is not visible here: try the ‘Computer’ view. It may also not appear on this page yet.")"
+         data-photo-later="@Pick("La nouvelle photo apparaîtra après l’enregistrement.", "The new photo will appear after you save.")"
+         data-photo-note="@Pick("La nouvelle photo est simulée ; elle sera ajoutée à l’enregistrement.", "The new photo is simulated; it will be added when you save.")">
+        <div class="gb-draft-tools">
+            <div class="gb-draft-devices" role="group" aria-label="@Pick("Taille de l’aperçu", "Preview size")">
+                <button type="button" data-gb-draft-device="phone" aria-pressed="true">@Pick("Téléphone", "Phone")</button>
+                <button type="button" data-gb-draft-device="wide" aria-pressed="false">@Pick("Ordinateur", "Computer")</button>
+            </div>
+            <p>@Pick("Aperçu de votre saisie : rien n’est encore enregistré.", "Preview of what you typed: nothing is saved yet.")</p>
+        </div>
+        <p class="gb-draft-message" role="status" data-gb-draft-message></p>
+        <div class="gb-draft-stage"><iframe title="@Pick("Aperçu avant enregistrement", "Preview before saving")" data-gb-draft-frame></iframe></div>
+    </div>
+</template>
+
+<div class="modal fade gb-admin-modal gb-draft-on" id="gbDraftModal" tabindex="-1" aria-labelledby="gbDraftModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen-lg-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="gbDraftModalTitle">@Pick("Aperçu avant enregistrement", "Preview before saving")</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Pick("Fermer", "Close")"></button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary me-auto" data-bs-dismiss="modal">&larr; @Pick("Continuer à modifier", "Keep editing")</button>
+                <button type="button" class="btn btn-warning" data-gb-draft-save>@Pick("Enregistrer", "Save")</button>
+            </div>
+        </div>
+    </div>
+</div>

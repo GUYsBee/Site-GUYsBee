@@ -37,7 +37,7 @@
             foreach (var c in Model.Categories)
             {
                 <h2 class="gb-section-title"><a href="/Produits?gamme=@c.Slug">@SiteText.Pick(c.Name, c.NameEn)</a></h2>
-                var inRange = Model.Products.Where(x => x.CategoryId == c.Id).ToList();
+                var inRange = Model.Products.Where(x => GuysBee.Data.ProductRanges.IsInRange(x, c.Slug)).ToList();
                 if (inRange.Count == 0)
                 {
                     <p class="gb-category-intro">@SiteText.Pick("Bientôt de nouveaux produits dans cette gamme.", "New products are coming soon.")</p>

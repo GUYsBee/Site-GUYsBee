@@ -1,0 +1,109 @@
+@page
+@using GuysBee.Areas.Admin.Pages.Fidelite
+@using GuysBee.Services.Shop
+@model GuysBee.Areas.Admin.Pages.Fidelite.IndexModel
+@{
+    ViewData["Title"] = Pick("Programme de fidélité", "Loyalty programme");
+    string Condition(int orders) => orders == 0
+        ? Pick("dès la première commande", "from the first order")
+        : Pick($"après {orders} commande(s) payée(s)", $"after {orders} paid order(s)");
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Offrez un cadeau aux clients connectés selon le montant de leur panier. Un seul cadeau par commande : celui du palier le plus élevé atteint. La livraison, les animations et les parrainages ne comptent pas.", "Give signed-in customers a free gift based on their basket amount. One gift per order: the highest tier reached. Delivery, workshops and sponsorships don’t count.")</p>
+    @if (!Model.AccountsEnabled)
+    {
+        <p class="gb-live-banner">@Pick("Les comptes clients ou la commande en ligne sont désactivés : aucun cadeau ne sera proposé. Activez-les dans", "Customer accounts or online ordering are off: no gift will be offered. Turn them on in") <a asp-page="/Boutique/Index">@Pick("Boutique en ligne", "Online shop")</a>.</p>
+    }
+</header>
+
+<form method="post" asp-page-handler="Toggle" class="gb-admin-card">
+    <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" role="switch" id="loyalty-on" name="enabled" value="true" checked="@Model.Enabled" />
+        <label class="form-check-label" for="loyalty-on">@Pick("Programme de fidélité activé", "Loyalty programme switched on")</label>
+    </div>
+    <button type="submit" class="btn btn-warning btn-sm">@Pick("Enregistrer", "Save")</button>
+</form>
+
+<div class="gb-admin-card">
+    <h2 class="h5">@Pick("Vos cadeaux", "Your gifts")</h2>
+    @if (Model.Gifts.Count == 0)
+    {
+        <p class="gb-admin-help">@Pick("Aucun cadeau pour le moment. Ajoutez le premier ci-dessous.", "No gifts yet. Add the first one below.")</p>
+    }
+    <div class="gb-ux-stack">
+        @foreach (var gift in Model.Gifts)
+        {
+            var offer = LoyaltyService.ToOffer(gift);
+            var label = offer?.Name ?? (gift.ProductVariant is { } v
+                ? $"{v.Product!.Name} - {v.Label}"
+                : Pick("Cadeau à compléter", "Gift to complete"));
+            <details class="gb-admin-module" id="gb-gift-@gift.Id">
+                <summary>
+                    <span>@Pick($"Dès {gift.MinAmount:0.00} €", $"From {gift.MinAmount:0.00} €") : <strong>@label</strong> (@Condition(gift.MinPreviousOrders))</span>
+                    @if (!gift.IsActive)
+                    {
+                        <span class="gb-admin-chip gb-ux-chip-off">@Pick("Inactif", "Inactive")</span>
+                    }
+                    else if (offer is null)
+                    {
+                        <span class="gb-admin-chip gb-ux-chip-warn">@Pick("Indisponible : stock ou produit à vérifier", "Unavailable: check stock or product")</span>
+                    }
+                    else
+                    {
+                        <span class="gb-admin-chip gb-ux-chip-on">@Pick("Actif", "Active")</span>
+                    }
+                </summary>
+                <div class="gb-admin-module-content">
+                    <partial name="_GiftForm" model="@(new GiftForm($"gift-{gift.Id}", gift, Model.Variants, Model.Photos))" />
+                    <form method="post" asp-page-handler="Delete" class="mt-2" data-gb-confirm="@Pick("Supprimer ce cadeau ?", "Delete this gift?")">
+                        <input type="hidden" name="id" value="@gift.Id" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button>
+                    </form>
+                </div>
+            </details>
+        }
+        <details class="gb-admin-module gb-admin-module-create" id="gb-gift-new" open="@(Model.Gifts.Count == 0 ? "open" : null)">
+            <summary>@Pick("+ Ajouter un cadeau", "+ Add a gift")</summary>
+            <div class="gb-admin-module-content">
+                <partial name="_GiftForm" model="@(new GiftForm("gift-new", null, Model.Variants, Model.Photos))" />
+            </div>
+        </details>
+    </div>
+</div>
+
+<div class="gb-admin-card" id="essai">
+    <h2 class="h5">@Pick("Essayer : quel cadeau recevra un client ?", "Try it: which gift will a customer get?")</h2>
+    <form method="get" asp-fragment="essai" class="row g-2 align-items-end mb-3">
+        <div class="col-sm-4"><label class="form-label" for="test-amount">@Pick("Montant des produits (€)", "Products amount (€)")</label><input class="form-control" id="test-amount" name="TestAmount" inputmode="decimal" value="@(Model.TestAmount ?? "45")" /></div>
+        <div class="col-sm-4"><label class="form-label" for="test-orders">@Pick("Commandes déjà payées", "Previously paid orders")</label><input class="form-control" id="test-orders" name="TestOrders" inputmode="numeric" value="@(Model.TestOrders ?? "0")" /></div>
+        <div class="col-sm-4"><button type="submit" class="btn btn-outline-dark w-100">@Pick("Voir le résultat", "See the result")</button></div>
+    </form>
+    <div aria-live="polite">
+        @if (Model.PreviewError is not null)
+        {
+            <p class="alert alert-danger mb-0">@Model.PreviewError</p>
+        }
+        else if (Model.Previewed)
+        {
+            <p class="mb-1">
+                @if (Model.PreviewGift is { } won)
+                {
+                    <span>@Pick("Cadeau offert :", "Free gift:") <strong>@won.Name</strong></span>
+                }
+                else
+                {
+                    <span>@Pick("Aucun cadeau pour ce panier.", "No gift for this basket.")</span>
+                }
+            </p>
+            @if (Model.PreviewNext is { } next)
+            {
+                <p class="gb-admin-help mb-0">@Pick($"Palier suivant : « {next.Name} », encore {next.MinAmount - Model.PreviewAmount:0.00} € de produits.", $"Next tier: ‘{next.Name}’, {next.MinAmount - Model.PreviewAmount:0.00} € more products.")</p>
+            }
+            @if (!Model.Enabled)
+            {
+                <p class="gb-admin-help mb-0">@Pick("Le programme est désactivé : les clients ne voient rien pour le moment.", "The programme is off: customers see nothing yet.")</p>
+            }
+        }
+    </div>
+</div>

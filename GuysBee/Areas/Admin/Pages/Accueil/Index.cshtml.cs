@@ -30,16 +30,32 @@ public class IndexModel : PageModel
         _ => SiteText.Pick("Texte libre", "Text block")
     };
 
-    /// <summary>D'où vient le contenu d'un bloc automatique, avec un lien vers l'écran qui l'alimente.</summary>
-    public static (string Text, string? Page, string? Link) Source(HomeSection s) => s.Kind switch
+    /// <summary>D'où vient le contenu d'un bloc, avec un lien vers chaque écran qui l'alimente.</summary>
+    public static (string Text, string Page, string Link, string? Fragment)[] Sources(HomeSection s) => s.Kind switch
     {
-        "Cartes" => (SiteText.Pick("Photos et textes des cartes :", "Card photos and text:"), "/MisesEnAvant/Index", SiteText.Pick("Cartes à la une", "Featured cards")),
-        "Offre" => (SiteText.Pick("S’affiche seulement pendant une offre :", "Only shown while an offer runs:"), "/Promotions/Index", SiteText.Pick("Promotions", "Offers")),
-        "Marche" => (SiteText.Pick("Calculé automatiquement depuis", "Worked out automatically from"), "/Marches/Index", SiteText.Pick("l’agenda des marchés", "the market calendar")),
-        "Avis" => (SiteText.Pick("Masqué tant qu’il n’y a aucun avis :", "Hidden until there is a review:"), "/Avis/Index", SiteText.Pick("Avis clients", "Customer reviews")),
-        "Actualites" => (SiteText.Pick("Les 3 nouvelles les plus récentes :", "The three latest posts:"), "/Actualites/Index", SiteText.Pick("Actualités", "News")),
-        "ProduitsDeSaison" when SlugOf(s.ButtonUrl) is not null => (SiteText.Pick("Masqué tant que cette gamme est vide :", "Hidden while this range is empty:"), "/Miels/Index", SiteText.Pick("Produits", "Products")),
-        _ => ("", null, null)
+        "Hero" =>
+        [
+            (SiteText.Pick("Photos du bandeau :", "Banner photos:"), "/Photos/Index", SiteText.Pick("Carrousel de la page d’accueil", "Home page carousel"), "heroPhotos"),
+            (SiteText.Pick("Commune affichée sur la photo :", "Town shown on the photo:"), "/Reglages/Index", SiteText.Pick("Coordonnées et réglages", "Contact details and settings"), null)
+        ],
+        "Calendrier" =>
+        [
+            (SiteText.Pick("Texte et photo du mois :", "Text and photo of the month:"), "/Calendrier/Index", SiteText.Pick("Calendrier de la ruche", "Hive calendar"), null),
+            (SiteText.Pick("Photos de la galerie affichées à côté :", "Gallery photos shown alongside:"), "/Photos/Index", SiteText.Pick("Liste et import des photos", "Photo list and import"), null)
+        ],
+        "Cartes" => [(SiteText.Pick("Photos et textes des cartes :", "Card photos and text:"), "/MisesEnAvant/Index", SiteText.Pick("Cartes à la une", "Featured cards"), null)],
+        "Offre" => [(SiteText.Pick("S’affiche seulement pendant une offre :", "Only shown while an offer runs:"), "/Promotions/Index", SiteText.Pick("Promotions", "Offers"), null)],
+        "Marche" =>
+        [
+            (SiteText.Pick("Calculé automatiquement depuis", "Worked out automatically from"), "/Marches/Index", SiteText.Pick("l’agenda des marchés", "the market calendar"), null),
+            (SiteText.Pick("Commerces cités :", "Shops mentioned:"), "/Revendeurs/Index", SiteText.Pick("Lieux de revente", "Stockists"), null)
+        ],
+        "Avis" => [(SiteText.Pick("Masqué tant qu’il n’y a aucun avis :", "Hidden until there is a review:"), "/Avis/Index", SiteText.Pick("Avis clients", "Customer reviews"), null)],
+        "Actualites" => [(SiteText.Pick("Les 3 nouvelles les plus récentes :", "The three latest posts:"), "/Actualites/Index", SiteText.Pick("Actualités", "News"), null)],
+        "Equipe" => [(SiteText.Pick("Personnes et photos :", "People and photos:"), "/Equipe/Index", SiteText.Pick("L’équipe", "The team"), null)],
+        "ProduitsDeSaison" when SlugOf(s.ButtonUrl) is not null => [(SiteText.Pick("Masqué tant que cette gamme est vide :", "Hidden while this range is empty:"), "/Miels/Index", SiteText.Pick("Produits", "Products"), null)],
+        "ProduitsDeSaison" => [(SiteText.Pick("Photos, textes et prix des produits :", "Product photos, text and prices:"), "/Miels/Index", SiteText.Pick("Produits", "Products"), null)],
+        _ => []
     };
 
     public List<Category> Categories { get; private set; } = new();
@@ -56,6 +72,10 @@ public class IndexModel : PageModel
         Sections = await _db.HomeSections.AsNoTracking().Where(s => s.Kind != "Etapes").OrderBy(s => s.SortOrder).ToListAsync();
         Categories = await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync();
     }
+
+    /// <summary>Reporte sur le site les retouches faites dans l'aperçu en direct.</summary>
+    public async Task<IActionResult> OnPostLiveAsync([FromBody] List<LiveEdit>? edits) =>
+        new JsonResult(await LiveEdits.SaveAsync(_db, edits));
 
     public async Task<IActionResult> OnPostAddRangeAsync()
     {

@@ -1,3 +1,4 @@
+using GuysBee.Areas.Admin.Pages.Photos;
 using GuysBee.Data;
 using GuysBee.Data.Entities;
 using GuysBee.Services;
@@ -34,6 +35,7 @@ public class IndexModel : PageModel
     public int UnreadMessages { get; private set; }
     public int DraftPhotos { get; private set; }
     public int PublishedPhotos { get; private set; }
+    public int OnlinePhotos { get; private set; }
     public int HeroPhotos { get; private set; }
     public int OutOfStock { get; private set; }
     public int ActiveVariants { get; private set; }
@@ -46,11 +48,16 @@ public class IndexModel : PageModel
     public bool CoordsFilled { get; private set; }
     public bool BackupDone { get; private set; }
     public List<MarketingTask> MarketingTasks { get; private set; } = new();
+    public (Holiday Holiday, DateOnly Date, int Days) NextHoliday { get; private set; }
 
     public async Task OnGetAsync()
     {
         UnreadMessages = await _db.ContactMessages.CountAsync(m => !m.IsRead && !m.IsArchived);
-        DraftPhotos = await _db.MediaAssets.CountAsync(m => m.Status == MediaStatus.Draft);
+        var photoUsage = await PhotoUsage.LoadAsync(_db);
+        var photoStates = (await _db.MediaAssets.AsNoTracking().ToListAsync())
+            .Select(m => PhotoUsage.State(m, photoUsage)).ToList();
+        DraftPhotos = photoStates.Count(s => s == PhotoState.Draft);
+        OnlinePhotos = photoStates.Count(s => s == PhotoState.Online);
         PublishedPhotos = await _db.MediaAssets.CountAsync(m => m.Status == MediaStatus.Published);
         HeroPhotos = await _db.MediaAssets.CountAsync(m => m.Status == MediaStatus.Published && m.ShowInHero);
         OutOfStock = await _db.ProductVariants.CountAsync(v => v.IsActive && v.Stock <= 0);
@@ -75,5 +82,7 @@ public class IndexModel : PageModel
         CoordsFilled = Filled("business.phone") && Filled("business.email") && Filled("business.city");
         BackupDone = Filled(SiteBackupService.LastExportKey);
         MarketingTasks = await MarketingAdvice.PendingAsync(_db);
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        NextHoliday = Holidays.Upcoming(await HolidayStore.AllAsync(_db, today.Year), today).First();
     }
 }

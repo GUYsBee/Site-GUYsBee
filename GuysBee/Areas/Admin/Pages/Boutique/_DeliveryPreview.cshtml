@@ -1,0 +1,41 @@
+@model GuysBee.Areas.Admin.Pages.Boutique.DeliveryPreview
+@using GuysBee.Services
+@{
+    string Euro(decimal value) => SiteText.Pick($"{value:0.00} €", $"€{value:0.00}");
+}
+@if (Model.Errors.Count > 0)
+{
+    <p class="gb-delivery-preview-error">@SiteText.Pick("Corrigez d’abord :", "Please correct first:") @string.Join(", ", Model.Errors)</p>
+}
+else if (Model.Quotes.Count == 0 && Model.Unavailable.Count == 0)
+{
+    <p class="gb-delivery-preview-error">@SiteText.Pick("Aucun mode de livraison n’est activé : le client ne pourrait pas commander.", "No delivery method is enabled: customers could not order.")</p>
+}
+else
+{
+    <ul class="gb-delivery-preview-list">
+        @foreach (var quote in Model.Quotes)
+        {
+            <li>
+                <strong>@quote.MethodName</strong>
+                <span class="gb-delivery-preview-price">@(quote.Price == 0 ? (quote.IsFree ? SiteText.Pick("Offerte", "Free of charge") : SiteText.Pick("Gratuit", "Free")) : Euro(quote.Price))</span>
+                @if (quote.MinDays is int min && quote.MaxDays is int max)
+                {
+                    <small>@SiteText.Pick($"Reçu en {min} à {max} jours", $"Delivered in {min} to {max} days")</small>
+                }
+                @if (!string.IsNullOrWhiteSpace(quote.Message))
+                {
+                    <small class="gb-delivery-preview-message">« @quote.Message »</small>
+                }
+            </li>
+        }
+        @foreach (var name in Model.Unavailable)
+        {
+            <li class="gb-delivery-preview-off">
+                <strong>@name</strong>
+                <span>@SiteText.Pick("Non proposé pour ce panier", "Not offered for this basket")</span>
+                <small>@SiteText.Pick("Aucun tarif pour ce poids ou ce département.", "No price for this weight or department.")</small>
+            </li>
+        }
+    </ul>
+}

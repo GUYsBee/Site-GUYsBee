@@ -1,0 +1,92 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Comptabilite.ImporterDepensesModel
+@using GuysBee.Data.Entities
+@using GuysBee.Areas.Admin.Pages.Comptabilite
+@{
+    ViewData["Title"] = Pick("Factures fournisseurs", "Supplier invoices");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-compta.css" asp-append-version="true" />
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Envoyez plusieurs factures d’un coup : chacune devient une dépense. Ouvrez ensuite chaque document pour saisir son montant.", "Send several invoices at once: each becomes an expense. Then open each document to enter its amount.")</p>
+</header>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in Model.Errors)
+        {
+            <div>@error</div>
+        }
+    </div>
+}
+
+<div class="gb-admin-card gb-compta-form">
+    <form method="post" enctype="multipart/form-data" asp-page-handler="Upload" data-gb-noajax>
+        <label class="form-label" for="supplier-files">@Pick($"Fichiers : photos ou PDF ({ImporterDepensesModel.MaxFiles} maximum, 10 Mo chacun)", $"Files: photos or PDFs ({ImporterDepensesModel.MaxFiles} at most, 10 MB each)")</label>
+        <input class="form-control mb-3" id="supplier-files" type="file" name="documents" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required />
+        <button type="submit" class="btn btn-warning">@Pick("Importer les fichiers", "Import the files")</button>
+    </form>
+</div>
+
+@if (Model.Rows.Count > 0)
+{
+    <h2>@Pick($"À compléter ({Model.Rows.Count})", $"To complete ({Model.Rows.Count})")</h2>
+    <p class="gb-admin-help">@Pick("Une ligne sans montant reste en attente : vous pourrez la compléter plus tard.", "A line without an amount stays pending: you can complete it later.")</p>
+    <form method="post" asp-page-handler="Save" data-gb-noajax>
+        @for (var i = 0; i < Model.Rows.Count; i++)
+        {
+            var row = Model.Rows[i];
+            <fieldset class="gb-admin-card gb-compta-form">
+                <legend class="visually-hidden">@row.Label</legend>
+                <input type="hidden" name="Rows[@i].Id" value="@row.Id" />
+                <p><a asp-page="Index" asp-page-handler="Receipt" asp-route-id="@row.Id" target="_blank" rel="noopener">@Pick("Ouvrir le document", "Open the document")<span class="visually-hidden"> — @row.Label</span></a></p>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="amount-@i">@Pick("Montant total (€)", "Total amount (€)")</label>
+                        <input class="form-control" id="amount-@i" name="Rows[@i].Amount" value="@row.Amount" inputmode="decimal" />
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="date-@i">Date</label>
+                        <input class="form-control" id="date-@i" type="date" name="Rows[@i].Date" value="@row.Date" required />
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="party-@i">@Pick("Fournisseur", "Supplier")</label>
+                        <input class="form-control" id="party-@i" name="Rows[@i].Party" value="@row.Party" maxlength="150" />
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="label-@i">@Pick("Libellé", "Description")</label>
+                        <input class="form-control" id="label-@i" name="Rows[@i].Label" value="@row.Label" maxlength="200" />
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="category-@i">@Pick("Catégorie", "Category")</label>
+                        <select class="form-select" id="category-@i" name="Rows[@i].Category">
+                            @foreach (var category in Accounting.ExpenseCategories)
+                            {
+                                <option value="@category.Fr" selected="@(category.Fr == row.Category)">@Pick(category.Fr, category.En)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label" for="mode-@i">@Pick("Moyen de paiement", "Payment method")</label>
+                        <select class="form-select" id="mode-@i" name="Rows[@i].PaymentMode">
+                            @foreach (var mode in Enum.GetValues<PaymentMode>())
+                            {
+                                <option value="@mode" selected="@(mode == row.PaymentMode)">@Accounting.ModeLabel(mode)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="remove-@i" name="Rows[@i].Remove" value="true" checked="@row.Remove" />
+                    <label class="form-check-label" for="remove-@i">@Pick("Retirer ce fichier (envoyé par erreur)", "Remove this file (sent by mistake)")</label>
+                </div>
+            </fieldset>
+        }
+        <button type="submit" class="btn btn-warning mb-3">@Pick("Enregistrer les dépenses", "Save the expenses")</button>
+    </form>
+}
+
+<p><a asp-page="Index">@Pick("Retour aux recettes et dépenses", "Back to income and expenses")</a></p>

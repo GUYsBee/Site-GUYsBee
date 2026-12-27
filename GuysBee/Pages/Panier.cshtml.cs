@@ -1,3 +1,5 @@
+using GuysBee.Data.Entities;
+using GuysBee.Services;
 using GuysBee.Services.Shop;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -8,21 +10,28 @@ public class PanierModel : PageModel
 {
     private readonly CartService _cart;
     private readonly ShopSettings _shop;
+    private readonly LoyaltyService _loyalty;
 
-    public PanierModel(CartService cart, ShopSettings shop)
+    public PanierModel(CartService cart, ShopSettings shop, LoyaltyService loyalty)
     {
         _cart = cart;
         _shop = shop;
+        _loyalty = loyalty;
     }
 
     public List<CartItem> Items { get; private set; } = new();
     public decimal Total => Items.Sum(i => i.LineTotal);
     public bool HasPhysicalItems => Items.Any(i => i.IsPhysical);
+    public LoyaltyResult Loyalty { get; private set; } = LoyaltyResult.None;
+    public string? GiftPhoto => Loyalty.Gift?.Media is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image } media
+        ? MediaUrls.Src(media, 480)
+        : null;
 
     public async Task<IActionResult> OnGetAsync()
     {
         if (!(await _shop.GetAsync()).Enabled) return NotFound();
         Items = await _cart.LoadAsync();
+        Loyalty = await _loyalty.EvaluateAsync(Items, User);
         return Page();
     }
 
@@ -68,6 +77,7 @@ public class PanierModel : PageModel
     {
         if (Request.Headers["X-Requested-With"] != "fetch") return RedirectToPage();
         Items = await _cart.LoadAsync();
+        Loyalty = await _loyalty.EvaluateAsync(Items, User);
         var line = Items.FirstOrDefault(i => i.Key == key);
         return new JsonResult(new
         {
@@ -75,7 +85,8 @@ public class PanierModel : PageModel
             empty = Items.Count == 0,
             quantity = line?.Quantity ?? 0,
             lineTotal = (line?.LineTotal ?? 0).ToString("0.00") + " €",
-            total = Total.ToString("0.00") + " €"
+            total = Total.ToString("0.00") + " €",
+            loyalty = new { gift = Loyalty.GiftText, photo = GiftPhoto, next = Loyalty.NextText }
         });
     }
 }

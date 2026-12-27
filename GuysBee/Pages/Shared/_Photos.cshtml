@@ -1,0 +1,32 @@
+@using GuysBee.Services
+@model PhotoSet
+@{
+    var first = Model.Photos[0];
+    var multiple = Model.Photos.Count > 1;
+    var loading = Model.Lazy ? "lazy" : null;
+    var classes = string.Join(" ", new[] { multiple ? "gb-photos-main" : Model.FrameClass, Model.ImageClass }.Where(c => !string.IsNullOrEmpty(c)));
+    var imageClass = classes.Length > 0 ? classes : null;
+}
+@if (!multiple)
+{
+    <img class="@imageClass" src="@MediaUrls.Src(first.BaseName, Model.SrcWidth)" srcset="@MediaUrls.SrcSet(first.BaseName)" sizes="@Model.Sizes" alt="@first.Alt" loading="@loading" width="@Model.Width" height="@Model.Height" />
+}
+else
+{
+    <div class="gb-photos @Model.FrameClass" data-gb-photos>
+        <img class="@imageClass" src="@MediaUrls.Src(first.BaseName, Model.SrcWidth)" srcset="@MediaUrls.SrcSet(first.BaseName)" sizes="@Model.Sizes" alt="@first.Alt" loading="@loading" width="@Model.Width" height="@Model.Height" data-gb-photos-main />
+        <ul class="gb-photos-thumbs" aria-label="@SiteText.Pick("Toutes les photos", "All photos")">
+            @for (var i = 0; i < Model.Photos.Count; i++)
+            {
+                var photo = Model.Photos[i];
+                <li>
+                    <a class="gb-photos-thumb" href="@MediaUrls.Src(photo.BaseName, 1200)" aria-current="@(i == 0 ? "true" : null)"
+                       aria-label="@SiteText.Pick($"Voir la photo {i + 1} sur {Model.Photos.Count} : {photo.Alt}", $"View photo {i + 1} of {Model.Photos.Count}: {photo.Alt}")"
+                       data-src="@MediaUrls.Src(photo.BaseName, Model.SrcWidth)" data-srcset="@MediaUrls.SrcSet(photo.BaseName)" data-alt="@photo.Alt">
+                        <img src="@MediaUrls.Src(photo.BaseName, 480)" alt="" loading="lazy" width="64" height="64" />
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+}

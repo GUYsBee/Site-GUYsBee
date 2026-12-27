@@ -13,15 +13,18 @@ public class AnimationsModel : PageModel
     private readonly AppDbContext _db;
     private readonly CartService _cart;
     private readonly ShopSettings _shop;
+    private readonly GalleryService _gallery;
 
-    public AnimationsModel(AppDbContext db, CartService cart, ShopSettings shop)
+    public AnimationsModel(AppDbContext db, CartService cart, ShopSettings shop, GalleryService gallery)
     {
         _db = db;
         _cart = cart;
         _shop = shop;
+        _gallery = gallery;
     }
 
     public List<Workshop> Workshops { get; private set; } = new();
+    public Dictionary<int, List<PhotoItem>> Photos { get; private set; } = new();
     public bool ShopEnabled { get; private set; }
     public ExperienceBanner Banner { get; private set; } = new();
 
@@ -35,6 +38,8 @@ public class AnimationsModel : PageModel
             .OrderBy(w => w.SortOrder).ThenBy(w => w.Id).ToListAsync();
         foreach (var workshop in Workshops)
             workshop.Sessions = workshop.Sessions.Where(s => s.IsVisible && s.StartsAt > DateTime.Now).OrderBy(s => s.StartsAt).ToList();
+        var extras = await _gallery.LoadAsync(GalleryOwner.Workshop);
+        Photos = Workshops.ToDictionary(w => w.Id, w => GalleryService.Compose(w.Media, extras.GetValueOrDefault(w.Id)));
     }
 
     public async Task<IActionResult> OnPostAddAsync(int sessionId, int quantity)

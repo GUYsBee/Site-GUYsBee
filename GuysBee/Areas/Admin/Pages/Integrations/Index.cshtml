@@ -172,6 +172,18 @@
                 </div>
             </div>
         </details>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
+            <button type="submit" class="btn btn-outline-secondary" asp-page-handler="TestColissimo">@SiteText.Pick("Enregistrer et tester la connexion", "Save and test connection")</button>
+            @if (Model.ColissimoHasPassword)
+            {
+                <button type="submit" class="btn btn-outline-danger" asp-page-handler="ClearColissimoPassword" formnovalidate data-gb-confirm="@SiteText.Pick("Supprimer le mot de passe Colissimo ?", "Delete the Colissimo password?")">@SiteText.Pick("Supprimer le mot de passe", "Delete password")</button>
+            }
+        </div>
+    </form>
+    <p class="gb-admin-help mt-3">@SiteText.Pick("Les prix et les délais de livraison se règlent ici :", "Delivery prices and timings are set in:") <a asp-area="Admin" asp-page="/Boutique/Index">@SiteText.Pick("Boutique en ligne", "Online shop")</a>.</p>
+</section>
+</details>
 
         @foreach (var isBoxtal in new[] { true, false })
         {
@@ -271,15 +283,3 @@
                 </ul>
             </div>
         </details>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
-            <button type="submit" class="btn btn-outline-secondary" asp-page-handler="TestColissimo">@SiteText.Pick("Enregistrer et tester la connexion", "Save and test connection")</button>
-            @if (Model.ColissimoHasPassword)
-            {
-                <button type="submit" class="btn btn-outline-danger" asp-page-handler="ClearColissimoPassword" formnovalidate data-gb-confirm="@SiteText.Pick("Supprimer le mot de passe Colissimo ?", "Delete the Colissimo password?")">@SiteText.Pick("Supprimer le mot de passe", "Delete password")</button>
-            }
-        </div>
-    </form>
-    <p class="gb-admin-help mt-3">@SiteText.Pick("Les prix et les délais de livraison se règlent ici :", "Delivery prices and timings are set in:") <a asp-area="Admin" asp-page="/Boutique/Index">@SiteText.Pick("Boutique en ligne", "Online shop")</a>.</p>
-</section>
-</details>

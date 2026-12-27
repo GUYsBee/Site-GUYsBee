@@ -1,0 +1,65 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Comptabilite.ImporterModel
+@using GuysBee.Data.Entities
+@{
+    ViewData["Title"] = Pick("Importer des factures", "Import invoices");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-compta.css" asp-append-version="true" />
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Reprenez les factures que vous avez faites avant ou ailleurs. Elles gardent leur numéro.", "Bring in the invoices you made earlier or elsewhere. They keep their number.")</p>
+</header>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in Model.Errors)
+        {
+            <div>@error</div>
+        }
+    </div>
+}
+
+<div class="gb-admin-card gb-compta-form">
+    <h2>@Pick("Une facture en PDF ou en photo", "One invoice as a PDF or photo")</h2>
+    <form method="post" enctype="multipart/form-data" asp-page-handler="Document" data-gb-noajax>
+        <label class="form-label" for="import-file">@Pick("Fichier de la facture", "Invoice file")</label>
+        <input class="form-control mb-3" id="import-file" type="file" name="document" accept="image/jpeg,image/png,image/webp,application/pdf" required />
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="import-number">@Pick("Numéro de la facture", "Invoice number")</label>
+                <input class="form-control" id="import-number" name="Input.Number" value="@Model.Input.Number" maxlength="40" required />
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="import-date">Date</label>
+                <input class="form-control" id="import-date" type="date" name="Input.Date" value="@Model.Input.Date" required />
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="import-customer">@Pick("Client", "Customer")</label>
+                <input class="form-control" id="import-customer" name="Input.Customer" value="@Model.Input.Customer" maxlength="150" required />
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="import-amount">@Pick("Montant total (€)", "Total amount (€)")</label>
+                <input class="form-control" id="import-amount" name="Input.Amount" value="@Model.Input.Amount" inputmode="decimal" required />
+            </div>
+        </div>
+        <partial name="_ImportSale" model="@("document")" view-data="ViewData" />
+        <button type="submit" class="btn btn-warning">@Pick("Importer la facture", "Import the invoice")</button>
+    </form>
+</div>
+
+<div class="gb-admin-card gb-compta-form">
+    <h2>@Pick("Une liste depuis Excel", "A list from Excel")</h2>
+    <p class="gb-admin-help">@Pick("Colonnes attendues : Numéro, Date, Client, Montant (et Adresse, facultative). Dans Excel, enregistrez au format CSV.", "Expected columns: Numéro, Date, Client, Montant (and optionally Adresse). In Excel, save as CSV.")</p>
+    <p><a asp-page="Importer" asp-page-handler="Template">@Pick("Télécharger le modèle à remplir", "Download the template")</a></p>
+    <form method="post" enctype="multipart/form-data" asp-page-handler="Csv" data-gb-noajax>
+        <label class="form-label" for="import-csv">@Pick("Fichier CSV", "CSV file")</label>
+        <input class="form-control mb-3" id="import-csv" type="file" name="csv" accept=".csv,text/csv" required />
+        <partial name="_ImportSale" model="@("csv")" view-data="ViewData" />
+        <button type="submit" class="btn btn-warning">@Pick("Importer la liste", "Import the list")</button>
+    </form>
+</div>
+
+<p><a asp-page="Factures">@Pick("Retour aux factures", "Back to invoices")</a></p>

@@ -1,10 +1,19 @@
 @page
 @model GuysBee.Areas.Admin.Pages.IdeeNouvelle.IndexModel
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-ideas.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/admin-idea-impact.js" asp-append-version="true" defer></script>
+}
 @{
     ViewData["Title"] = Pick("Idée nouvelle", "New idea");
     var idea = Model.Idea;
     var rowCount = MarketingIdeas.RowCount(idea);
     var qr = idea == MarketingIdea.ProductQr;
+    var enabledCount = Model.EnabledIdeas.Count;
+    var activeText = Pick("Activée", "Enabled");
+    var inactiveText = Pick("Désactivée", "Disabled");
     var bodyHint = idea switch
     {
         MarketingIdea.Harvest => Pick("Racontez en quelques mots ce qui distingue cette miellée.", "Describe what makes this harvest special."),
@@ -22,31 +31,86 @@
     };
 }
 
-<h1>@ViewData["Title"]</h1>
-<p>@Pick("Choisissez une idée. Enregistrez vos réglages, puis cochez la case quand vous souhaitez l’activer. Les autres idées ne sont pas modifiées.", "Choose an idea. Save your settings, then tick the box when you are ready to enable it. Other ideas are not changed.")</p>
+<header class="gb-admin-section-head gb-ideas-header">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="gb-admin-help">@Pick("Choisissez ce que vous souhaitez mettre en avant. Chaque idée se prépare et s’active séparément.", "Choose what you want to feature. You can prepare and enable each idea separately.")</p>
+    </div>
+    <span class="gb-idea-pill gb-idea-count">@Pick($"{enabledCount} sur {MarketingIdeas.All.Count} activées", $"{enabledCount} of {MarketingIdeas.All.Count} enabled")</span>
+</header>
 
-<div class="row g-4">
-    <nav class="col-lg-4" aria-label="@Pick("Choisir une idée", "Choose an idea")">
-        <div class="list-group">
+<div class="gb-ideas-layout">
+    <nav id="gb-ideas-list" class="gb-admin-card gb-ideas-nav" aria-labelledby="gb-ideas-list-title">
+        <h2 id="gb-ideas-list-title" class="h5">@Pick("Les idées", "Ideas")</h2>
+        <div class="list-group gb-ideas-options">
             @foreach (var item in MarketingIdeas.All)
             {
+                var enabled = Model.EnabledIdeas.Contains(item.Idea);
                 <a asp-page="./Index" asp-route-idea="@item.Idea" aria-current="@(item.Idea == idea ? "page" : null)"
-                   class="list-group-item list-group-item-action @(item.Idea == idea ? "active" : "")">
-                    @item.DisplayTitle
+                   asp-fragment="gb-idea-editor" class="list-group-item list-group-item-action gb-idea-choice @(item.Idea == idea ? "active" : "")">
+                    <span class="gb-idea-choice-copy">
+                        <strong>@item.DisplayTitle</strong>
+                        <small>@item.DisplayLocation</small>
+                    </span>
+                    <span class="gb-idea-pill @(enabled ? "gb-idea-pill-on" : "")">@(enabled ? activeText : inactiveText)</span>
                 </a>
             }
         </div>
     </nav>
-    <div class="col-lg-8">
-        <h2>@Model.Current.DisplayTitle</h2>
-        <p class="text-muted">@Model.Current.DisplayLocation</p>
-        <form method="post" asp-route-idea="@idea" data-gb-noajax>
-            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-            <div class="form-check mb-3">
-                <input asp-for="Input.Enabled" class="form-check-input" />
-                <label asp-for="Input.Enabled" class="form-check-label fw-bold">
-                    @(qr ? Pick("Activer le téléchargement des QR codes", "Enable QR code downloads") : Pick("Afficher cette idée sur le site", "Show this idea on the website"))
-                </label>
+    <section id="gb-idea-editor" class="gb-admin-card gb-ideas-editor" aria-labelledby="gb-idea-editor-title" tabindex="-1">
+        <header class="gb-ideas-editor-head">
+            <div>
+                <a class="gb-ideas-back" href="#gb-ideas-list">@Pick("Retour aux idées", "Back to ideas")</a>
+                <p class="gb-ideas-location">@Model.Current.DisplayLocation</p>
+                <h2 id="gb-idea-editor-title">@Model.Current.DisplayTitle</h2>
+            </div>
+        </header>
+        <dl class="gb-idea-explanation">
+            <dt>@Pick("À quoi sert cette idée ?", "What is this idea for?")</dt>
+            <dd>@Model.Current.DisplayDescription</dd>
+            <dt>@Pick("Ce qui change sur le site", "What changes on the website")</dt>
+            <dd>@Model.Current.DisplayImpact</dd>
+        </dl>
+        <section id="gb-idea-impact" class="gb-impact" aria-labelledby="gb-idea-impact-title"
+                 data-gb-impact="@Url.Page("./Index", "Apercu", new { idea })" data-stylesheet="@Url.Content("~/css/apercu-site.css")">
+            <h3 id="gb-idea-impact-title" class="h5">@Pick("Ce que ça change sur votre site", "What this changes on your website")</h3>
+            <p>@Pick("Voici vos vraies pages, au format téléphone. La zone qui change est encadrée en orange. Rien n’est publié tant que vous n’enregistrez pas avec l’idée activée.",
+                "These are your real pages in phone format. The changed area is framed in orange. Nothing is published until you save with the idea enabled.")</p>
+            <p class="text-danger" role="alert" data-gb-impact-error hidden>@Pick("Impossible d’actualiser l’aperçu. Rechargez la page.", "Could not refresh the preview. Reload the page.")</p>
+            <div data-gb-impact-content>
+                <partial name="_IdeaImpact" model="Model.Impact" />
+            </div>
+        </section>
+        @if (qr)
+        {
+            <section class="mb-4" aria-labelledby="gb-custom-qr-title">
+                <h3 id="gb-custom-qr-title" class="h5">@Pick("QR code pour un lien personnalisé", "QR code for a custom link")</h3>
+                <form method="post" asp-page-handler="CustomQr" data-gb-noajax>
+                    <div class="mb-3">
+                        <label asp-for="CustomQrUrl" class="form-label">@Pick("Lien à ouvrir après le scan", "Link to open when scanned")</label>
+                        <input asp-for="CustomQrUrl" type="url" class="form-control" placeholder="https://www.instagram.com/guy.s.bee/"
+                               required aria-describedby="gb-custom-qr-help gb-custom-qr-error" />
+                        <p class="form-text" id="gb-custom-qr-help">@Pick("Collez le lien complet : profil Instagram, page de votre site ou autre adresse web. Le lien est utilisé tel quel, sans modifier les réglages des QR codes produit.", "Paste the full link: an Instagram profile, a page on your site, or any other web address. The link is used as entered without changing product QR settings.")</p>
+                        <span asp-validation-for="CustomQrUrl" id="gb-custom-qr-error" class="text-danger" role="alert"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">@Pick("Télécharger le QR code du lien (PNG)", "Download the link QR code (PNG)")</button>
+                </form>
+            </section>
+            <h3 class="h5">@Pick("QR codes pour les fiches produit", "QR codes for product pages")</h3>
+        }
+        <form method="post" asp-route-idea="@idea" data-gb-noajax data-gb-idea-form>
+            @if (!ViewData.ModelState.ContainsKey(nameof(Model.CustomQrUrl)))
+            {
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            }
+            <div class="gb-idea-activation">
+                <div class="form-check form-switch mb-0">
+                    <input asp-for="Input.Enabled" class="form-check-input" aria-describedby="gb-idea-activation-help" />
+                    <label asp-for="Input.Enabled" class="form-check-label fw-bold">
+                        @(qr ? Pick("Activer le téléchargement des QR codes produit", "Enable product QR code downloads") : Pick("Afficher cette idée sur le site", "Show this idea on the website"))
+                    </label>
+                </div>
+                <p class="form-text mb-0" id="gb-idea-activation-help">@Pick("Vous pouvez enregistrer vos réglages sans activer l’idée.", "You can save your settings without enabling the idea.")</p>
             </div>
 
             @if (qr)
@@ -59,6 +123,7 @@
             }
             else
             {
+                <h3 class="h5">@Pick("Texte affiché", "Displayed text")</h3>
                 <div class="mb-3">
                     <label asp-for="Input.Title" class="form-label">@Pick("Titre affiché", "Displayed title")</label>
                     <input asp-for="Input.Title" class="form-control" placeholder="@Model.Current.Title" />
@@ -68,7 +133,7 @@
                     <textarea asp-for="Input.Body" class="form-control" rows="4" aria-describedby="idea-body-help"></textarea>
                     <p class="form-text" id="idea-body-help">@bodyHint</p>
                 </div>
-                <details class="mb-3">
+                <details class="gb-idea-fold mb-3" open="@(ViewData.ModelState["Input.TitleEn"]?.Errors.Count > 0 || ViewData.ModelState["Input.BodyEn"]?.Errors.Count > 0 ? "open" : null)">
                     <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
                     <label asp-for="Input.TitleEn" class="form-label mt-2">@Pick("Titre en anglais", "English title")</label>
                     <input asp-for="Input.TitleEn" class="form-control" placeholder="@Model.Current.TitleEn" />
@@ -110,6 +175,15 @@
                     <a asp-page="/Newsletter/Index">@Pick("Ouvrir les réglages de la newsletter", "Open newsletter settings")</a></p>
             }
 
+            @if (rowCount > 0)
+            {
+                <h3 class="h5 gb-idea-subhead">@(idea switch
+                {
+                    MarketingIdea.Tasting => Pick("Repères de dégustation", "Tasting details"),
+                    MarketingIdea.Gifts => Pick("Occasions à présenter", "Gift occasions"),
+                    _ => Pick("Les trois raccourcis", "The three shortcuts")
+                })</h3>
+            }
             @if (idea == MarketingIdea.Tasting)
             {
                 <p>@Pick("Vous pouvez commencer par un seul miel. Les repères s’affichent sur sa fiche. Dès que deux miels visibles ont des repères, le catalogue affiche aussi le comparatif.", "You can start with one honey. The tasting details appear on its product page. The catalogue shows the comparison once two visible honeys have tasting details.")</p>
@@ -117,11 +191,24 @@
 
             @for (var i = 0; i < rowCount; i++)
             {
+                var row = Model.Input.Rows[i];
+                var rowTitle = idea == MarketingIdea.HomeLinks ? DefaultLink(i)
+                    : idea == MarketingIdea.Tasting ? $"{Pick("Miel", "Honey")} {i + 1}" : $"{Pick("Occasion", "Occasion")} {i + 1}";
+                var rowName = idea == MarketingIdea.Tasting
+                    ? Model.Products.FirstOrDefault(p => p.Value == row.ProductId?.ToString())?.Text
+                    : Pick(row.Label, row.LabelEn);
+                var hasErrors = ViewData.ModelState.Any(e => e.Key.StartsWith($"Input.Rows[{i}].", StringComparison.Ordinal) && e.Value?.Errors.Count > 0);
+                var open = i == 0 || hasErrors || row.ProductId.HasValue || row.HasTastingDetails || !string.IsNullOrWhiteSpace(row.LabelEn);
+                <details class="gb-idea-fold gb-idea-row mb-3" open="@(open ? "open" : null)">
+                    <summary>
+                        <span>@rowTitle</span>
+                        @if (!string.IsNullOrWhiteSpace(rowName))
+                        {
+                            <small>@rowName</small>
+                        }
+                    </summary>
                 <fieldset class="border rounded p-3 mb-3">
-                    <legend class="float-none w-auto px-2 fs-6">
-                        @(idea == MarketingIdea.HomeLinks ? DefaultLink(i)
-                            : idea == MarketingIdea.Tasting ? $"{Pick("Miel", "Honey")} {i + 1}" : $"{Pick("Occasion", "Occasion")} {i + 1}")
-                    </legend>
+                    <legend class="float-none w-auto px-2 fs-6 visually-hidden">@rowTitle</legend>
                     @if (idea is MarketingIdea.Tasting or MarketingIdea.Gifts)
                     {
                         <label asp-for="Input.Rows[i].ProductId" class="form-label">@Pick("Produit", "Product")</label>
@@ -154,13 +241,18 @@
                         <input asp-for="Input.Rows[i].Description" class="form-control" />
                     }
                 </fieldset>
+                </details>
             }
-            <button type="submit" class="btn btn-primary">@Pick("Enregistrer cette idée", "Save this idea")</button>
+            <div class="gb-idea-actions">
+                <button type="submit" class="btn btn-primary">@Pick("Enregistrer cette idée", "Save this idea")</button>
+                <p class="form-text mb-0">@Pick("Les autres idées ne sont pas modifiées.", "Other ideas are not changed.")</p>
+                <a href="#gb-idea-impact">@Pick("Voir le résultat sur mes pages", "See the result on my pages")</a>
+            </div>
         </form>
         @if (qr && Model.SavedQrOrigin is { } origin)
         {
-            <section class="mt-4">
-                <h3>@Pick("Télécharger un QR code", "Download a QR code")</h3>
+            <section class="mt-4 gb-idea-downloads">
+                <h3 class="h5">@Pick("Télécharger un QR code produit", "Download a product QR code")</h3>
                 <p>@Pick("Adresse utilisée :", "Address used:") <strong>@origin</strong></p>
                 @if (Model.Products.Count == 0)
                 {
@@ -171,11 +263,11 @@
                     <ul class="list-group">
                         @foreach (var product in Model.Products)
                         {
-                            <li class="list-group-item"><a asp-page-handler="Qr" asp-route-productId="@product.Value">@product.Text — PNG</a></li>
+                            <li class="list-group-item"><a asp-page-handler="Qr" asp-route-productId="@product.Value"><span>@product.Text</span><small>PNG</small></a></li>
                         }
                     </ul>
                 }
             </section>
         }
-    </div>
+    </section>
 </div>

@@ -29,5 +29,13 @@ public class ProductInput
     public int? CategoryId { get; set; }
     public int? MainMediaId { get; set; }
     public bool IsActive { get; set; }
+    public bool IsGiftIdea { get; set; }
     public GuysBee.Data.Entities.ProductBadge Badge { get; set; }
+}
+
+public class GiftInput
+{
+    public int ProductId { get; set; }
+    public bool Selected { get; set; }
+    public bool Original { get; set; }
 }

@@ -1,5 +1,18 @@
 # Notes de version
 
+## Programme de fidélité
+
+### Boutique
+- Les clients connectés reçoivent un cadeau selon le montant des produits de leur panier (hors livraison, animations et parrainages) : un seul cadeau, celui du palier le plus élevé atteint.
+- Le panier annonce le cadeau obtenu et le montant manquant pour le palier suivant ; la commande l'ajoute à 0 €.
+
+### Administration
+- Boutique et clients > Programme de fidélité : activation, paliers (montant, nombre de commandes déjà payées), produit de la boutique (le stock diminue) ou cadeau personnalisé avec photo, essai sur un panier test.
+- Nécessite les comptes clients (Boutique en ligne).
+
+### Technique
+- Table `LoyaltyGifts` créée au démarrage, réglage `loyalty.enabled`. Le poids du cadeau compte pour le colis mais pas pour le tarif de livraison.
+
 ## Retouches et nouveautés (carte unique, prestations, galerie)
 
 ### Site public

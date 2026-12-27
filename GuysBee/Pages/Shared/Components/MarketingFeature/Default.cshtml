@@ -11,15 +11,15 @@
             {
                 <div class="gb-marketing-idea-photo"><partial name="_Picture" model="photo" /></div>
             }
-            <div class="gb-marketing-idea-content">
-                <h2 id="@(id + "-title")" class="gb-section-title">@Model.Title</h2>
+            <div class="gb-marketing-idea-content" @Live.Item(Model.Title)>
+                <h2 id="@(id + "-title")" class="gb-section-title" @Live.Field($"idea:{(int)idea}:title", Model.Title, SiteText.Pick("Titre", "Title"), Model.Title, "idea.title", (int)idea, max: 100)>@Model.Title</h2>
                 @if (Model.HarvestMonth is { } month)
                 {
                     <p><strong>@month</strong></p>
                 }
                 @if (!string.IsNullOrWhiteSpace(Model.Body))
                 {
-                    <p class="gb-marketing-idea-copy">@Model.Body</p>
+                    <p class="gb-marketing-idea-copy" @Live.Field($"idea:{(int)idea}:body", Model.Title, SiteText.Pick("Texte", "Text"), Model.Body, "idea.body", (int)idea, "multiline", required: false, max: 1500)>@Model.Body</p>
                 }
                 @switch (idea)
                 {

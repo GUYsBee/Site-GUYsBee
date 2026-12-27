@@ -1,0 +1,54 @@
+@model GuysBee.Areas.Admin.Pages.Fidelite.GiftForm
+@{
+    var gift = Model.Gift;
+    var id = Model.Id;
+}
+<form method="post" asp-page-handler="Save" enctype="multipart/form-data">
+    @if (gift is not null)
+    {
+        <input type="hidden" name="id" value="@gift.Id" />
+    }
+    <div class="row g-2 mb-2">
+        <div class="col-sm-6">
+            <label class="form-label" for="@(id)-amount">@Pick("Dès que le panier atteint (€)", "When the basket reaches (€)")</label>
+            <input class="form-control" id="@(id)-amount" name="minAmount" inputmode="decimal" value="@gift?.MinAmount.ToString("0.00")" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="@(id)-orders">@Pick("Commandes déjà payées exigées", "Paid orders required beforehand")</label>
+            <input class="form-control" id="@(id)-orders" name="minOrders" inputmode="numeric" value="@(gift?.MinPreviousOrders ?? 0)" />
+            <div class="gb-admin-help">@Pick("0 = dès la première commande.", "0 = from the very first order.")</div>
+        </div>
+    </div>
+
+    <label class="form-label" for="@(id)-variant">@Pick("Cadeau offert", "Free gift")</label>
+    <select class="form-select mb-2" id="@(id)-variant" name="variantId">
+        <option value="">@Pick("Un cadeau personnalisé (décrit ci-dessous)", "A custom gift (described below)")</option>
+        <optgroup label="@Pick("Un produit de la boutique (le stock diminue)", "A shop product (stock goes down)")">
+            @foreach (var v in Model.Variants)
+            {
+                <option value="@v.Id" selected="@(gift?.ProductVariantId == v.Id)">@v.Product!.Name - @v.Label (@Pick("stock", "stock") : @v.Stock)</option>
+            }
+        </optgroup>
+    </select>
+
+    <fieldset class="gb-admin-fieldset mb-3">
+        <legend>@Pick("Cadeau personnalisé", "Custom gift")</legend>
+        <p class="gb-admin-help">@Pick("À remplir seulement si aucun produit de la boutique n’est choisi. Exemple : « Bougie en cire d’abeille ».", "Only needed if no shop product is selected. Example: ‘Beeswax candle’.")</p>
+        <label class="form-label" for="@(id)-name">@Pick("Nom du cadeau", "Gift name")</label>
+        <input class="form-control mb-2" id="@(id)-name" name="name" maxlength="100" value="@gift?.Name" lang="fr" />
+        <details class="gb-admin-module mb-2" id="@(id)-en">
+            <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+            <div class="gb-admin-module-content">
+                <label class="form-label" for="@(id)-name-en">@Pick("Nom en anglais", "English name")</label>
+                <input class="form-control" id="@(id)-name-en" name="nameEn" maxlength="100" value="@gift?.NameEn" lang="en-GB" />
+            </div>
+        </details>
+        <partial name="_PhotoChoice" model="@(new PhotoChoice($"{id}-photo", gift?.MediaId, Model.Photos))" />
+    </fieldset>
+
+    <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" role="switch" id="@(id)-active" name="isActive" value="true" checked="@(gift?.IsActive ?? true)" />
+        <label class="form-check-label" for="@(id)-active">@Pick("Proposer ce cadeau", "Offer this gift")</label>
+    </div>
+    <button type="submit" class="btn btn-warning">@(gift is null ? Pick("Ajouter le cadeau", "Add the gift") : Pick("Enregistrer", "Save"))</button>
+</form>

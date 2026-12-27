@@ -8,6 +8,10 @@
     ViewData["Description"] = GuysBee.Services.SiteText.Pick(Model.PageData.MetaDescription, Model.PageData.MetaDescriptionEn);
 }
 <article class="gb-prose">
+    @if (!Model.PageData.IsPublished)
+    {
+        <partial name="_DraftNotice" />
+    }
     <h1>@title</h1>
     @Html.Raw(content)
 </article>

@@ -6,21 +6,22 @@
     var block = Model.Block;
     var photos = Model.Home.HeroMedias;
 }
-<div class="gb-hero-split">
-    <section class="gb-hero-intro" aria-labelledby="hero-title">
+<div class="gb-hero-split" data-gb-hero>
+    <section class="gb-hero-intro" aria-labelledby="hero-title" @Live.Item(GuysBee.Services.HomeLive.Context(block))>
         <div class="gb-container gb-hero-inner">
             <p class="gb-hero-kicker">
                 @(en ? "Craft honey from the Monts du Lyonnais" : "Miel artisanal des monts du Lyonnais")
                 <span class="gb-hero-bee" aria-hidden="true"><partial name="_HomeIcon" model="@("bee")" /></span>
             </p>
-            <h1 id="hero-title" class="gb-hero-title">@SiteText.Pick(block.Title, block.TitleEn)</h1>
-            <p class="gb-hero-text">@SiteText.Pick(block.Subtitle, block.SubtitleEn)</p>
+            <h1 id="hero-title" class="gb-hero-title" @Live.Title(block)>@SiteText.Pick(block.Title, block.TitleEn)</h1>
+            <p class="gb-hero-text" @Live.Subtitle(block)>@SiteText.Pick(block.Subtitle, block.SubtitleEn)</p>
             <div class="gb-hero-actions">
                 @if (!string.IsNullOrWhiteSpace(block.ButtonUrl))
                 {
+                    var buttonLabel = SiteText.Pick(block.ButtonLabel, block.ButtonLabelEn);
                     <a class="gb-btn" href="@block.ButtonUrl">
                         <partial name="_HomeIcon" model="@("jar")" />
-                        @SiteText.Pick(block.ButtonLabel, block.ButtonLabelEn)
+                        @Live.Wrap(Live.Field($"section:{block.Id}:button", GuysBee.Services.HomeLive.Context(block), SiteText.Pick("Texte du bouton", "Button text"), buttonLabel, "section.button", block.Id, required: false, max: 60), buttonLabel)
                     </a>
                 }
                 @if (Model.Home.FarmPageSlug is { } slug)
@@ -37,7 +38,7 @@
         @if (photos.Count > 0)
         {
             <section class="gb-hero gb-hero-premium" aria-label="@(en ? "Photos of the farm" : "Photos de l'exploitation")"
-                     data-gb-hero aria-roledescription="@(photos.Count > 1 ? en ? "carousel" : "carrousel" : null)">
+                     aria-roledescription="@(photos.Count > 1 ? en ? "carousel" : "carrousel" : null)">
                 @for (var i = 0; i < photos.Count; i++)
                 {
                     var hero = photos[i];
@@ -45,18 +46,6 @@
                          src="@MediaUrls.Src(hero, 1200)" srcset="@MediaUrls.SrcSet(hero)" sizes="(min-width: 861px) 67vw, 100vw"
                          alt="@MediaUrls.Alt(hero)" aria-hidden="@(i == 0 ? "false" : "true")"
                          loading="@(i == 0 ? "eager" : "lazy")" fetchpriority="@(i == 0 ? "high" : null)" />
-                }
-                @if (photos.Count > 1)
-                {
-                    <div class="gb-hero-nav" data-gb-hero-nav hidden>
-                        <button type="button" class="gb-hero-nav-btn" data-gb-hero-prev aria-label="@(en ? "Previous photo" : "Photo précédente")">
-                            <span aria-hidden="true">&#8249;</span>
-                        </button>
-                        <button type="button" class="gb-hero-nav-btn" data-gb-hero-next aria-label="@(en ? "Next photo" : "Photo suivante")">
-                            <span aria-hidden="true">&#8250;</span>
-                        </button>
-                        <span class="visually-hidden gb-visually-hidden" data-gb-hero-status role="status"></span>
-                    </div>
                 }
             </section>
         }
@@ -72,4 +61,12 @@
             </a>
         }
     </div>
+    @if (photos.Count > 1)
+    {
+        <div class="gb-hero-nav" data-gb-hero-nav hidden>
+            <button type="button" class="gb-hero-nav-btn" data-gb-hero-toggle>
+                @(en ? "Pause photos" : "Mettre les photos en pause")
+            </button>
+        </div>
+    }
 </div>

@@ -21,12 +21,16 @@ public class EditPopupTagHelper : TagHelper
     public string? SubmitLabel { get; set; }
     public string ButtonClass { get; set; } = "btn btn-warning gb-admin-modal-open";
 
+    /// <summary>Page du site montrée par « Prévisualiser », avec la saisie en cours.</summary>
+    public string? Preview { get; set; }
+
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         var id = _html.Encode(Id);
         var heading = _html.Encode(Heading);
         var close = _html.Encode(SiteText.Pick("Fermer", "Close"));
         var submit = _html.Encode(SubmitLabel ?? SiteText.Pick("Enregistrer", "Save"));
+        var draftButton = Preview is null ? "" : DraftButton(Preview);
 
         output.TagName = null;
         output.PreContent.SetHtmlContent($"""
@@ -43,6 +47,7 @@ public class EditPopupTagHelper : TagHelper
         output.PostContent.SetHtmlContent($"""
                         </div>
                         <div class="modal-footer">
+                            {draftButton}
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{close}</button>
                             <button type="submit" form="{_html.Encode(FormId)}" class="btn btn-warning">{submit}</button>
                         </div>
@@ -50,5 +55,12 @@ public class EditPopupTagHelper : TagHelper
                 </div>
             </div>
             """);
+    }
+
+    private string DraftButton(string url)
+    {
+        var preview = _html.Encode(SiteText.Pick("Prévisualiser", "Preview"));
+        var edit = _html.Encode(SiteText.Pick("Continuer à modifier", "Keep editing"));
+        return $"""<button type="button" class="btn btn-outline-dark gb-draft-toggle" data-gb-draft-toggle="{_html.Encode(url)}" aria-pressed="false" data-preview-label="{preview}" data-edit-label="{edit}">{preview}</button>""";
     }
 }

@@ -38,7 +38,7 @@
     var plan = Model.Plans[i];
     <section class="gb-admin-card">
         <h2 class="h4">@(i + 1). @SiteText.Pick(plan.Name, plan.NameEn) @if (!plan.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h2>
-        <gb-edit-popup id="gb-sponsorship-edit-@plan.Id" label="@SiteText.Pick("Modifier la formule", "Edit sponsorship plan")" heading="@SiteText.Pick(plan.Name, plan.NameEn)" form-id="gb-sponsorship-form-@plan.Id" submit-label="@SiteText.Pick("Enregistrer cette formule", "Save plan")">
+        <gb-edit-popup id="gb-sponsorship-edit-@plan.Id" preview="/Parrainage" label="@SiteText.Pick("Modifier la formule", "Edit sponsorship plan")" heading="@SiteText.Pick(plan.Name, plan.NameEn)" form-id="gb-sponsorship-form-@plan.Id" submit-label="@SiteText.Pick("Enregistrer cette formule", "Save plan")">
         <form id="gb-sponsorship-form-@plan.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
             <input type="hidden" name="id" value="@plan.Id" />
             @if (plan.Media is { } media)
@@ -46,8 +46,9 @@
                 <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(media, 480)" alt="@SiteText.Pick("Photo de la formule", "Sponsorship plan photo")" />
                 <div class="form-check mb-2"><input id="remove-@plan.Id" name="removePhoto" value="true" type="checkbox" class="form-check-input" /><label for="remove-@plan.Id" class="form-check-label">@SiteText.Pick("Retirer la photo", "Remove photo")</label></div>
             }
-            <label class="form-label" for="photo-@plan.Id">@SiteText.Pick("Photo de la formule", "Sponsorship plan photo")</label>
+            <label class="form-label" for="photo-@plan.Id">@SiteText.Pick("Photo principale de la formule", "Main photo of the plan")</label>
             <input id="photo-@plan.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
+            <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor($"gb-sponsorship-gallery-{plan.Id}", Model.Extras.GetValueOrDefault(plan.Id) ?? [], Model.Photos))" />
 
             <div class="row g-2 mb-2">
                 <div class="col-sm-6"><label class="form-label" for="year-@plan.Id">@SiteText.Pick("Prix pour 12 mois (€)", "Price for 12 months (€)")</label><input id="year-@plan.Id" name="yearlyPrice" value="@plan.TwelveMonthPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" class="form-control" required /></div>

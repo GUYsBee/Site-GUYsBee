@@ -1,0 +1,118 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Comptabilite.NouvelleFactureModel
+@using GuysBee.Data.Entities
+@using GuysBee.Areas.Admin.Pages.Comptabilite
+@{
+    ViewData["Title"] = Pick("Nouvelle facture", "New invoice");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-compta.css" asp-append-version="true" />
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Relisez bien : une fois créée, la facture ne se modifie plus.", "Check carefully: once created, the invoice cannot be edited.")</p>
+</header>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in Model.Errors)
+        {
+            <div>@error</div>
+        }
+    </div>
+}
+
+<div class="gb-admin-card gb-compta-form">
+    <form method="post" data-gb-noajax asp-route-commande="@Model.OrderId" asp-route-vente="@Model.EntryId">
+        <h2>@Pick("Client", "Customer")</h2>
+        <label class="form-label" for="invoice-name">@Pick("Nom ou raison sociale", "Name or business name")</label>
+        <input class="form-control mb-3" id="invoice-name" name="Input.CustomerName" value="@Model.Input.CustomerName" maxlength="150" required />
+        <label class="form-label" for="invoice-address">@Pick("Adresse", "Address")</label>
+        <textarea class="form-control mb-3" id="invoice-address" name="Input.CustomerAddress" rows="3" maxlength="400" required>@Model.Input.CustomerAddress</textarea>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="invoice-email">@Pick("E-mail (facultatif)", "Email (optional)")</label>
+                <input class="form-control" id="invoice-email" type="email" name="Input.CustomerEmail" value="@Model.Input.CustomerEmail" />
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="invoice-date">@Pick("Date de la vente", "Sale date")</label>
+                <input class="form-control" id="invoice-date" type="date" name="Input.SaleDate" value="@Model.Input.SaleDate" required />
+            </div>
+        </div>
+
+        <h2>@Pick("Articles", "Items")</h2>
+        @if (Model.Order is { } order)
+        {
+            <p class="gb-admin-help">@Pick($"Repris de la commande {order.Number}.", $"Taken from order {order.Number}.")</p>
+            <ul>
+                @foreach (var line in NouvelleFactureModel.OrderLines(order))
+                {
+                    <li>@line.Quantity × @line.Label : @Accounting.Money(line.Quantity * line.UnitPrice)</li>
+                }
+            </ul>
+            <p class="fw-bold">Total : @Accounting.Money(order.Total)</p>
+        }
+        else
+        {
+            <p class="gb-admin-help">@Pick("Les lignes laissées vides sont ignorées.", "Empty lines are ignored.")</p>
+            @for (var i = 0; i < Model.Input.Lines.Count; i++)
+            {
+                var line = Model.Input.Lines[i];
+                <fieldset class="gb-compta-line">
+                    <legend class="visually-hidden">@Pick($"Ligne {i + 1}", $"Line {i + 1}")</legend>
+                    <div class="gb-compta-line-label">
+                        <label class="form-label" for="line-label-@i">@Pick("Désignation", "Description")</label>
+                        <input class="form-control" id="line-label-@i" name="Input.Lines[@i].Label" value="@line.Label" maxlength="200" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="line-quantity-@i">@Pick("Quantité", "Quantity")</label>
+                        <input class="form-control" id="line-quantity-@i" name="Input.Lines[@i].Quantity" value="@line.Quantity" inputmode="numeric" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="line-price-@i">@Pick("Prix unitaire TTC (€)", "Unit price incl. VAT (€)")</label>
+                        <input class="form-control" id="line-price-@i" name="Input.Lines[@i].UnitPrice" value="@line.UnitPrice" inputmode="decimal" />
+                    </div>
+                </fieldset>
+            }
+        }
+
+        <label class="form-label" for="invoice-terms">@Pick("Règlement (affiché sur la facture)", "Payment (shown on the invoice)")</label>
+        <input class="form-control mb-3" id="invoice-terms" name="Input.PaymentTerms" value="@Model.Input.PaymentTerms" maxlength="200" />
+
+        @if (Model.Order is null && Model.Sale is null)
+        {
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="invoice-add" name="Input.AddToSales" value="true" checked="@Model.Input.AddToSales" />
+                <label class="form-check-label" for="invoice-add">@Pick("Cette facture est déjà payée : l’ajouter à mes recettes", "This invoice is already paid: add it to my income")</label>
+            </div>
+            <p class="gb-admin-help">@Pick("Ne cochez pas si la vente est déjà saisie dans vos recettes.", "Do not tick if the sale is already recorded in your income.")</p>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="invoice-category">@Pick("Catégorie de la vente", "Sale category")</label>
+                    <select class="form-select" id="invoice-category" name="Input.Category">
+                        <option value="">@Pick("Choisir…", "Choose…")</option>
+                        @foreach (var category in Accounting.SaleCategories)
+                        {
+                            <option value="@category.Fr" selected="@(category.Fr == Model.Input.Category)">@Pick(category.Fr, category.En)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="invoice-mode">@Pick("Moyen de paiement", "Payment method")</label>
+                    <select class="form-select" id="invoice-mode" name="Input.PaymentMode">
+                        @foreach (var mode in Enum.GetValues<PaymentMode>())
+                        {
+                            <option value="@mode" selected="@(mode == Model.Input.PaymentMode)">@Accounting.ModeLabel(mode)</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+
+        <div class="gb-compta-actions mt-3">
+            <button type="submit" class="btn btn-warning">@Pick("Créer la facture", "Create invoice")</button>
+            <a class="btn btn-outline-dark" asp-page="Factures">@Pick("Annuler", "Cancel")</a>
+        </div>
+    </form>
+</div>

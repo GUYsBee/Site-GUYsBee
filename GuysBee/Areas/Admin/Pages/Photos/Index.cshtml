@@ -83,7 +83,7 @@
     <div class="gb-card-actions flex-wrap mb-2">
         <a class="btn btn-sm @(string.IsNullOrEmpty(Model.Filter) ? "btn-dark" : "btn-outline-dark")" asp-page="./Index">@SiteText.Pick("Toutes", "All") (@Model.CountAll)</a>
         <a class="btn btn-sm @(Model.Filter == "brouillon" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="brouillon">@SiteText.Pick("Brouillons", "Drafts") (@Model.CountDraft)</a>
-        <a class="btn btn-sm @(Model.Filter == "publiee" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="publiee">@SiteText.Pick("Publiées", "Published") (@Model.CountPublished)</a>
+        <a class="btn btn-sm @(Model.Filter == "publiee" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="publiee">@SiteText.Pick("En ligne", "Online") (@Model.CountPublished)</a>
         <a class="btn btn-sm @(Model.Filter == "masquee" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="masquee">@SiteText.Pick("Masquées", "Hidden") (@Model.CountHidden)</a>
         <a class="btn btn-sm @(Model.Filter == "sansdescription" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="sansdescription">@SiteText.Pick("Sans description", "No description") (@Model.CountNoAlt)</a>
     </div>
@@ -143,21 +143,21 @@
             <img class="gb-ux-thumb" src="@MediaUrls.Src(m, 480)" alt="@PhotoUi.Alt(m)" loading="lazy" />
             <div class="gb-ux-item-text">
                 <h2 id="gb-photo-title-@m.Id">@title</h2>
-                <span class="gb-admin-chip @(m.Status == MediaStatus.Published ? "gb-ux-chip-on" : "gb-ux-chip-off")">@PhotoUi.Status(m.Status)</span>
+                <span class="gb-admin-chip @(PhotoUsage.State(m, Model.Usage) == PhotoState.Online ? "gb-ux-chip-on" : "gb-ux-chip-off")">@PhotoUi.State(PhotoUsage.State(m, Model.Usage))</span>
                 @if (string.IsNullOrWhiteSpace(m.AltText))
                 {
                     <span class="gb-admin-chip gb-ux-chip-warn">@SiteText.Pick("Sans description", "No description")</span>
                 }
             </div>
         </div>
-        <gb-edit-popup id="gb-photo-detail-@m.Id" label="@SiteText.Pick("Modifier", "Edit")" heading="@title" form-id="gb-photo-detail-form-@m.Id">
+        <gb-edit-popup id="gb-photo-detail-@m.Id" preview="/Galerie" label="@SiteText.Pick("Modifier", "Edit")" heading="@title" form-id="gb-photo-detail-form-@m.Id">
             <form id="gb-photo-detail-form-@m.Id" method="post" asp-page-handler="Save" asp-route-filter="@Model.Filter">
                 <input type="hidden" name="id" value="@m.Id" />
                 <label class="form-label" for="caption-@m.Id">@SiteText.Pick("Légende", "Caption")</label>
                 <input id="caption-@m.Id" name="caption" class="form-control mb-2" value="@m.Caption" maxlength="200" lang="fr" />
                 <label class="form-label" for="alt-@m.Id">@SiteText.Pick("Description pour les malvoyants", "Description for screen readers")</label>
                 <input id="alt-@m.Id" name="alt" class="form-control mb-2" value="@m.AltText" maxlength="200" lang="fr" />
-                <label class="form-label" for="status-@m.Id">@SiteText.Pick("État", "Status")</label>
+                <label class="form-label" for="status-@m.Id">@SiteText.Pick("Galerie photos", "Photo gallery")</label>
                 <select id="status-@m.Id" name="status" class="form-select mb-2">
                     <option value="@((int)MediaStatus.Draft)" selected="@(m.Status == MediaStatus.Draft)">@PhotoUi.Status(MediaStatus.Draft)</option>
                     <option value="@((int)MediaStatus.Published)" selected="@(m.Status == MediaStatus.Published)">@PhotoUi.Status(MediaStatus.Published)</option>

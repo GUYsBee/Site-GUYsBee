@@ -1,0 +1,28 @@
+@model string
+@using GuysBee.Data.Entities
+@* Réglages de la recette, communs aux deux formulaires d'import ; Model distingue les identifiants. *@
+<div class="form-check mb-2">
+    <input class="form-check-input" type="checkbox" id="@Model-add" name="Input.AddToSales" value="true" />
+    <label class="form-check-label" for="@Model-add">@Pick("Ajouter aussi à mes recettes", "Also add to my income")</label>
+</div>
+<p class="gb-admin-help">@Pick("Ne cochez pas si ces ventes sont déjà dans vos recettes. Les réglages ci-dessous ne servent que si la case est cochée.", "Do not tick if these sales are already in your income. The settings below only apply when the box is ticked.")</p>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label class="form-label" for="@Model-category">@Pick("Catégorie de la vente", "Sale category")</label>
+        <select class="form-select" id="@Model-category" name="Input.Category">
+            @foreach (var category in Accounting.SaleCategories)
+            {
+                <option value="@category.Fr" selected="@(category.Fr == "Autre vente")">@Pick(category.Fr, category.En)</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label class="form-label" for="@Model-mode">@Pick("Moyen de paiement", "Payment method")</label>
+        <select class="form-select" id="@Model-mode" name="Input.PaymentMode">
+            @foreach (var mode in Enum.GetValues<PaymentMode>())
+            {
+                <option value="@mode" selected="@(mode == PaymentMode.Other)">@Accounting.ModeLabel(mode)</option>
+            }
+        </select>
+    </div>
+</div>

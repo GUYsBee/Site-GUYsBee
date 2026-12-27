@@ -6,6 +6,8 @@
     string Sel(string key, string option, string def = "") => (string.IsNullOrEmpty(Model.V(key)) ? def : Model.V(key)) == option ? "selected" : "";
     var manual = AnnouncementResolver.Resolve(Model.Values, "/", DateTime.Now);
     var seasonal = AnnouncementResolver.Seasonal(Model.Seasons, DateTime.Now);
+    var holiday = SiteHoliday.Read(Model.V(SiteHoliday.Key)) is { } published && published.IsActive(DateOnly.FromDateTime(DateTime.Now))
+        ? published.Announcement() : null;
     var culture = System.Globalization.CultureInfo.GetCultureInfo(SiteText.IsEnglish ? "en-GB" : "fr-FR");
     string Day(int day, int month) => $"{day} {culture.DateTimeFormat.GetMonthName(month)}";
 }
@@ -17,6 +19,10 @@
         @if (manual is not null)
         {
             <span>@SiteText.Pick("votre annonce", "your announcement") « @manual.Message »</span>
+        }
+        else if (holiday is not null)
+        {
+            <span>@SiteText.Pick("le bandeau de fête", "the holiday banner") « @holiday.Message » (<a asp-area="Admin" asp-page="/Theme/Index">@SiteText.Pick("le gérer", "manage it")</a>)</span>
         }
         else if (seasonal is not null)
         {
@@ -126,6 +132,7 @@
     </details>
 
     <div class="gb-ux-savebar">
+        <partial name="_PreviewButton" model='"/"' />
         <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer l’annonce", "Save announcement")</button>
     </div>
 </form>
@@ -143,7 +150,7 @@
                     @if (!m.IsActive) { <span class="badge text-bg-secondary">@SiteText.Pick("en pause", "paused")</span> }
                     <br />@m.Message
                 </span>
-                <gb-edit-popup id="gb-season-@m.Id" button-class="btn btn-outline-dark btn-sm" label="@SiteText.Pick("Modifier", "Edit")" heading="@Day(m.StartDay, m.StartMonth)" form-id="gb-season-form-@m.Id">
+                <gb-edit-popup id="gb-season-@m.Id" preview="/" button-class="btn btn-outline-dark btn-sm" label="@SiteText.Pick("Modifier", "Edit")" heading="@Day(m.StartDay, m.StartMonth)" form-id="gb-season-form-@m.Id">
                     <partial name="_SeasonForm" model="@(((GuysBee.Data.Entities.SeasonalMessage?)m, (IReadOnlyList<SiteLink>)Model.Links))" />
                 </gb-edit-popup>
                 <form method="post" asp-page-handler="DeleteSeason" data-gb-confirm="@SiteText.Pick("Supprimer cette période ?", "Delete this period?")">

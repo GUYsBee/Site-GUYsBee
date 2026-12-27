@@ -1,0 +1,98 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Comptabilite.SaisieModel
+@using GuysBee.Data.Entities
+@{
+    var sale = Model.Kind == AccountingKind.Sale;
+    ViewData["Title"] = Model.Id == 0
+        ? (sale ? Pick("Nouvelle vente", "New sale") : Pick("Nouvelle dépense", "New expense"))
+        : (sale ? Pick("Modifier la vente", "Edit sale") : Pick("Modifier la dépense", "Edit expense"));
+    var type = sale ? "vente" : "depense";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-compta.css" asp-append-version="true" />
+}
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    @if (sale && Model.Id == 0)
+    {
+        <p class="gb-admin-help">@Pick("Pour les ventes faites hors du site. Les commandes en ligne sont déjà comptées : ne les ajoutez pas.", "For sales made outside the website. Online orders are already counted: do not add them.")</p>
+    }
+</header>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var error in Model.Errors)
+        {
+            <div>@error</div>
+        }
+    </div>
+}
+
+<div class="gb-admin-card gb-compta-form">
+    <form method="post" enctype="multipart/form-data" data-gb-noajax asp-route-id="@(Model.Id == 0 ? null : Model.Id.ToString())" asp-route-type="@type">
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="entry-date">Date</label>
+                <input class="form-control" type="date" id="entry-date" name="Input.Date" value="@Model.Input.Date" required />
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="entry-amount">@Pick("Montant total (€)", "Total amount (€)")</label>
+                <input class="form-control" id="entry-amount" name="Input.Amount" value="@Model.Input.Amount" inputmode="decimal" required />
+            </div>
+        </div>
+        <label class="form-label" for="entry-label">@Pick("Libellé", "Description")</label>
+        <input class="form-control mb-3" id="entry-label" name="Input.Label" value="@Model.Input.Label" maxlength="200" required
+               placeholder="@(sale ? Pick("Ex. : marché de Bessenay", "E.g. Bessenay market") : Pick("Ex. : 200 pots de 500 g", "E.g. 200 500 g jars"))" />
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="entry-category">@Pick("Catégorie", "Category")</label>
+                <select class="form-select" id="entry-category" name="Input.Category" required>
+                    <option value="">@Pick("Choisir…", "Choose…")</option>
+                    @foreach (var category in Accounting.CategoriesFor(Model.Kind))
+                    {
+                        <option value="@category.Fr" selected="@(category.Fr == Model.Input.Category)">@Pick(category.Fr, category.En)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="entry-mode">@Pick("Moyen de paiement", "Payment method")</label>
+                <select class="form-select" id="entry-mode" name="Input.PaymentMode">
+                    @foreach (var mode in Enum.GetValues<PaymentMode>())
+                    {
+                        <option value="@mode" selected="@(mode == Model.Input.PaymentMode)">@Accounting.ModeLabel(mode)</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <label class="form-label" for="entry-party">@(sale ? Pick("Client (facultatif)", "Customer (optional)") : Pick("Fournisseur (facultatif)", "Supplier (optional)"))</label>
+        <input class="form-control mb-3" id="entry-party" name="Input.Party" value="@Model.Input.Party" maxlength="150" />
+        <label class="form-label" for="entry-receipt">@Pick("Justificatif : photo ou PDF (facultatif)", "Receipt: photo or PDF (optional)")</label>
+        <input class="form-control mb-2" id="entry-receipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+        @if (Model.HasReceipt)
+        {
+            <p class="mb-2"><a asp-page="Index" asp-page-handler="Receipt" asp-route-id="@Model.Id" target="_blank" rel="noopener">@Pick("Voir le justificatif actuel", "View the current receipt")</a></p>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="entry-remove" name="Input.RemoveReceipt" value="true" />
+                <label class="form-check-label" for="entry-remove">@Pick("Retirer le justificatif", "Remove the receipt")</label>
+            </div>
+        }
+        <div class="gb-compta-actions mt-3">
+            <button type="submit" class="btn btn-warning">@Pick("Enregistrer", "Save")</button>
+            <a class="btn btn-outline-dark" asp-page="Index">@Pick("Annuler", "Cancel")</a>
+        </div>
+    </form>
+    @if (Model.Id != 0)
+    {
+        if (Model.InvoiceNumber is null)
+        {
+            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" data-gb-noajax data-gb-confirm="@Pick("Supprimer cette ligne et son justificatif ?", "Delete this entry and its receipt?")">
+                <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button>
+            </form>
+        }
+        else
+        {
+            <p class="gb-admin-help">@Pick($"Facture {Model.InvoiceNumber} émise : le montant est verrouillé et la ligne ne peut pas être supprimée sans avoir.", $"Invoice {Model.InvoiceNumber} issued: the amount is locked and the entry cannot be deleted without a credit note.")</p>
+        }
+    }
+</div>

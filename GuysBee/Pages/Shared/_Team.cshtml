@@ -1,33 +1,38 @@
 @using GuysBee.Data.Entities
 @using GuysBee.Services
 @model (string Title, string Intro, IReadOnlyList<TeamMember> Members)
+@{ var block = ViewData["HomeBlock"] as HomeSection; }
 
 <section class="gb-section gb-team" aria-labelledby="gb-team-title">
     <div class="gb-container">
-        <h2 id="gb-team-title" class="gb-section-title">@Model.Title</h2>
+        <h2 id="gb-team-title" class="gb-section-title" @Live.Item(Model.Title) @Live.Title(block) @Live.More(Live.SubtitleKey(block))>@Model.Title</h2>
         @if (!string.IsNullOrWhiteSpace(Model.Intro))
         {
-            <p class="gb-team-intro">@Model.Intro</p>
+            <p class="gb-team-intro" @Live.Item(Model.Title) @Live.Subtitle(block)>@Model.Intro</p>
         }
         <ul class="gb-team-grid">
             @foreach (var m in Model.Members)
             {
                 var role = SiteText.Pick(m.Role, m.RoleEn);
                 var bio = SiteText.Pick(m.Bio, m.BioEn);
-                <li class="gb-team-card">
+                var roleLabel = SiteText.Pick("Rôle", "Role");
+                var bioLabel = SiteText.Pick("Présentation", "Introduction");
+                <li class="gb-team-card" @Live.Item(m.Name) @Live.More(
+                        string.IsNullOrWhiteSpace(role) ? Live.Hidden($"member:{m.Id}:role", m.Name, roleLabel, role, "member.role", m.Id, required: false) : null,
+                        string.IsNullOrWhiteSpace(bio) ? Live.Hidden($"member:{m.Id}:bio", m.Name, bioLabel, bio, "member.bio", m.Id, "multiline", required: false, max: 1000) : null)>
                     @if (m.Media is { } photo)
                     {
                         <img class="gb-team-photo" src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 700px) 240px, 60vw"
                              alt="@(string.IsNullOrWhiteSpace(role) ? m.Name : $"{m.Name}, {role}")" loading="lazy" width="480" height="480" />
                     }
-                    <h3 class="gb-team-name">@m.Name</h3>
+                    <h3 class="gb-team-name" @Live.Field($"member:{m.Id}:name", m.Name, SiteText.Pick("Nom", "Name"), m.Name, "member.name", m.Id, max: 80)>@m.Name</h3>
                     @if (!string.IsNullOrWhiteSpace(role))
                     {
-                        <p class="gb-team-role">@role</p>
+                        <p class="gb-team-role" @Live.Field($"member:{m.Id}:role", m.Name, roleLabel, role, "member.role", m.Id, required: false)>@role</p>
                     }
                     @if (!string.IsNullOrWhiteSpace(bio))
                     {
-                        <p class="gb-team-bio">@bio</p>
+                        <p class="gb-team-bio" @Live.Field($"member:{m.Id}:bio", m.Name, bioLabel, bio, "member.bio", m.Id, "multiline", required: false, max: 1000)>@bio</p>
                     }
                 </li>
             }

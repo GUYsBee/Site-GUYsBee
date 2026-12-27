@@ -1,0 +1,60 @@
+@model GalleryEditor
+@{
+    var input = Model.Input is { Present: true } posted ? posted : null;
+    var current = input is null
+        ? Model.Current.ToList()
+        : Model.Current.OrderBy(m => input.Keep.IndexOf(m.Id)).ToList();
+    var currentIds = current.Select(m => m.Id).ToHashSet();
+    var library = Model.Library.Where(m => !currentIds.Contains(m.Id)).ToList();
+    string Name(GuysBee.Data.Entities.MediaAsset m)
+    {
+        var caption = Pick(m.Caption, m.CaptionEn);
+        return string.IsNullOrWhiteSpace(caption) ? m.SourceFileName : caption;
+    }
+}
+<fieldset class="gb-photos-admin">
+    <legend class="form-label">@Pick("Photos supplémentaires (facultatif)", "Extra photos (optional)")</legend>
+    <input type="hidden" name="gallery.Present" value="true" />
+    <p class="gb-admin-help">@Pick($"Elles s'affichent en petites vignettes sous la photo principale, dans cet ordre ({GalleryService.MaxExtraPhotos} au maximum). Sans photo principale, la première la remplace.", $"They appear as small thumbnails below the main photo, in this order ({GalleryService.MaxExtraPhotos} at most). Without a main photo, the first one takes its place.")</p>
+    @if (current.Count > 0)
+    {
+        <ol class="gb-photos-admin-list">
+            @foreach (var m in current)
+            {
+                <li class="gb-photos-admin-item">
+                    <input type="hidden" name="gallery.Keep" value="@m.Id" />
+                    <img src="@MediaUrls.Src(m, 480)" alt="@Name(m)" loading="lazy" />
+                    @if (m.Status == GuysBee.Data.Entities.MediaStatus.Hidden)
+                    {
+                        <span class="badge text-bg-secondary">@Pick("masquée sur le site", "hidden on the site")</span>
+                    }
+                    <span class="gb-photos-admin-moves">
+                        <button type="button" class="btn btn-outline-dark btn-sm" data-gb-photos-move="-1" aria-label="@Pick($"Avancer la photo {Name(m)}", $"Move photo {Name(m)} earlier")">&larr;</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm" data-gb-photos-move="1" aria-label="@Pick($"Reculer la photo {Name(m)}", $"Move photo {Name(m)} later")">&rarr;</button>
+                    </span>
+                    <label class="gb-photos-admin-remove">
+                        <input type="checkbox" class="form-check-input" name="gallery.Remove" value="@m.Id" checked="@(input?.Remove.Contains(m.Id) == true)" />
+                        @Pick("Retirer", "Remove")
+                    </label>
+                </li>
+            }
+        </ol>
+    }
+    <label class="form-label d-block" for="@(Model.Id)-files">@Pick("Ajouter des photos depuis votre appareil (plusieurs à la fois)", "Add photos from your device (several at once)")</label>
+    <input id="@(Model.Id)-files" name="gallery.Files" type="file" multiple accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
+    @if (library.Count > 0)
+    {
+        <details class="gb-admin-module" id="@(Model.Id)-library">
+            <summary>@Pick("Ajouter parmi vos photos", "Add from your photos")</summary>
+            <div class="gb-admin-module-content gb-photos-admin-library">
+                @foreach (var m in library)
+                {
+                    <label class="gb-photos-admin-pick" title="@Name(m)">
+                        <input type="checkbox" class="form-check-input" name="gallery.Add" value="@m.Id" checked="@(input?.Add.Contains(m.Id) == true)" />
+                        <img src="@MediaUrls.Src(m, 480)" alt="@Name(m)" loading="lazy" />
+                    </label>
+                }
+            </div>
+        </details>
+    }
+</fieldset>

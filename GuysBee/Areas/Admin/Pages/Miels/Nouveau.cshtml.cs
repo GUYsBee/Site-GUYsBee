@@ -61,8 +61,9 @@ public class NouveauModel : PageModel
         });
         _db.Products.Add(product);
         await _db.SaveChangesAsync();
-        TempData["Message"] = SiteText.Pick($"« {name} » est créé, mais encore masqué. Ajoutez sa photo, activez « Visible sur le site » puis enregistrez.",
-            $"‘{name}’ has been created but is still hidden. Add its photo, turn on ‘Visible on the website’, then save.");
+        HttpContext.Items[DraftRender.TargetKey] = $"/Produits/{product.Slug}?{DraftPreview.Query}=1";
+        TempData["Message"] = SiteText.Pick($"« {name} » est créé, mais encore masqué. Ajoutez ses photos, activez « Visible sur le site » puis enregistrez.",
+            $"‘{name}’ has been created but is still hidden. Add its photos, turn on ‘Visible on the website’, then save.");
         return RedirectToPage("Edit", new { id = product.Id });
     }
 

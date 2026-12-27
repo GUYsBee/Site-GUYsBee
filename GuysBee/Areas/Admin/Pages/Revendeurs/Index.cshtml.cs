@@ -7,19 +7,28 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.Revendeurs;
 
+[RequestSizeLimit(GuysBee.Services.GalleryService.MaxRequestBytes)]
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly GuysBee.Services.MediaService _media;
-    public IndexModel(AppDbContext db, GuysBee.Services.MediaService media) { _db = db; _media = media; }
+    private readonly GuysBee.Services.GalleryService _gallery;
+    public IndexModel(AppDbContext db, GuysBee.Services.MediaService media, GuysBee.Services.GalleryService gallery) { _db = db; _media = media; _gallery = gallery; }
 
     public List<SalePoint> Points { get; private set; } = new();
+    public Dictionary<int, List<MediaAsset>> Extras { get; private set; } = new();
+    public List<MediaAsset> Photos { get; private set; } = new();
 
-    public async Task OnGetAsync() =>
+    public async Task OnGetAsync()
+    {
         Points = await _db.SalePoints.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+        Extras = await _gallery.LoadAsync(GalleryOwner.SalePoint);
+        Photos = await AdminPhoto.LibraryAsync(_db);
+    }
 
     public async Task<IActionResult> OnPostSaveAsync(int id, string name, string? address, string? postalCode, string? city, string? schedule, string? phone,
         string? mapUrl, string? details, bool isActive, IFormFile? photo, bool removePhoto, [FromServices] GuysBee.Services.GeoLocator geo,
+        [Bind(Prefix = "gallery")] GuysBee.Services.GalleryInput gallery,
         [FromForm] string? scheduleEn = null, [FromForm] string? detailsEn = null)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -51,6 +60,7 @@ public class IndexModel : PageModel
         var spot = await geo.LocateAsync(s.MapUrl, $"{s.Address}, {s.PostalCode} {s.City}");
         s.Latitude = spot?.Lat;
         s.Longitude = spot?.Lng;
+        var previousMain = s.PhotoBaseName;
         if (removePhoto) s.PhotoBaseName = null;
         if (photo is { Length: > 0 })
         {
@@ -59,9 +69,13 @@ public class IndexModel : PageModel
         }
         s.IsActive = isActive;
         await _db.SaveChangesAsync();
+        var photos = await _gallery.SaveAsync(GalleryOwner.SalePoint, s.Id, gallery, previousMain, s.PhotoBaseName);
+        s.PhotoBaseName = photos.MainBaseName;
+        await _db.SaveChangesAsync();
         TempData["Message"] = spot is null
             ? SiteText.Pick("Lieu de revente enregistré, mais introuvable sur la carte : vérifiez l'adresse ou collez un lien Google Maps.", "Stockist saved but not found on the map. Check the address or paste a Google Maps link.")
             : SiteText.Pick("Lieu de revente enregistré et placé sur la carte.", "Stockist saved and added to the map.");
+        if (photos.Errors.Count > 0) TempData["Error"] = string.Join(" ", photos.Errors);
         return RedirectToPage();
     }
 
@@ -78,6 +92,7 @@ public class IndexModel : PageModel
         if (s is not null)
         {
             _db.SalePoints.Remove(s);
+            await _gallery.StageRemovalAsync(GalleryOwner.SalePoint, s.Id);
             await _db.SaveChangesAsync();
             TempData["Message"] = SiteText.Pick("Lieu de revente supprimé.", "Stockist deleted.");
         }

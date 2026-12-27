@@ -1,0 +1,5 @@
+@* Bouton « Prévisualiser » d'un formulaire de page. Modèle : la page du site à montrer. *@
+@model string
+<button type="button" class="btn btn-outline-dark gb-draft-open" data-gb-page-preview="@Model">
+    <span aria-hidden="true">&#128065;</span> @Pick("Prévisualiser", "Preview")
+</button>

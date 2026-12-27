@@ -113,7 +113,23 @@
         </div>
         <div class="gb-admin-help">@SiteText.Pick("La carte des points relais et les options Colissimo se règlent ici :", "The collection point map and Colissimo options are set in:") <a asp-area="Admin" asp-page="/Integrations/Index" asp-route-onglet="colissimo" asp-fragment="colissimo">@SiteText.Pick("Paiement, facturation et livraison", "Payments, invoicing and delivery")</a>.</div>
     </div>
+
+    <div class="gb-admin-card gb-delivery-preview" data-gb-delivery-preview data-url="@Url.Page("Index", "Preview")">
+        <h2 class="h5">@SiteText.Pick("Essayer : combien paiera un client ?", "Try it: what will a customer pay?")</h2>
+        <p class="gb-admin-help">@SiteText.Pick("Le résultat change pendant que vous modifiez les tarifs ci-dessus, avant même d’enregistrer.", "The result changes as you edit the prices above, even before saving.")</p>
+        <div class="row g-2 mb-3">
+            <div class="col-sm-4"><label class="form-label" for="gb-test-amount">@SiteText.Pick("Montant des achats (€)", "Basket amount (€)")</label><input class="form-control" id="gb-test-amount" name="testAmount" inputmode="decimal" value="30" /></div>
+            <div class="col-sm-4"><label class="form-label" for="gb-test-weight">@SiteText.Pick("Poids du colis (kg)", "Parcel weight (kg)")</label><input class="form-control" id="gb-test-weight" name="testWeight" inputmode="decimal" value="@SiteText.Pick("1,5", "1.5")" /></div>
+            <div class="col-sm-4"><label class="form-label" for="gb-test-postal">@SiteText.Pick("Code postal du client", "Customer postcode")</label><input class="form-control" id="gb-test-postal" name="testPostalCode" inputmode="numeric" maxlength="5" value="69690" autocomplete="off" /></div>
+        </div>
+        <div aria-live="polite" data-gb-delivery-result>
+            <p class="gb-admin-help">@SiteText.Pick("Calcul en cours…", "Calculating…")</p>
+        </div>
+        <p class="gb-admin-help mb-0" data-gb-delivery-error hidden role="alert">@SiteText.Pick("Le calcul n’a pas abouti. Rechargez la page.", "The calculation failed. Reload the page.")</p>
+    </div>
+
     <div class="gb-ux-savebar">
+        <partial name="_PreviewButton" model='"/Produits"' />
         <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
     </div>
 </form>
@@ -141,3 +157,7 @@
         </form>
     }
 </div>
+
+@section Scripts {
+    <script src="~/js/admin-delivery-preview.js" asp-append-version="true"></script>
+}

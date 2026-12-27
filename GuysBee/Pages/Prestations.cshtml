@@ -37,7 +37,7 @@
 
     @if (!string.IsNullOrWhiteSpace(Model.IntroHtml))
     {
-        <section class="gb-section">
+        <section class="gb-section gb-presta-intro-section">
             <div class="gb-container gb-prose gb-presta-intro">
                 @Html.Raw(Model.IntroHtml)
             </div>
@@ -46,25 +46,30 @@
 
     @if (Model.Cards.Count > 0)
     {
-        <section class="gb-section gb-section-alt">
+        <section class="gb-section gb-section-alt gb-presta-offers">
             <div class="gb-container">
                 <div class="gb-presta-grid">
                     @for (var i = 0; i < Model.Cards.Count; i++)
                     {
                         var card = Model.Cards[i];
                         var price = SiteText.Pick(card.PriceInfo, card.PriceInfoEn);
+                        var cardTitle = SiteText.Pick(card.Title, card.TitleEn);
+                        var contact = SiteText.Pick("Nous contacter", "Contact us");
                         <article class="gb-presta-card">
-                            @if (card.Media is { } photo)
+                            @if (Model.Photos[card.Id] is { Count: > 0 } photos)
                             {
-                                <img class="gb-presta-card-media" src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 900px) 33vw, 100vw" alt="@MediaUrls.Alt(photo)" loading="lazy" />
+                                <partial name="_Photos" model="@(new PhotoSet(photos, "(min-width: 900px) 33vw, 100vw", "gb-presta-card-media", SrcWidth: 480))" />
                             }
                             <span class="gb-presta-num" aria-hidden="true">@((i + 1).ToString("00"))</span>
-                            <h2 class="gb-presta-card-title">@SiteText.Pick(card.Title, card.TitleEn)</h2>
+                            <h2 class="gb-presta-card-title">@cardTitle</h2>
                             <div class="gb-presta-text">@RichText.Render(SiteText.Pick(card.Description, card.DescriptionEn))</div>
-                            @if (!string.IsNullOrWhiteSpace(price))
-                            {
-                                <p class="gb-presta-price">@price</p>
-                            }
+                            <div class="gb-presta-actions">
+                                @if (!string.IsNullOrWhiteSpace(price))
+                                {
+                                    <p class="gb-presta-price">@price</p>
+                                }
+                                <a class="gb-btn gb-presta-link" asp-page="/Contact" asp-route-subject="@cardTitle" aria-label="@($"{contact} : {cardTitle}")">@contact</a>
+                            </div>
                         </article>
                     }
                 </div>

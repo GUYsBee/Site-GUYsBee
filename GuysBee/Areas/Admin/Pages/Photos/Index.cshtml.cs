@@ -30,20 +30,23 @@ public class IndexModel : PageModel
     public int CountPublished { get; private set; }
     public int CountHidden { get; private set; }
     public int CountNoAlt { get; private set; }
+    public Dictionary<int, List<string>> Usage { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
         var all = await _db.MediaAssets.AsNoTracking().OrderBy(m => m.SortOrder).ToListAsync();
+        Usage = await PhotoUsage.LoadAsync(_db);
+        bool Is(MediaAsset m, PhotoState state) => PhotoUsage.State(m, Usage) == state;
         CountAll = all.Count;
-        CountDraft = all.Count(m => m.Status == MediaStatus.Draft);
-        CountPublished = all.Count(m => m.Status == MediaStatus.Published);
-        CountHidden = all.Count(m => m.Status == MediaStatus.Hidden);
+        CountDraft = all.Count(m => Is(m, PhotoState.Draft));
+        CountPublished = all.Count(m => Is(m, PhotoState.Online));
+        CountHidden = all.Count(m => Is(m, PhotoState.Hidden));
         CountNoAlt = all.Count(m => string.IsNullOrWhiteSpace(m.AltText));
         Items = Filter switch
         {
-            "brouillon" => all.Where(m => m.Status == MediaStatus.Draft).ToList(),
-            "publiee" => all.Where(m => m.Status == MediaStatus.Published).ToList(),
-            "masquee" => all.Where(m => m.Status == MediaStatus.Hidden).ToList(),
+            "brouillon" => all.Where(m => Is(m, PhotoState.Draft)).ToList(),
+            "publiee" => all.Where(m => Is(m, PhotoState.Online)).ToList(),
+            "masquee" => all.Where(m => Is(m, PhotoState.Hidden)).ToList(),
             "sansdescription" => all.Where(m => string.IsNullOrWhiteSpace(m.AltText)).ToList(),
             _ => all
         };
@@ -157,7 +160,9 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostPublishAllAsync()
     {
-        var drafts = await _db.MediaAssets.Where(m => m.Status == MediaStatus.Draft).ToListAsync();
+        var usage = await PhotoUsage.LoadAsync(_db);
+        var drafts = (await _db.MediaAssets.Where(m => m.Status == MediaStatus.Draft).ToListAsync())
+            .Where(m => PhotoUsage.State(m, usage) == PhotoState.Draft).ToList();
         foreach (var m in drafts) m.Status = MediaStatus.Published;
         await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick($"{drafts.Count} photo(s) publiée(s).", $"{drafts.Count} {(drafts.Count == 1 ? "photo" : "photos")} published.");

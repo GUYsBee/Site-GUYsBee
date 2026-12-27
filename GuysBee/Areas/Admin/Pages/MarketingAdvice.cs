@@ -58,7 +58,7 @@ public static class MarketingAdvice
         if (!await db.Posts.AnyAsync(p => p.IsPublished))
             tasks.Add(new(SiteText.Pick("Publier une première actualité.", "Publish a first news post."), "/Actualites/Index"));
 
-        if (!await db.Products.AnyAsync(p => p.IsActive && p.Category!.Slug == MarketingSeeder.GiftRangeSlug))
+        if (!await db.Products.InRange(MarketingSeeder.GiftRangeSlug).AnyAsync(p => p.IsActive))
             tasks.Add(new(SiteText.Pick("Créer un premier coffret dans la gamme « Idées cadeaux ».", "Create a first gift set in the ‘Gift ideas’ range."), "/Miels/Index"));
 
         return tasks;

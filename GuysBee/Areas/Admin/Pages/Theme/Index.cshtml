@@ -1,0 +1,153 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Theme.IndexModel
+@using GuysBee.Services
+@{
+    ViewData["Title"] = Pick("Thème du site", "Website theme");
+    var culture = System.Globalization.CultureInfo.GetCultureInfo(IsEnglish ? "en-GB" : "fr-FR");
+    string Long(DateOnly date) => date.ToString("d MMMM yyyy", culture);
+    var (holiday, date, days) = Model.Selected;
+    var classic = Model.IsClassic;
+    var classicName = Pick("Classique", "Classic");
+    var name = classic ? classicName : Pick(holiday.Name, holiday.NameEn);
+    var publication = Model.Publication;
+    var previewUrl = classic
+        ? Url.Page("/Index", new { area = "", apercuTheme = GuysBee.Areas.Admin.Pages.Theme.IndexModel.Classic })
+        : Url.Page("/Index", new { area = "", apercuTheme = holiday.Id, apercuBandeau = Model.Banner });
+    var suggestions = classic ? new List<string>() : (IsEnglish ? holiday.TextsEn : holiday.Texts).Select(t => t.Banner)
+        .Prepend(Model.Banner).Where(b => b.Length > 0).Distinct().ToList();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-theme.css" asp-append-version="true" />
+}
+<header class="gb-admin-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Habillez votre site aux couleurs d’une fête, aux dates de votre choix. Il reprend ensuite tout seul son apparence habituelle.", "Dress your website in holiday colours on the dates you choose. It then goes back to its usual look by itself.")</p>
+</header>
+
+<div class="gb-admin-card gb-theme-current">
+    <p class="gb-theme-current-text">
+        @if (publication is null)
+        {
+            <span>@Pick("Votre site a son apparence habituelle.", "Your website has its usual look.")</span>
+        }
+        else
+        {
+            var shown = Pick(publication.Name, publication.NameEn);
+            <span>
+                <strong>@(publication.IsActive(Model.Today) ? Pick("Affiché aujourd’hui :", "Shown today:") : Pick("Programmé :", "Scheduled:")) « @shown »</strong>
+                @Pick($"du {Long(publication.Start)} au {Long(publication.End)}.", $"from {Long(publication.Start)} to {Long(publication.End)}.")
+            </span>
+        }
+    </p>
+    @if (publication is not null)
+    {
+        <form method="post" asp-page-handler="Remove">
+            <button type="submit" class="btn btn-outline-dark">@Pick("Revenir au thème classique", "Back to the classic theme")</button>
+        </form>
+    }
+</div>
+
+@if (Model.ManualAnnouncement)
+{
+    <div class="alert alert-warning">
+        @Pick("Une annonce est affichée en ce moment : elle passe avant le bandeau de fête (les couleurs s’appliquent quand même).", "An announcement is currently shown: it takes priority over the holiday banner (colours still apply).")
+        <a asp-area="Admin" asp-page="/Annonce/Index">@Pick("Gérer l’annonce", "Manage the announcement")</a>
+    </div>
+}
+
+<section class="gb-admin-card" aria-labelledby="gbThemeChoose">
+    <h2 id="gbThemeChoose">@Pick("1. Choisissez le thème", "1. Pick a theme")</h2>
+    <ul class="gb-theme-list">
+        <li>
+            <a class="gb-theme-choice" asp-page="/Theme/Index" asp-route-fete="@GuysBee.Areas.Admin.Pages.Theme.IndexModel.Classic" asp-fragment="apercu" aria-current="@(classic ? "true" : null)">
+                <svg class="gb-theme-swatch" viewBox="0 0 3 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    <rect width="1" height="1" fill="#2b2118" />
+                    <rect x="1" width="1" height="1" fill="#f5b700" />
+                    <rect x="2" width="1" height="1" fill="#fcf7ed" />
+                </svg>
+                <strong>@classicName</strong>
+                <span>@Pick("Apparence habituelle", "Usual look")</span>
+            </a>
+        </li>
+        @foreach (var item in Model.Upcoming)
+        {
+            var colors = Model.Colors[item.Holiday.Id];
+            var chosen = !classic && item.Holiday.Id == holiday.Id;
+            <li>
+                <a class="gb-theme-choice" asp-page="/Theme/Index" asp-route-fete="@item.Holiday.Id" asp-fragment="apercu" aria-current="@(chosen ? "true" : null)">
+                    <svg class="gb-theme-swatch" viewBox="0 0 3 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        <rect width="1" height="1" fill="@colors.Dark" />
+                        <rect x="1" width="1" height="1" fill="@colors.Accent" />
+                        <rect x="2" width="1" height="1" fill="@colors.Paper" />
+                    </svg>
+                    <strong>@Pick(item.Holiday.Name, item.Holiday.NameEn)</strong>
+                    <span>@Holidays.DaysText(item.Days)</span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>
+
+<div class="gb-theme-columns" id="apercu">
+    <section class="gb-admin-card" aria-labelledby="gbThemePreviewTitle">
+        <h2 id="gbThemePreviewTitle">@Pick("2. Aperçu", "2. Preview")</h2>
+        <p class="gb-admin-help">@Pick("Voici votre page d’accueil avec ce thème. Rien ne change pour vos visiteurs tant que vous n’avez pas validé.", "Your home page with this theme. Nothing changes for visitors until you confirm.")</p>
+        <iframe class="gb-theme-frame" title="@Pick($"Aperçu du site pour {name}", $"Website preview for {name}")" src="@previewUrl" data-gb-theme-frame></iframe>
+        <a href="@previewUrl" target="_blank" rel="noopener" data-gb-theme-open>@Pick("Voir en grand", "Open full size") <span aria-hidden="true">&#8599;</span></a>
+    </section>
+
+    <section class="gb-admin-card" aria-labelledby="gbThemePublish">
+        <h2 id="gbThemePublish">@Pick("3. Affichez sur le site", "3. Show on the website")</h2>
+        @if (classic)
+        {
+            <p><strong>@classicName</strong> · @Pick("vos couleurs habituelles, sans bandeau de fête. Votre annonce et les bandeaux de saison continuent de s’afficher.", "your usual colours, with no holiday banner. Your announcement and seasonal banners still show.")</p>
+            if (publication is null)
+            {
+                <p class="gb-admin-help mb-0">@Pick("C’est le thème affiché sur votre site.", "This is the theme currently on your website.")</p>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Remove">
+                    <button type="submit" class="btn btn-warning btn-lg">@Pick("Revenir au thème classique", "Back to the classic theme")</button>
+                </form>
+                <p class="gb-admin-help mt-2 mb-0">@Pick($"Cela retirera « {publication.Name} ».", $"This will remove ‘{publication.NameEn}’.")</p>
+            }
+        }
+        else
+        {
+            <p><strong>@name</strong> · @Long(date)</p>
+            <form method="post" asp-page-handler="Publish">
+                <input type="hidden" name="id" value="@holiday.Id" />
+                <div class="gb-theme-dates">
+                    <div>
+                        <label class="form-label" for="gbThemeStart">@Pick("Du", "From")</label>
+                        <input id="gbThemeStart" name="start" type="date" class="form-control" required value="@Model.Start.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="gbThemeEnd">@Pick("Au (inclus)", "To (included)")</label>
+                        <input id="gbThemeEnd" name="end" type="date" class="form-control" required value="@Model.End.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+                <label class="form-label mt-3" for="gbThemeBanner">@Pick("Bandeau en haut du site", "Banner at the top of the website")</label>
+                <input id="gbThemeBanner" name="banner" class="form-control" maxlength="60" value="@Model.Banner" data-gb-theme-banner />
+                <p class="gb-admin-help">@Pick("Laissez vide pour ne changer que les couleurs.", "Leave empty to change the colours only.")</p>
+                <div class="gb-theme-suggestions">
+                    @foreach (var suggestion in suggestions)
+                    {
+                        <button type="button" class="btn btn-outline-dark btn-sm" data-gb-theme-suggestion>@suggestion</button>
+                    }
+                </div>
+                <button type="submit" class="btn btn-warning btn-lg mt-3">@Pick("Afficher sur le site", "Show on the website")</button>
+                @if (publication is not null && publication.Id != holiday.Id)
+                {
+                    <p class="gb-admin-help mt-2 mb-0">@Pick($"Cela remplacera « {publication.Name} ».", $"This will replace ‘{publication.NameEn}’.")</p>
+                }
+            </form>
+            <p class="mt-3 mb-0"><a asp-area="Admin" asp-page="/Carte/Index" asp-route-fete="@holiday.Id">@Pick("Changer les couleurs de cette fête (sur la carte à partager)", "Change this holiday’s colours (on the share card)")</a></p>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-theme.js" asp-append-version="true"></script>
+}

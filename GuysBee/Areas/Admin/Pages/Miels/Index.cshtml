@@ -4,10 +4,17 @@
 @{
     ViewData["Title"] = SiteText.Pick("Produits, prix et stocks", "Products, prices and stock");
     var row = 0;
+    var giftRow = 0;
+    var gifts = Model.Categories.FirstOrDefault(c => c.Slug == GuysBee.Data.MarketingSeeder.GiftRangeSlug);
+    var giftsName = SiteText.Pick(gifts?.Name, gifts?.NameEn);
 }
 <header class="gb-admin-section-head">
     <h1 class="h3 mb-3">@ViewData["Title"]</h1>
     <p class="gb-admin-help">@SiteText.Pick("Changez un prix ou un stock ci-dessous, puis enregistrez. Pour la photo et les textes, ouvrez « Modifier la fiche ».", "Change a price or stock level below, then save. For the photo and copy, open ‘Edit product’.")</p>
+    @if (gifts is not null)
+    {
+        <p class="gb-admin-help">@SiteText.Pick($"Cochez les produits à proposer aussi dans « {giftsName} » : ils restent dans leur gamme.", $"Tick the products to also show in ‘{giftsName}’: they stay in their own range.")</p>
+    }
     <a class="btn btn-warning gb-ux-head-action" asp-page="/Miels/Nouveau">@SiteText.Pick("+ Ajouter un produit", "+ Add a product")</a>
 </header>
 <partial name="_CatalogTabs" />
@@ -83,12 +90,25 @@ else
                             }
                         </tbody>
                     </table>
+                    @if (gifts is not null && p.CategoryId != gifts.Id)
+                    {
+                        <div class="form-check mb-3">
+                            <input type="hidden" name="gifts[@giftRow].ProductId" value="@p.Id" />
+                            <input type="hidden" name="gifts[@giftRow].Original" value="@(p.IsGiftIdea ? "true" : "false")" />
+                            <input type="checkbox" class="form-check-input" id="gift-@p.Id" name="gifts[@giftRow].Selected" value="true" checked="@p.IsGiftIdea" />
+                            <label class="form-check-label" for="gift-@p.Id">@SiteText.Pick($"Aussi dans « {giftsName} »", $"Also in ‘{giftsName}’")<span class="visually-hidden"> : @name</span></label>
+                        </div>
+                        giftRow++;
+                    }
                     <a class="btn btn-outline-dark gb-ux-wide-btn" id="gb-product-edit-@p.Id" asp-page="/Miels/Edit" asp-route-id="@p.Id">@SiteText.Pick("Modifier la fiche", "Edit product")<span class="visually-hidden"> : @name</span></a>
+                    <button type="button" class="btn btn-outline-dark gb-ux-wide-btn" data-gb-page-preview="/Produits/@p.Slug?gbApercu=1" data-term="@name"><span aria-hidden="true">&#128065;</span> @SiteText.Pick("Prévisualiser", "Preview")<span class="visually-hidden"> : @name</span></button>
+                    <a class="btn btn-link gb-ux-wide-btn" href="/Produits/@p.Slug?gbApercu=1" target="_blank" rel="noopener">@SiteText.Pick("Voir la fiche sur le site", "View product on the site")<span class="visually-hidden"> : @name</span></a>
                 </article>
             }
         </div>
         <div class="gb-ux-savebar">
-            <button type="submit" class="btn btn-warning" id="gb-stock-save">@SiteText.Pick("Enregistrer les prix et les stocks", "Save prices and stock")</button>
+            <button type="submit" class="btn btn-warning" id="gb-stock-save">@SiteText.Pick("Enregistrer les changements", "Save changes")</button>
+            <partial name="_PreviewButton" model='"/Produits"' />
         </div>
     </form>
 }

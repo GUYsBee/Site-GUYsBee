@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>GUY's Bee — Visite du site et de son administration</title>
+    <meta name="description" content="Présentation animée du site GUY's Bee et de tous les écrans de son administration.">
+    <link rel="stylesheet" href="css/presentation.css">
+</head>
+<body class="gbp">
+<a class="gbp-skip" href="#contenu">Aller au contenu</a>
+
+<header class="gbp-nav">
+    <a class="gbp-brand" href="#accueil">
+        <img src="assets/logo.webp" alt="" width="44" height="44">
+        <span>GUY's Bee</span>
+    </a>
+    <button class="gbp-burger" type="button" aria-expanded="false" aria-controls="gbp-links">
+        <span></span><span></span><span></span><span class="gbp-sr">Menu</span>
+    </button>
+    <nav id="gbp-links" class="gbp-links" aria-label="Sections de la présentation">
+        <a href="#site">Le site</a>
+        <a href="#anatomie">Anatomie</a>
+        <a href="#backoffice">Administration</a>
+        <a href="#ecrans">Tous les écrans</a>
+        <a href="#idees">Idées</a>
+        <a href="#parcours">Au quotidien</a>
+        <a href="#mobile">Mobile</a>
+    </nav>
+    <button class="gbp-btn gbp-btn-ghost gbp-present" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span>Mode présentation</span>
+    </button>
+    <span class="gbp-progress" aria-hidden="true"></span>
+</header>
+
+<main id="contenu">
+
+    <section id="accueil" class="gbp-section gbp-hero" data-title="Bienvenue">
+        <canvas class="gbp-hive" aria-hidden="true"></canvas>
+        <div class="gbp-hero-copy">
+            <p class="gbp-kicker" data-reveal>Miel artisanal des monts du Lyonnais</p>
+            <h1 class="gbp-hero-title" aria-label="La ruche, côté coulisses">
+                <span class="gbp-word" aria-hidden="true">La ruche,</span>
+                <span class="gbp-word gbp-word-gold" aria-hidden="true">côté coulisses</span>
+            </h1>
+            <p class="gbp-lead" data-reveal>Le site vitrine et la boutique de GUY's Bee, et l'atelier qui permet de tout faire soi-même, sans un mot de technique.</p>
+            <div class="gbp-actions" data-reveal>
+                <a class="gbp-btn gbp-btn-gold gbp-magnetic" href="#site">Commencer la visite <span aria-hidden="true">↓</span></a>
+                <a class="gbp-btn gbp-btn-ghost gbp-magnetic" href="#backoffice">Droit à l'administration</a>
+            </div>
+        </div>
+        <div class="gbp-hero-stage" aria-hidden="true">
+            <figure class="gbp-float gbp-float-a"><img src="assets/screens/site-accueil.webp" alt=""></figure>
+            <figure class="gbp-float gbp-float-b"><img src="assets/screens/dashboard.webp" alt=""></figure>
+            <figure class="gbp-float gbp-float-c gbp-phone"><img src="assets/screens/m-site.webp" alt=""></figure>
+        </div>
+        <a class="gbp-scroll-hint" href="#chiffres"><span>Faites défiler</span></a>
+    </section>
+
+    <section id="chiffres" class="gbp-section gbp-stats" data-title="En chiffres">
+        <ul class="gbp-stat-list">
+            <li data-reveal><strong data-count="43">43</strong><span>pages et sous-pages</span></li>
+            <li data-reveal><strong data-count="34">34</strong><span>entrées dans le menu</span></li>
+            <li data-reveal><strong data-count="14">14</strong><span>fenêtres d'édition</span></li>
+            <li data-reveal><strong data-count="10">10</strong><span>idées à activer en un clic</span></li>
+            <li data-reveal><strong data-count="2">2</strong><span>langues : français et anglais</span></li>
+        </ul>
+    </section>
+
+    <section id="site" class="gbp-section gbp-site" data-title="Le site">
+        <div class="gbp-pin">
+            <div class="gbp-pin-view">
+                <header class="gbp-head">
+                    <p class="gbp-kicker">Côté visiteurs</p>
+                    <h2>Un site chaleureux, pensé pour donner envie</h2>
+                    <p>Cliquez sur une page pour la voir en grand.</p>
+                </header>
+                <ul class="gbp-track"></ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="anatomie" class="gbp-section gbp-anatomy gbp-light" data-title="Anatomie">
+        <header class="gbp-head" data-reveal>
+            <p class="gbp-kicker">Les repères</p>
+            <h2>Anatomie de l'administration</h2>
+            <p>Touchez un point pour découvrir à quoi sert chaque élément.</p>
+        </header>
+        <div class="gbp-tabs gbp-anatomy-tabs" role="tablist" aria-label="Exemples à explorer"></div>
+        <div class="gbp-anatomy-grid" data-reveal>
+            <div class="gbp-anatomy-stage">
+                <img class="gbp-anatomy-img" src="assets/screens/dashboard.webp" alt="Capture de l'administration avec des points repères" width="1200" height="750">
+                <div class="gbp-spots"></div>
+            </div>
+            <ol class="gbp-legend"></ol>
+        </div>
+    </section>
+
+    <section id="backoffice" class="gbp-section gbp-office" data-title="Administration">
+        <header class="gbp-head" data-reveal>
+            <p class="gbp-kicker">Tout le menu, toutes les pages</p>
+            <h2>L'administration, écran par écran</h2>
+            <p>Choisissez une entrée du menu, ou lancez la visite automatique.</p>
+        </header>
+        <div class="gbp-office-tools" data-reveal>
+            <label class="gbp-search">
+                <span class="gbp-sr">Rechercher une page, un bouton ou un champ</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input type="search" class="gbp-search-input" placeholder="Rechercher : SIRET, photo, stock, marché…" autocomplete="off">
+            </label>
+            <button type="button" class="gbp-btn gbp-btn-gold gbp-autoplay" aria-pressed="false"><span class="gbp-autoplay-icon" aria-hidden="true">▶</span> <span class="gbp-autoplay-label">Visite automatique</span></button>
+            <button type="button" class="gbp-btn gbp-btn-ghost gbp-menu-toggle" aria-expanded="false" aria-controls="gbp-menu">☰ Menu</button>
+        </div>
+        <div class="gbp-explorer" data-reveal>
+            <nav id="gbp-menu" class="gbp-menu" aria-label="Menu de l'administration">
+                <div class="gbp-menu-brand"><span aria-hidden="true">⬡</span> GUY's Bee <small>Administration</small></div>
+                <div class="gbp-menu-list"></div>
+                <p class="gbp-menu-empty" hidden>Aucun résultat. Essayez un autre mot.</p>
+                <a class="gbp-menu-foot" href="#site">Voir le site ↗</a>
+            </nav>
+            <div class="gbp-stage">
+                <div class="gbp-stage-head">
+                    <p class="gbp-crumb"></p>
+                    <p class="gbp-counter"></p>
+                </div>
+                <div class="gbp-stage-title">
+                    <h3 class="gbp-screen-title"></h3>
+                    <p class="gbp-screen-desc"></p>
+                </div>
+                <div class="gbp-views" role="tablist" aria-label="Sous-pages et fenêtres"></div>
+                <div class="gbp-browser">
+                    <div class="gbp-browser-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gbp-url"></span></div>
+                    <button type="button" class="gbp-shot" aria-label="Agrandir la capture">
+                        <img class="gbp-shot-img" alt="">
+                        <span class="gbp-shot-hint" aria-hidden="true">Survolez pour faire défiler · cliquez pour agrandir</span>
+                    </button>
+                    <span class="gbp-autoplay-bar" aria-hidden="true"></span>
+                </div>
+                <div class="gbp-elements"></div>
+                <div class="gbp-pager">
+                    <button type="button" class="gbp-btn gbp-btn-ghost gbp-prev">← Précédent</button>
+                    <button type="button" class="gbp-btn gbp-btn-ghost gbp-next">Suivant →</button>
+                </div>
+                <p class="gbp-sr gbp-live" aria-live="polite"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="ecrans" class="gbp-section gbp-wall gbp-light" data-title="Tous les écrans">
+        <header class="gbp-head" data-reveal>
+            <p class="gbp-kicker">Rien n'est oublié</p>
+            <h2>Tous les écrans d'un coup d'œil</h2>
+            <p>Filtrez par rubrique, puis cliquez sur un écran pour l'ouvrir en grand.</p>
+        </header>
+        <div class="gbp-filters" role="group" aria-label="Filtrer par rubrique"></div>
+        <ul class="gbp-mosaic"></ul>
+    </section>
+
+    <section id="idees" class="gbp-section gbp-ideas" data-title="Idées nouvelles">
+        <header class="gbp-head" data-reveal>
+            <p class="gbp-kicker">Idée nouvelle</p>
+            <h2>Dix idées, à activer quand on veut</h2>
+            <p>Retournez une carte pour voir ce qu'elle apporte au site.</p>
+        </header>
+        <ul class="gbp-cards"></ul>
+    </section>
+
+    <section id="parcours" class="gbp-section gbp-stories gbp-light" data-title="Au quotidien">
+        <header class="gbp-head" data-reveal>
+            <p class="gbp-kicker">Dans la vraie vie</p>
+            <h2>Trois moments de la saison</h2>
+        </header>
+        <div class="gbp-tabs gbp-story-tabs" role="tablist" aria-label="Situations"></div>
+        <ol class="gbp-timeline"></ol>
+    </section>
+
+    <section id="mobile" class="gbp-section gbp-mobile" data-title="Mobile">
+        <header class="gbp-head" data-reveal>
+            <p class="gbp-kicker">Dans la poche</p>
+            <h2>Aussi à l'aise sur téléphone</h2>
+            <p>Au marché ou au rucher : le site se consulte et se gère d'une main.</p>
+        </header>
+        <div class="gbp-phones">
+            <figure class="gbp-phone" data-reveal><img src="assets/screens/m-site.webp" alt="Accueil du site sur téléphone" loading="lazy"><figcaption>Le site</figcaption></figure>
+            <figure class="gbp-phone" data-reveal><img src="assets/screens/m-dashboard.webp" alt="Tableau de bord sur téléphone" loading="lazy"><figcaption>Tableau de bord</figcaption></figure>
+            <figure class="gbp-phone" data-reveal><img src="assets/screens/m-menu.webp" alt="Menu d'administration ouvert sur téléphone" loading="lazy"><figcaption>Le menu complet</figcaption></figure>
+            <figure class="gbp-phone" data-reveal><img src="assets/screens/m-miels.webp" alt="Prix et stocks sur téléphone" loading="lazy"><figcaption>Prix et stocks</figcaption></figure>
+        </div>
+    </section>
+
+    <section id="fin" class="gbp-section gbp-end" data-title="Merci">
+        <img src="assets/logo.webp" alt="Logo GUY's Bee" width="140" height="140" class="gbp-end-logo" data-reveal>
+        <h2 data-reveal>De la fleur au pot,<br><span>et jusqu'à l'écran.</span></h2>
+        <p data-reveal>Un site que l'apiculteur fait vivre lui-même, saison après saison.</p>
+        <div class="gbp-actions" data-reveal>
+            <a class="gbp-btn gbp-btn-gold gbp-magnetic" href="#accueil">Revoir depuis le début ↑</a>
+            <a class="gbp-btn gbp-btn-ghost gbp-magnetic" href="http://localhost:5230/Admin" target="_blank" rel="noopener">Ouvrir l'administration ↗</a>
+        </div>
+        <p class="gbp-note">Le second bouton fonctionne quand l'application est lancée sur cet ordinateur. Captures réalisées avec des données fictives.</p>
+    </section>
+</main>
+
+<div class="gbp-wipe" aria-hidden="true"><span></span></div>
+
+<div class="gbp-hud" hidden>
+    <button type="button" class="gbp-hud-prev" aria-label="Section précédente">←</button>
+    <p class="gbp-hud-label"></p>
+    <button type="button" class="gbp-hud-next" aria-label="Section suivante">→</button>
+    <p class="gbp-hud-help">← → sections · ↑ ↓ écrans · Échap pour quitter</p>
+</div>
+
+<dialog class="gbp-lightbox" aria-labelledby="gbp-lightbox-title">
+    <header>
+        <h2 id="gbp-lightbox-title"></h2>
+        <button type="button" class="gbp-light-prev" aria-label="Image précédente">←</button>
+        <button type="button" class="gbp-light-next" aria-label="Image suivante">→</button>
+        <button type="button" class="gbp-light-close" aria-label="Fermer">✕</button>
+    </header>
+    <div class="gbp-light-scroll"><img alt=""></div>
+</dialog>
+
+<noscript><p class="gbp-noscript">Activez JavaScript pour profiter de la visite animée.</p></noscript>
+
+<script src="js/screens.js"></script>
+<script src="js/presentation.js"></script>
+</body>
+</html>

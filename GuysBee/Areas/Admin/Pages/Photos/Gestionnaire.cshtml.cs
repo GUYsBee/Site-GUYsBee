@@ -19,11 +19,18 @@ public class GestionnaireModel : PageModel
     }
 
     public List<MediaAsset> Items { get; private set; } = new();
+    public Dictionary<int, List<string>> Usage { get; private set; } = new();
+    public Dictionary<PhotoState, int> Counts { get; private set; } = new();
+    public int CountAll { get; private set; }
 
     [BindProperty(SupportsGet = true)] public string? Q { get; set; }
     [BindProperty(SupportsGet = true)] public string? Theme { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Filter { get; set; }
 
     public string[] Themes => IndexModel.Themes;
+
+    /// <summary>L'ordre ne se règle que sur la liste complète, sinon les flèches semblent sans effet.</summary>
+    public bool CanMove => string.IsNullOrWhiteSpace(Q) && string.IsNullOrWhiteSpace(Theme) && string.IsNullOrWhiteSpace(Filter);
 
     public async Task OnGetAsync()
     {
@@ -40,10 +47,20 @@ public class GestionnaireModel : PageModel
                 || (m.AltTextEn?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)
                 || m.SourceFileName.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
         }
-        Items = list;
+        Usage = await PhotoUsage.LoadAsync(_db);
+        CountAll = list.Count;
+        Counts = list.GroupBy(m => PhotoUsage.State(m, Usage)).ToDictionary(g => g.Key, g => g.Count());
+        PhotoState? wanted = Filter switch
+        {
+            "en-ligne" => PhotoState.Online,
+            "brouillon" => PhotoState.Draft,
+            "masquee" => PhotoState.Hidden,
+            _ => null
+        };
+        Items = wanted is null ? list : list.Where(m => PhotoUsage.State(m, Usage) == wanted).ToList();
     }
 
-    private IActionResult Back() => RedirectToPage(new { Q, Theme });
+    private IActionResult Back() => RedirectToPage(new { Q, Theme, Filter });
 
     public async Task<IActionResult> OnPostUploadAsync(List<IFormFile> files, int? maxWidth)
     {

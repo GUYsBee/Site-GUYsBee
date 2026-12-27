@@ -7,15 +7,17 @@
 <div class="gb-news-grid">
     @foreach (var post in Model)
     {
-        <article class="gb-news-card">
+        var title = SiteText.Pick(post.Title, post.TitleEn);
+        var summary = SiteText.Pick(post.Summary, post.SummaryEn);
+        <article class="gb-news-card" @Live.Item(title)>
             @if (post.CoverMedia is { Kind: MediaKind.Image } photo)
             {
                 <img src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 861px) 33vw, 100vw" alt="@MediaUrls.Alt(photo)" loading="lazy" width="480" height="320" />
             }
             <div class="gb-news-body">
                 <time datetime="@post.PublishedUtc.ToString("yyyy-MM-dd")">@post.PublishedUtc.ToLocalTime().ToString("d MMMM yyyy", culture)</time>
-                <h3><a href="/Actualites/@post.Slug">@SiteText.Pick(post.Title, post.TitleEn)</a></h3>
-                <p>@SiteText.Pick(post.Summary, post.SummaryEn)</p>
+                <h3><a href="/Actualites/@post.Slug">@Live.Wrap(Live.Field($"post:{post.Id}:title", title, SiteText.Pick("Titre", "Title"), title, "post.title", post.Id), title)</a></h3>
+                <p @Live.Field($"post:{post.Id}:summary", title, SiteText.Pick("Résumé", "Summary"), summary, "post.summary", post.Id, "multiline", max: 600)>@summary</p>
             </div>
         </article>
     }

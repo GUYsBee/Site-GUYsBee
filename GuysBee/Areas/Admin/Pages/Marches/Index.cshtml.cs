@@ -7,22 +7,29 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.Marches;
 
+[RequestSizeLimit(GalleryService.MaxRequestBytes)]
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly MediaService _media;
-    public IndexModel(AppDbContext db, MediaService media) { _db = db; _media = media; }
+    private readonly GalleryService _gallery;
+    public IndexModel(AppDbContext db, MediaService media, GalleryService gallery) { _db = db; _media = media; _gallery = gallery; }
 
     public List<MarketEvent> Events { get; private set; } = new();
+    public Dictionary<int, List<MediaAsset>> Extras { get; private set; } = new();
+    public List<MediaAsset> Photos { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
         var list = await _db.MarketEvents.AsNoTracking().ToListAsync();
         Events = list.OrderBy(e => WeekDays.SortKey(e.DaysMask)).ThenBy(e => e.Title).ToList();
+        Extras = await _gallery.LoadAsync(GalleryOwner.MarketEvent);
+        Photos = await AdminPhoto.LibraryAsync(_db);
     }
 
     public async Task<IActionResult> OnPostSaveAsync(int id, string title, int[]? weekDays, string? hours, string? place, string? mapUrl,
-        string? details, bool isVisible, IFormFile? photo, bool removePhoto, [FromServices] GeoLocator geo)
+        string? details, bool isVisible, IFormFile? photo, bool removePhoto, [FromServices] GeoLocator geo,
+        [Bind(Prefix = "gallery")] GalleryInput gallery)
     {
         var mask = WeekDays.ToMask(weekDays);
         if (string.IsNullOrWhiteSpace(title) || mask == 0)
@@ -50,6 +57,7 @@ public class IndexModel : PageModel
         var spot = await geo.LocateAsync(e.MapUrl, e.Place);
         e.Latitude = spot?.Lat;
         e.Longitude = spot?.Lng;
+        var previousMain = e.PhotoBaseName;
         if (removePhoto) e.PhotoBaseName = null;
         if (photo is { Length: > 0 })
         {
@@ -59,9 +67,13 @@ public class IndexModel : PageModel
         e.Details = details?.Trim();
         e.IsVisible = isVisible;
         await _db.SaveChangesAsync();
+        var photos = await _gallery.SaveAsync(GalleryOwner.MarketEvent, e.Id, gallery, previousMain, e.PhotoBaseName);
+        e.PhotoBaseName = photos.MainBaseName;
+        await _db.SaveChangesAsync();
         TempData["Message"] = spot is null
             ? SiteText.Pick("Rendez-vous enregistré, mais introuvable sur la carte : précisez le lieu (ville) ou collez un lien Google Maps.", "Market event saved but not found on the map. Add the town to the location or paste a Google Maps link.")
             : SiteText.Pick("Rendez-vous enregistré et placé sur la carte.", "Market event saved and added to the map.");
+        if (photos.Errors.Count > 0) TempData["Error"] = string.Join(" ", photos.Errors);
         return RedirectToPage();
     }
 
@@ -78,6 +90,7 @@ public class IndexModel : PageModel
         if (e is not null)
         {
             _db.MarketEvents.Remove(e);
+            await _gallery.StageRemovalAsync(GalleryOwner.MarketEvent, e.Id);
             await _db.SaveChangesAsync();
             TempData["Message"] = SiteText.Pick("Rendez-vous supprimé.", "Market event deleted.");
         }

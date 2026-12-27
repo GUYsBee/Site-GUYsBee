@@ -10,9 +10,9 @@
     var tips = SiteText.Pick(Model.Product.UsageTips, Model.Product.UsageTipsEn);
     ViewData["Title"] = name;
     ViewData["Description"] = summary;
-    if (Model.Product.MainMedia is { } share)
+    if (Model.Photos.Count > 0)
     {
-        ViewData["OgImage"] = MediaUrls.Src(share, 1200);
+        ViewData["OgImage"] = MediaUrls.Src(Model.Photos[0].BaseName, 1200);
     }
     var badge = ProductBadges.For(Model.Product);
     var hasSizes = Model.Product.Variants.Any(v => v.IsActive);
@@ -21,10 +21,14 @@
 @if (TempData["Error"] is string availabilityError) { <p class="gb-form-errors" role="alert">@availabilityError</p> }
 <article class="gb-section">
     <div class="gb-container gb-detail">
-        @if (Model.Product.MainMedia is { } img)
+        @if (!Model.Product.IsActive)
+        {
+            <partial name="_DraftNotice" />
+        }
+        @if (Model.Photos.Count > 0)
         {
             <div class="gb-detail-media">
-                <img src="@MediaUrls.Src(img, 800)" srcset="@MediaUrls.SrcSet(img)" sizes="(min-width: 900px) 50vw, 100vw" alt="@MediaUrls.Alt(img)" width="800" height="800" />
+                <partial name="_Photos" model="@(new PhotoSet(Model.Photos, "(min-width: 900px) 50vw, 100vw", Width: 800, Height: 800, Lazy: false))" />
             </div>
         }
         <div class="gb-detail-body gb-prose">

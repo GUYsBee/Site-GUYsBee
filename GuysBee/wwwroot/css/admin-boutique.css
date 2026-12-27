@@ -4,3 +4,11 @@
 .gb-admin.theme-modern .gb-admin-module > summary.gb-boutique-summary::after { position: absolute; inset-inline-end: 1rem; top: calc(50% - .35rem); margin: 0; }
 .gb-admin.theme-modern .gb-boutique-summary :is(h2, h3) { margin: 0; color: inherit; font-size: 1.05rem; }
 .gb-admin.theme-modern .gb-boutique-summary-detail { flex-basis: 100%; color: #594018; font-size: .92rem; font-weight: 500; }
+
+/* Essai de livraison : ce que verra le client. */
+.gb-admin .gb-delivery-preview-list { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); margin: 0; padding: 0; list-style: none; }
+.gb-admin .gb-delivery-preview-list li { display: flex; flex-direction: column; gap: .2rem; padding: .75rem 1rem; border: 1px solid #decdb2; border-radius: .75rem; background: #fffaf0; }
+.gb-admin .gb-delivery-preview-price { color: #3b2a12; font-size: 1.35rem; font-weight: 700; }
+.gb-admin .gb-delivery-preview-message { font-style: italic; }
+.gb-admin .gb-delivery-preview-list li.gb-delivery-preview-off { border-style: dashed; background: #f6f2ea; color: #5c4a2c; }
+.gb-admin .gb-delivery-preview-error { color: #9b1c1c; font-weight: 600; }

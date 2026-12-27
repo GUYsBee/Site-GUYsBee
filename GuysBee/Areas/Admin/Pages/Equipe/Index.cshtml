@@ -31,7 +31,7 @@
         {
             <p class="gb-admin-help">@Pick("Pas encore de photo.", "No photo yet.")</p>
         }
-        <gb-edit-popup id="gb-team-edit-@m.Id" label="@Pick("Modifier la fiche", "Edit profile")" heading="@m.Name" form-id="gb-team-form-@m.Id">
+        <gb-edit-popup id="gb-team-edit-@m.Id" preview="/p/histoire?gbApercu=1" label="@Pick("Modifier la fiche", "Edit profile")" heading="@m.Name" form-id="gb-team-form-@m.Id">
             <form id="gb-team-form-@m.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="@m.Id" />
                 <div class="form-check form-switch mb-3">

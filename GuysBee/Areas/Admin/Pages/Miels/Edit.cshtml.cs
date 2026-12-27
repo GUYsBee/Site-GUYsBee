@@ -7,19 +7,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.Miels;
 
+[RequestSizeLimit(GalleryService.MaxRequestBytes)]
 public class EditModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly IHtmlCleaner _cleaner;
-    public EditModel(AppDbContext db, IHtmlCleaner cleaner) { _db = db; _cleaner = cleaner; }
+    private readonly GalleryService _gallery;
+    public EditModel(AppDbContext db, IHtmlCleaner cleaner, GalleryService gallery) { _db = db; _cleaner = cleaner; _gallery = gallery; }
 
     [BindProperty] public ProductInput Input { get; set; } = new();
     [BindProperty] public List<PotInput> Pots { get; set; } = new();
     [BindProperty] public PotInput NewPot { get; set; } = new();
+    [BindProperty] public GalleryInput Gallery { get; set; } = new();
 
     public Product Product { get; private set; } = null!;
     public List<Category> Categories { get; private set; } = new();
     public List<MediaAsset> Medias { get; private set; } = new();
+    public List<MediaAsset> Extras { get; private set; } = new();
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
@@ -32,7 +36,8 @@ public class EditModel : PageModel
             LongDescription = p.LongDescription, LongDescriptionEn = p.LongDescriptionEn,
             Origin = p.Origin, OriginEn = p.OriginEn,
             UsageTips = p.UsageTips, UsageTipsEn = p.UsageTipsEn,
-            CategoryId = p.CategoryId, MainMediaId = p.MainMediaId, IsActive = p.IsActive, Badge = p.Badge
+            CategoryId = p.CategoryId, MainMediaId = p.MainMediaId, IsActive = p.IsActive, Badge = p.Badge,
+            IsGiftIdea = p.IsGiftIdea
         };
         Pots = p.Variants.OrderBy(v => v.Id).Select(v => new PotInput
         {
@@ -87,6 +92,7 @@ public class EditModel : PageModel
         }
 
         var p = Product;
+        var previousMain = p.MainMediaId;
         p.Name = Input.Name.Trim();
         p.NameEn = Input.NameEn?.Trim();
         p.ShortDescription = Input.ShortDescription.Trim();
@@ -100,10 +106,15 @@ public class EditModel : PageModel
         p.CategoryId = Input.CategoryId;
         p.MainMediaId = Input.MainMediaId;
         p.IsActive = Input.IsActive;
+        p.IsGiftIdea = Input.IsGiftIdea;
         p.Badge = Enum.IsDefined(Input.Badge) ? Input.Badge : ProductBadge.Auto;
         p.UpdatedUtc = DateTime.UtcNow;
         await _db.SaveChangesAsync();
+        var photos = await _gallery.SaveAsync(GalleryOwner.Product, p.Id, Gallery, previousMain, p.MainMediaId);
+        p.MainMediaId = photos.MainMediaId;
+        await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick($"« {p.Name} » enregistré.", $"‘{SiteText.Pick(p.Name, p.NameEn)}’ saved.");
+        if (photos.Errors.Count > 0) TempData["Error"] = string.Join(" ", photos.Errors);
         return RedirectToPage(new { id });
     }
 
@@ -114,6 +125,7 @@ public class EditModel : PageModel
         Product = product;
         Categories = await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync();
         Medias = await _db.MediaAssets.AsNoTracking().Where(m => m.Kind == MediaKind.Image).OrderBy(m => m.SortOrder).ToListAsync();
+        Extras = await _gallery.LoadAsync(GalleryOwner.Product, id);
         return true;
     }
 

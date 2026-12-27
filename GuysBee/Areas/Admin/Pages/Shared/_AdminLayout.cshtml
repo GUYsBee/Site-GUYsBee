@@ -6,6 +6,7 @@
     var showShell = signedIn && !isAuthScreen;
     var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
     string? currentGroup = null;
+    var previewUrl = showShell ? ViewData["PreviewUrl"] as string ?? GuysBee.Areas.Admin.Pages.SitePreview.For(page) : null;
 }
 <!DOCTYPE html>
 <html lang="@(IsEnglish ? "en" : "fr")">
@@ -22,6 +23,8 @@
     <link rel="stylesheet" href="~/css/gb-dialog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-ux.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-marketing.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-gallery.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-site-preview.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="gb-admin theme-modern @(showShell ? "gb-admin-shell" : "gb-admin-bare")" data-gb-admin-motion>
@@ -48,11 +51,17 @@
         [
             ("/Miels/Index", Pick("Produits, prix et stocks", "Products, prices and stock")),
             ("/Promotions/Index", Pick("Promotions", "Offers")),
+            ("/Fidelite/Index", Pick("Programme de fidélité", "Loyalty programme")),
             ("/Newsletter/Index", Pick("Newsletter", "Newsletter")),
             ("/Boutique/Index", Pick("Boutique en ligne", "Online shop")),
             ("/Integrations/Index", Pick("Paiement et livraison", "Payments and delivery")),
             ("/Clients/Index", Pick("Comptes clients", "Customer accounts")),
             ("/Clients/Inscriptions", Pick("Inscriptions", "Registrations"))
+        ]),
+        (Pick("Comptabilité", "Accounting"),
+        [
+            ("/Comptabilite/Index", Pick("Recettes et dépenses", "Income and expenses")),
+            ("/Comptabilite/Factures", Pick("Factures", "Invoices"))
         ]),
         (Pick("Pages et photos", "Pages and photos"),
         [
@@ -83,6 +92,10 @@
     ];
     var currentLink = page.StartsWith("/Textes/", StringComparison.OrdinalIgnoreCase) ? "/Textes/Index"
         : page.StartsWith("/Miels/", StringComparison.OrdinalIgnoreCase) ? "/Miels/Index"
+        : page.Equals("/Comptabilite/Saisie", StringComparison.OrdinalIgnoreCase) ? "/Comptabilite/Index"
+        : page.Equals("/Comptabilite/ImporterDepenses", StringComparison.OrdinalIgnoreCase) ? "/Comptabilite/Index"
+        : page.Equals("/Comptabilite/NouvelleFacture", StringComparison.OrdinalIgnoreCase) ? "/Comptabilite/Factures"
+        : page.Equals("/Comptabilite/Importer", StringComparison.OrdinalIgnoreCase) ? "/Comptabilite/Factures"
         : page;
     bool IsCurrent(string link) => currentLink.Equals(link, StringComparison.OrdinalIgnoreCase);
     currentGroup = groups.FirstOrDefault(group => group.Links.Any(link => IsCurrent(link.Page))).Label;
@@ -107,6 +120,8 @@
                 }
                 <p class="gb-sidebar-label">@Pick("Génération carte GUY’s Bee", "GUY’s Bee card maker")</p>
                 <a class="gb-sidebar-link @(IsCurrent("/Carte/Index") ? "gb-active" : "")" aria-current="@(IsCurrent("/Carte/Index") ? "page" : null)" asp-area="Admin" asp-page="/Carte/Index">@Pick("Carte à partager", "Card to share")</a>
+                <p class="gb-sidebar-label">@Pick("Apparence du site", "Website look")</p>
+                <a class="gb-sidebar-link @(IsCurrent("/Theme/Index") ? "gb-active" : "")" aria-current="@(IsCurrent("/Theme/Index") ? "page" : null)" asp-area="Admin" asp-page="/Theme/Index">@Pick("Thème du site", "Website theme")</a>
                 <p class="gb-sidebar-label">@Pick("Rubriques", "Sections")</p>
                 @foreach (var group in groups)
                 {
@@ -155,6 +170,16 @@
                         </ol>
                     </nav>
                 }
+                @if (previewUrl is not null)
+                {
+                    <button type="button" class="gb-preview-toggle" data-gb-preview-toggle data-url="@previewUrl" aria-controls="gbSitePreview" aria-expanded="false">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" stroke-linejoin="round" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        @Pick("Voir le rendu", "Preview")
+                    </button>
+                }
                 <form method="post" asp-area="" asp-page="/Langue" class="gb-admin-language" data-gb-noajax aria-label="@T("Language")">
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
                     <button type="submit" name="culture" value="fr" lang="fr" aria-label="Français" aria-pressed="@(!IsEnglish ? "true" : "false")">FR</button>
@@ -173,12 +198,21 @@
         </div>
     </main>
 
+    @if (showShell)
+    {
+        <partial name="_DraftPreview" />
+        <partial name="_SitePreviewPanel" />
+    }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/gb-forms.js" asp-append-version="true"></script>
     <script src="~/js/admin-cropper.js" asp-append-version="true"></script>
+    <script src="~/js/admin-gallery.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-preview.js" asp-append-version="true" defer></script>
     <script src="~/js/admin-motion.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-site-preview.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-draft-preview.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

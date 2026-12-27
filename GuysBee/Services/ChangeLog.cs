@@ -14,6 +14,54 @@ public static class ChangeLog
 
     public static readonly IReadOnlyList<ChangeRelease> Releases = new List<ChangeRelease>
     {
+        new("Programme de fidélité", new DateOnly(2026, 12, 27),
+            "Un cadeau offert aux clients connectés selon le montant de leur panier.",
+            new ChangeItem[]
+            {
+                new(Admin, "Page « Programme de fidélité » : paliers de montant, produit de la boutique ou cadeau personnalisé avec photo, essai sur un panier test."),
+                new(Shop, "Le cadeau s'affiche dans le panier et s'ajoute gratuitement à la commande.")
+            }),
+        new("Comptabilité", new DateOnly(2026, 12, 27),
+            "Une nouvelle rubrique pour suivre les recettes et les dépenses et créer des factures.",
+            new ChangeItem[]
+            {
+                new(Admin, "Recettes et dépenses : commandes en ligne comptées automatiquement, ventes hors site et dépenses avec justificatif, export pour le comptable."),
+                new(Admin, "Factures numérotées à imprimer ou enregistrer en PDF, annulation par avoir."),
+                new(Admin, "Factures supprimables après confirmation ; import des anciennes factures (PDF, photo ou liste CSV) et de plusieurs factures fournisseurs à la fois.")
+            }),
+        new("Carte à partager : votre style", new DateOnly(2026, 12, 27),
+            "L'image à partager se personnalise : couleurs, polices, photos, mise en page, décor et modèles.",
+            new ChangeItem[]
+            {
+                new(Admin, "Ambiances prêtes à l'emploi (Miel, Nuit dorée, Nature, Printemps, Fêtes, Lavande, Épurée) et couleurs au choix."),
+                new(Admin, "Ambiances des fêtes de l'année (Nouvel An, Chandeleur, Saint-Valentin, Pâques, fête des mères, Noël…) avec textes prêts au choix, petits dessins, guirlande ou cadre."),
+                new(Admin, "Idées cadeaux entourées sur l'image, réglages retenus d'une année sur l'autre, création de vos propres fêtes."),
+                new(Admin, "Rappel de la prochaine fête sur le tableau de bord et sur la carte."),
+                new(Public, "Ambiance de fête affichable sur le site (couleurs et bandeau) pendant les dates choisies."),
+                new(Admin, "Page « Thème du site » : choix de la fête, aperçu du site, dates, affichage et retrait."),
+                new(Admin, "Choix et cadrage des photos, forme et taille des photos, ordre des blocs, bandeau d'annonce et étiquettes."),
+                new(Admin, "Modèles enregistrés sous un nom, dernière présentation retrouvée à chaque visite.")
+            }),
+        new("Page d'accueil : correction en direct", new DateOnly(2026, 12, 27),
+            "La rubrique Accueil montre la vraie page et permet d'en corriger les textes et les prix en les touchant.",
+            new ChangeItem[]
+            {
+                new(Admin, "Page d'accueil : aperçu au format téléphone ou grand écran, chaque élément se corrige en direct puis s'enregistre.")
+            }),
+        new("Carte à partager : par gamme et en direct", new DateOnly(2026, 12, 27),
+            "L'image à partager range les produits par gamme et se corrige en la touchant.",
+            new ChangeItem[]
+            {
+                new(Admin, "Carte à partager : un titre par gamme, et toute une gamme se coche ou se décoche d'un geste."),
+                new(Admin, "Correction en direct des textes et des prix sur l'aperçu, avec enregistrement possible sur le site.")
+            }),
+        new("Plusieurs photos par fiche", new DateOnly(2026, 12, 27),
+            "Chaque produit, prestation ou rendez-vous peut désormais montrer plusieurs photos.",
+            new ChangeItem[]
+            {
+                new(Admin, "Photos supplémentaires : ajout de plusieurs photos à la fois, ordre modifiable et retrait en un clic."),
+                new(Public, "Grande photo et vignettes sur les produits, prestations, animations, parrainage, actualités, marchés et lieux de revente.")
+            }),
         new("Mises en avant et fidélisation", new DateOnly(2026, 12, 26),
             "L'accueil met en valeur toute l'activité, avec des outils simples pour la faire vivre.",
             new ChangeItem[]

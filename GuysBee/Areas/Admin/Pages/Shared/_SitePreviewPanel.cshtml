@@ -1,0 +1,20 @@
+@* Panneau d'aperçu du site, placé hors de <main> pour rester ouvert après un enregistrement. *@
+<aside class="gb-preview" id="gbSitePreview" aria-labelledby="gbSitePreviewTitle" data-gb-preview-panel data-device="phone" hidden>
+    <div class="gb-preview-bar">
+        <h2 id="gbSitePreviewTitle">@Pick("Aperçu sur le site", "Website preview")</h2>
+        <button type="button" class="gb-preview-close" data-gb-preview-close aria-label="@Pick("Fermer l’aperçu", "Close preview")">&times;</button>
+    </div>
+    <div class="gb-preview-tools">
+        <div class="gb-preview-devices" role="group" aria-label="@Pick("Taille de l’aperçu", "Preview size")">
+            <button type="button" data-gb-preview-device="phone" aria-pressed="true">@Pick("Téléphone", "Phone")</button>
+            <button type="button" data-gb-preview-device="wide" aria-pressed="false">@Pick("Ordinateur", "Computer")</button>
+        </div>
+        <button type="button" data-gb-preview-refresh>@Pick("Actualiser", "Refresh")</button>
+        <a data-gb-preview-open target="_blank" rel="noopener" href="/">@Pick("Plein écran", "Full screen") <span aria-hidden="true">&#8599;</span></a>
+    </div>
+    <p class="gb-preview-note">@Pick("Voici ce qui est enregistré. Après « Enregistrer », l’aperçu se met à jour tout seul.", "This shows what is saved. After ‘Save’, the preview updates by itself.")</p>
+    <p class="gb-preview-status" role="status" data-gb-preview-status data-loading="@Pick("Chargement de l’aperçu…", "Loading the preview…")"></p>
+    <div class="gb-preview-stage" data-gb-preview-stage>
+        <iframe title="@Pick("Page du site", "Website page")" data-gb-preview-frame></iframe>
+    </div>
+</aside>

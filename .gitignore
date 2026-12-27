@@ -27,6 +27,9 @@ GuysBee/wwwroot/lib/tinymce-i18n/
 GuysBee/wwwroot/media/*
 !GuysBee/wwwroot/media/.gitignore
 
+## Justificatifs comptables (données privées)
+GuysBee/App_Data/
+
 ## Médias sources de l'apiculteur (non publiés dans le dépôt)
 ## Retirez ces lignes si vous souhaitez versionner les photos d'origine.
 GuysBee/posts/

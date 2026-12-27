@@ -36,7 +36,7 @@ public class IndexModel : PageModel
 
         if (Current is not null)
         {
-            query = query.Where(p => p.CategoryId == Current.Id);
+            query = query.InRange(Current.Slug);
         }
 
         Products = await query

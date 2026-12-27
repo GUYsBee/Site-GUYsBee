@@ -10,9 +10,11 @@ namespace GuysBee.Pages.Produits;
 public class DetailModel : PageModel
 {
     private readonly AppDbContext _db;
-    public DetailModel(AppDbContext db) => _db = db;
+    private readonly GalleryService _gallery;
+    public DetailModel(AppDbContext db, GalleryService gallery) { _db = db; _gallery = gallery; }
 
     public Product Product { get; private set; } = null!;
+    public List<PhotoItem> Photos { get; private set; } = new();
     public MarketingIdeaRow? Tasting { get; private set; }
     public List<MarketOccurrence> Markets { get; private set; } = new();
     public List<SalePoint> Shops { get; private set; } = new();
@@ -58,13 +60,15 @@ public class DetailModel : PageModel
     public async Task<IActionResult> OnGetAsync(string slug)
     {
         var product = await _db.Products.AsNoTracking().Include(p => p.Variants).Include(p => p.MainMedia).Include(p => p.Category)
-            .FirstOrDefaultAsync(p => p.Slug == slug && p.IsActive);
-        if (product is null) return NotFound();
+            .FirstOrDefaultAsync(p => p.Slug == slug);
+        if (product is null || (!product.IsActive && !DraftPreview.Requested(HttpContext))) return NotFound();
         Product = product;
+        Photos = GalleryService.Compose(product.MainMedia, await _gallery.LoadAsync(GalleryOwner.Product, product.Id));
 
         if (product.Category?.Slug == "miels")
         {
-            var tasting = await MarketingIdeas.LoadAsync(_db, MarketingIdea.Tasting, HttpContext.RequestAborted);
+            var tasting = MarketingPreview.Read(HttpContext, MarketingIdea.Tasting)
+                ?? await MarketingIdeas.LoadAsync(_db, MarketingIdea.Tasting, HttpContext.RequestAborted);
             if (tasting.Enabled)
                 Tasting = tasting.Rows.Take(MarketingIdeas.RowCount(MarketingIdea.Tasting))
                     .FirstOrDefault(row => row.ProductId == product.Id && row.HasTastingDetails);
@@ -77,7 +81,7 @@ public class DetailModel : PageModel
         var others = await _db.Products.AsNoTracking().Include(p => p.Variants).Include(p => p.MainMedia).Include(p => p.Category)
             .Where(p => p.IsActive && p.Id != product.Id).OrderBy(p => p.SortOrder).ToListAsync();
         // Les idées cadeaux passent d'abord, puis les autres miels.
-        Suggestions = others.OrderBy(p => p.Category?.Slug == MarketingSeeder.GiftRangeSlug ? 0 : 1).Take(3).ToList();
+        Suggestions = others.OrderBy(p => p.IsInRange(MarketingSeeder.GiftRangeSlug) ? 0 : 1).Take(3).ToList();
 
         var reviews = await _db.Testimonials.AsNoTracking().Include(t => t.Product)
             .Where(t => t.IsVisible && t.HasConsent && (t.ProductId == product.Id || t.ProductId == null))

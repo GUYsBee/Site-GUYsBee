@@ -26,7 +26,7 @@
             {
                 <img class="gb-card-preview" src="@MediaUrls.Src(m, 480)" alt="" />
             }
-            <gb-edit-popup id="gb-post-@post.Id" label="@Pick("Écrire / modifier", "Write / edit")" heading="@post.Title" form-id="gb-post-form-@post.Id">
+            <gb-edit-popup id="gb-post-@post.Id" preview="/Actualites" label="@Pick("Écrire / modifier", "Write / edit")" heading="@post.Title" form-id="gb-post-form-@post.Id">
                 <form id="gb-post-form-@post.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                     <input type="hidden" name="id" value="@post.Id" />
                     <div class="form-check form-switch mb-3">
@@ -43,6 +43,7 @@
                     <label class="form-label" for="pd-@post.Id">@Pick("Date affichée (une date future programme la publication)", "Displayed date (a future date schedules publication)")</label>
                     <input id="pd-@post.Id" name="publishedOn" type="date" class="form-control mb-3" value="@post.PublishedUtc.ToLocalTime().ToString("yyyy-MM-dd")" />
                     <partial name="_PhotoChoice" model="@(new PhotoChoice($"gb-post-photo-{post.Id}", post.CoverMediaId, Model.Photos))" />
+                    <partial name="_GalleryFields" model="@(new GalleryEditor($"gb-post-gallery-{post.Id}", Model.Extras.GetValueOrDefault(post.Id) ?? [], Model.Photos))" />
                     <details class="gb-admin-module" id="gb-post-en-@post.Id">
                         <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
                         <div class="gb-admin-module-content">
@@ -57,10 +58,7 @@
                 </form>
             </gb-edit-popup>
             <div class="d-flex flex-wrap gap-2 mt-2">
-                @if (post.IsPublished)
-                {
-                    <a class="btn btn-outline-dark btn-sm" href="/Actualites/@post.Slug" target="_blank" rel="noopener">@Pick("Voir", "View")</a>
-                }
+                <a class="btn btn-outline-dark btn-sm" href="/Actualites/@post.Slug?gbApercu=1" target="_blank" rel="noopener">@(post.IsPublished && post.PublishedUtc <= DateTime.UtcNow ? Pick("Voir", "View") : Pick("Voir le brouillon", "Preview draft"))<span class="visually-hidden"> : @post.Title</span></a>
                 <form method="post" asp-page-handler="Delete" class="ms-auto" data-gb-confirm="@Pick("Supprimer cette actualité ?", "Delete this news post?")">
                     <input type="hidden" name="id" value="@post.Id" />
                     <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button></form>

@@ -43,7 +43,7 @@
                 @foreach (var workshop in Model.Workshops)
                 {
                     <article class="gb-workshop-card@(workshop.IsFamilyFriendly ? " gb-workshop-family" : "")">
-                        @if (workshop.Media is { } media) { <img src="@MediaUrls.Src(media, 800)" srcset="@MediaUrls.SrcSet(media)" sizes="(min-width: 900px) 50vw, 100vw" alt="@MediaUrls.Alt(media)" loading="lazy" /> }
+                        @if (Model.Photos[workshop.Id] is { Count: > 0 } photos) { <partial name="_Photos" model="@(new PhotoSet(photos, "(min-width: 900px) 50vw, 100vw", "gb-workshop-photo"))" /> }
                         <div class="gb-workshop-body">
                             @if (workshop.IsFamilyFriendly)
                             {

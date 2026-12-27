@@ -1,0 +1,14 @@
+.gb-photos-admin { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
+.gb-photos-admin-list { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 .75rem; padding: 0; list-style: none; }
+.gb-photos-admin-item { display: flex; flex-direction: column; align-items: center; gap: .35rem; width: 8rem; }
+.gb-photos-admin-item img { width: 8rem; height: 8rem; object-fit: cover; border-radius: 12px; background: #f4e9d8; }
+.gb-photos-admin-item:has(input[type="checkbox"]:checked) img { opacity: .3; }
+.gb-photos-admin-moves { display: flex; gap: .35rem; }
+.gb-photos-admin-moves .btn { min-width: 2.75rem; }
+.gb-photos-admin-remove { display: flex; align-items: center; gap: .35rem; cursor: pointer; }
+.gb-photos-admin-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .6rem; }
+.gb-photos-admin-pick { position: relative; display: block; cursor: pointer; }
+.gb-photos-admin-pick input { position: absolute; top: .4rem; left: .4rem; margin: 0; }
+.gb-photos-admin-pick img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 3px solid transparent; border-radius: 10px; }
+.gb-photos-admin-pick input:checked + img { border-color: #c98a00; box-shadow: 0 0 0 2px #2b2118; }
+.gb-photos-admin-pick input:focus-visible + img { outline: 3px solid #1a5fb4; outline-offset: 2px; }

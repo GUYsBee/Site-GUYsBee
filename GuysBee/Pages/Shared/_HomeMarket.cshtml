@@ -1,18 +1,32 @@
 @using GuysBee.Data.Entities
 @using GuysBee.Services
+@using Microsoft.AspNetCore.Html
 @model (string Title, string Subtitle, IReadOnlyList<MarketOccurrence> Markets, IReadOnlyList<SalePoint> Shops)
+@{
+    var block = ViewData["HomeBlock"] as HomeSection;
+    var shops = new HtmlContentBuilder();
+    var stockists = SiteText.Pick("Points de vente", "Stockists");
+    foreach (var (shop, i) in Model.Shops.Select((shop, i) => (shop, i)))
+    {
+        if (i > 0) shops.Append(", ");
+        shops.AppendHtml(Live.Wrap(Live.Field($"shop:{shop.Id}:name", shop.Name, SiteText.Pick("Nom du commerce", "Shop name"), shop.Name, "shop.name", shop.Id), shop.Name));
+        shops.Append(" (");
+        shops.AppendHtml(Live.Wrap(Live.Field($"shop:{shop.Id}:city", shop.Name, SiteText.Pick("Ville", "Town"), shop.City, "shop.city", shop.Id), shop.City));
+        shops.Append(")");
+    }
+}
 <section class="gb-section gb-section-alt gb-week" aria-labelledby="gb-week-title">
     <div class="gb-container">
-        <header class="gb-block-head">
-            <h2 id="gb-week-title" class="gb-section-title">@Model.Title</h2>
-            <p class="gb-block-lead">@Model.Subtitle</p>
+        <header class="gb-block-head" @Live.Item(Model.Title) @Live.More(Live.SubtitleKey(block))>
+            <h2 id="gb-week-title" class="gb-section-title" @Live.Title(block)>@Model.Title</h2>
+            <p class="gb-block-lead" @Live.Subtitle(block)>@Model.Subtitle</p>
         </header>
         <partial name="_MarketList" model="Model.Markets" />
         @if (Model.Shops.Count > 0)
         {
-            <p class="gb-week-shops">
+            <p class="gb-week-shops" @Live.Item(stockists)>
                 <partial name="_HomeIcon" model="@("jar")" />
-                <span>@SiteText.Pick("Aussi en boutique chez", "Also in the shop at") @string.Join(", ", Model.Shops.Select(s => $"{s.Name} ({s.City})"))</span>
+                <span>@SiteText.Pick("Aussi en boutique chez", "Also in the shop at") @shops</span>
             </p>
         }
         <p class="gb-week-note">@SiteText.Pick("Sous réserve de jours fériés et de météo.", "Subject to public holidays and weather.")</p>

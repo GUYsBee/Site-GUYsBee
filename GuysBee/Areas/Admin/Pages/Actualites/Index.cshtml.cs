@@ -7,26 +7,31 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.Actualites;
 
+[RequestSizeLimit(GalleryService.MaxRequestBytes)]
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly MediaService _media;
     private readonly IHtmlCleaner _cleaner;
+    private readonly GalleryService _gallery;
 
-    public IndexModel(AppDbContext db, MediaService media, IHtmlCleaner cleaner)
+    public IndexModel(AppDbContext db, MediaService media, IHtmlCleaner cleaner, GalleryService gallery)
     {
         _db = db;
         _media = media;
         _cleaner = cleaner;
+        _gallery = gallery;
     }
 
     public List<Post> Posts { get; private set; } = new();
     public List<MediaAsset> Photos { get; private set; } = new();
+    public Dictionary<int, List<MediaAsset>> Extras { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
         Posts = await _db.Posts.AsNoTracking().Include(p => p.CoverMedia).OrderByDescending(p => p.PublishedUtc).ToListAsync();
         Photos = await AdminPhoto.LibraryAsync(_db);
+        Extras = await _gallery.LoadAsync(GalleryOwner.Post);
     }
 
     public async Task<IActionResult> OnPostAddAsync()
@@ -44,7 +49,8 @@ public class IndexModel : PageModel
     }
 
     public async Task<IActionResult> OnPostSaveAsync(int id, string? title, string? titleEn, string? summary, string? summaryEn,
-        string? body, string? bodyEn, DateTime? publishedOn, bool isPublished, int? mediaId, IFormFile? photo)
+        string? body, string? bodyEn, DateTime? publishedOn, bool isPublished, int? mediaId, IFormFile? photo,
+        [Bind(Prefix = "gallery")] GalleryInput gallery)
     {
         var post = await _db.Posts.FindAsync(id);
         if (post is null) return NotFound();
@@ -72,11 +78,18 @@ public class IndexModel : PageModel
         if (publishedOn is { } day && day.Date != post.PublishedUtc.ToLocalTime().Date)
             post.PublishedUtc = day.Date == DateTime.Today ? DateTime.UtcNow : DateTime.SpecifyKind(day.Date.AddHours(12), DateTimeKind.Local).ToUniversalTime();
         post.IsPublished = isPublished;
+        var previousMain = post.CoverMediaId;
         post.CoverMediaId = newMedia;
         await _db.SaveChangesAsync();
+        var photos = await _gallery.SaveAsync(GalleryOwner.Post, post.Id, gallery, previousMain, post.CoverMediaId);
+        post.CoverMediaId = photos.MainMediaId;
+        await _db.SaveChangesAsync();
+        // L'aperçu avant enregistrement doit ouvrir l'adresse que la nouvelle vient de recevoir.
+        HttpContext.Items[DraftRender.TargetKey] = $"/Actualites/{post.Slug}?{DraftPreview.Query}=1";
         TempData["Message"] = isPublished
             ? SiteText.Pick($"« {post.Title} » est enregistrée et publiée.", $"‘{post.Title}’ saved and published.")
             : SiteText.Pick($"« {post.Title} » est enregistrée en brouillon.", $"‘{post.Title}’ saved as a draft.");
+        if (photos.Errors.Count > 0) TempData["Error"] = string.Join(" ", photos.Errors);
         return RedirectToPage();
     }
 
@@ -86,6 +99,7 @@ public class IndexModel : PageModel
         if (post is not null)
         {
             _db.Posts.Remove(post);
+            await _gallery.StageRemovalAsync(GalleryOwner.Post, post.Id);
             await _db.SaveChangesAsync();
             TempData["Message"] = SiteText.Pick("Actualité supprimée.", "News post deleted.");
         }

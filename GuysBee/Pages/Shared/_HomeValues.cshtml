@@ -1,20 +1,18 @@
 @using GuysBee.Services
 @{
     var en = SiteText.IsEnglish;
-    var values = new[]
-    {
-        (Icon: "bee", Title: en ? "Craft honey" : "Miel artisanal", Text: en ? "From flower to jar" : "De la fleur au pot"),
-        (Icon: "jar", Title: en ? "Beekeeper and honey producer" : "Apiculteur Récoltant", Text: en ? "The taste of pure honey" : "Le goût du miel pur"),
-        (Icon: "pin", Title: en ? "Locally produced" : "Production locale", Text: en ? "In the Monts du Lyonnais" : "Dans les monts du Lyonnais"),
-        (Icon: "quality", Title: en ? "Commitment to quality" : "Engagement qualité", Text: en ? "Pride in a job well done" : "L’amour du travail bien fait")
-    };
+    var texts = ViewData["HomeTexts"] as IReadOnlyDictionary<string, string>;
+    var context = SiteText.Pick("Nos engagements", "Our commitments");
 }
 <ul class="gb-container gb-home-values" aria-label="@(en ? "Our commitments" : "Nos engagements")">
-    @foreach (var value in values)
+    @for (var i = 0; i < HomeTexts.ValueIcons.Length; i++)
     {
-        <li class="gb-home-value">
-            <partial name="_HomeIcon" model="value.Icon" />
-            <div><strong>@value.Title</strong><span>@value.Text</span></div>
+        var number = i + 1;
+        var title = HomeTexts.Get(texts, HomeTexts.ValueTitle(number));
+        var text = HomeTexts.Get(texts, HomeTexts.ValueText(number));
+        <li class="gb-home-value" @Live.Item(title)>
+            <partial name="_HomeIcon" model="@HomeTexts.ValueIcons[i]" />
+            <div><strong @Live.Field($"value:{number}:title", context, SiteText.Pick("Titre", "Title"), title, "value.title", number, max: 60)>@title</strong><span @Live.Field($"value:{number}:text", context, SiteText.Pick("Texte", "Text"), text, "value.text", number, max: 100)>@text</span></div>
         </li>
     }
 </ul>

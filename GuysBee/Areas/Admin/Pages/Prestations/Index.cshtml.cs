@@ -9,23 +9,28 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.Prestations;
 
+[RequestSizeLimit(GalleryService.MaxRequestBytes)]
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly MediaService _media;
     private readonly IHtmlCleaner _cleaner;
+    private readonly GalleryService _gallery;
 
-    public IndexModel(AppDbContext db, MediaService media, IHtmlCleaner cleaner)
+    public IndexModel(AppDbContext db, MediaService media, IHtmlCleaner cleaner, GalleryService gallery)
     {
         _db = db;
         _media = media;
         _cleaner = cleaner;
+        _gallery = gallery;
     }
 
     public ContentPage? PageData { get; private set; }
     public string IntroText { get; private set; } = "";
     public List<Prestation> Items { get; private set; } = new();
     public ExperienceBanner Banner { get; private set; } = new();
+    public Dictionary<int, List<MediaAsset>> Extras { get; private set; } = new();
+    public List<MediaAsset> Photos { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
@@ -33,6 +38,8 @@ public class IndexModel : PageModel
         PageData = await _db.ContentPages.AsNoTracking().Include(p => p.HeroMedia).FirstOrDefaultAsync(p => p.Key == "prestations");
         IntroText = PageData?.BodyHtml ?? string.Empty;
         Items = await _db.Prestations.AsNoTracking().Include(p => p.Media).OrderBy(p => p.SortOrder).ThenBy(p => p.Id).ToListAsync();
+        Extras = await _gallery.LoadAsync(GalleryOwner.Prestation);
+        Photos = await AdminPhoto.LibraryAsync(_db);
     }
 
     public async Task<IActionResult> OnPostSavePageAsync(string title, string? lead, string? intro,
@@ -83,7 +90,8 @@ public class IndexModel : PageModel
     }
 
     public async Task<IActionResult> OnPostSaveAsync(int id, string title, string? description, string? priceInfo,
-        string? titleEn, string? descriptionEn, string? priceInfoEn, bool isVisible, IFormFile? photo, bool removePhoto)
+        string? titleEn, string? descriptionEn, string? priceInfoEn, bool isVisible, IFormFile? photo, bool removePhoto,
+        [Bind(Prefix = "gallery")] GalleryInput gallery)
     {
         var p = await _db.Prestations.FindAsync(id);
         if (p is null) return NotFound();
@@ -92,6 +100,7 @@ public class IndexModel : PageModel
             TempData["Error"] = SiteText.Pick("Le titre est obligatoire.", "Enter a title.");
             return RedirectToPage();
         }
+        var previousMain = p.MediaId;
         p.Title = title.Trim();
         p.Description = _cleaner.Clean(description);
         p.PriceInfo = string.IsNullOrWhiteSpace(priceInfo) ? null : priceInfo.Trim();
@@ -102,7 +111,11 @@ public class IndexModel : PageModel
         if (removePhoto) p.MediaId = null;
         if (!await TryAttachPhotoAsync(photo, mid => p.MediaId = mid)) return RedirectToPage();
         await _db.SaveChangesAsync();
+        var photos = await _gallery.SaveAsync(GalleryOwner.Prestation, p.Id, gallery, previousMain, p.MediaId);
+        p.MediaId = photos.MainMediaId;
+        await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick($"« {p.Title} » enregistrée.", $"‘{SiteText.Pick(p.Title, p.TitleEn)}’ saved.");
+        if (photos.Errors.Count > 0) TempData["Error"] = string.Join(" ", photos.Errors);
         return RedirectToPage();
     }
 
@@ -124,6 +137,7 @@ public class IndexModel : PageModel
         if (p is not null)
         {
             _db.Prestations.Remove(p);
+            await _gallery.StageRemovalAsync(GalleryOwner.Prestation, p.Id);
             await _db.SaveChangesAsync();
             TempData["Message"] = SiteText.Pick($"« {p.Title} » supprimée.", $"‘{SiteText.Pick(p.Title, p.TitleEn)}’ deleted.");
         }

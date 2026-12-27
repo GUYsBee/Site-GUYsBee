@@ -1,0 +1,133 @@
+@model GuysBee.Areas.Admin.Pages.IdeeNouvelle.IdeaImpact
+@{
+    var example = Model.View == MarketingPreview.Example;
+    var before = Model.Enabled ? Pick("Sans l’idée", "Without the idea") : Pick("Aujourd’hui", "Today");
+    var after = example ? Pick("Avec l’idée (exemple)", "With the idea (example)") : Pick("Avec l’idée (votre saisie)", "With the idea (your text)");
+    var missing = Model.Conditions.Count(c => !c.Done);
+}
+
+<p class="gb-impact-status @(Model.Enabled ? "gb-impact-status-on" : "")">
+    @if (Model.Enabled)
+    {
+        <text>@Pick("Cette idée est activée sur votre site.", "This idea is enabled on your website.")</text>
+    }
+    else
+    {
+        <text>@Pick("Pas encore sur votre site : vos visiteurs voient toujours la version « Aujourd’hui ».", "Not on your website yet: visitors still see the “Today” version.")</text>
+    }
+</p>
+
+@if (Model.Qr is null)
+{
+    <div class="gb-impact-toggle" role="group" aria-label="@Pick("Contenu de l’aperçu", "Preview content")">
+        <button type="button" data-gb-impact-view="@MarketingPreview.Example" aria-pressed="@(example ? "true" : "false")">@Pick("Voir un exemple rempli", "See a filled example")</button>
+        <button type="button" data-gb-impact-view="@MarketingPreview.Draft" aria-pressed="@(example ? "false" : "true")">@Pick("Voir avec ma saisie", "See with my text")</button>
+    </div>
+}
+
+@for (var i = 0; i < Model.Zones.Count; i++)
+{
+    var zone = Model.Zones[i];
+    <article class="gb-impact-zone">
+        <header>
+            <span class="gb-impact-number" aria-hidden="true">@(i + 1)</span>
+            <h4>@zone.Page</h4>
+            <span class="gb-impact-tag">@(zone.Edits ? Pick("Texte modifié", "Text changes") : Pick("Nouveau bloc", "New block"))</span>
+            <partial name="_ImpactScreenActions" model="zone.Missing.Count == 0" />
+        </header>
+        <p>@zone.Explanation</p>
+        @if (zone.Missing.Count > 0)
+        {
+            <div class="gb-impact-blocked">
+                <strong>@Pick("Rien ne changera sur cette page tant qu’il manque :", "Nothing will change on this page until you add:")</strong>
+                <ul>
+                    @foreach (var item in zone.Missing)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <div class="gb-impact-compare" data-gb-impact-pair="@zone.Selector" data-edits="@(zone.Edits ? "true" : "false")"
+                 data-label="@(zone.Edits ? Pick("MODIFIÉ", "CHANGED") : Pick("NOUVEAU", "NEW"))"
+                 data-old-label="@(zone.Edits ? Pick("AVANT", "BEFORE") : Pick("Le nouveau bloc arrivera ici", "The new block will go here"))">
+                <figure>
+                    <figcaption>@before</figcaption>
+                    <iframe data-gb-impact-frame="before" src="@zone.BeforeUrl" title="@($"{zone.Page} – {before}")"></iframe>
+                </figure>
+                <figure class="gb-impact-after">
+                    <figcaption>@after</figcaption>
+                    <iframe data-gb-impact-frame="after" src="@zone.AfterUrl" title="@($"{zone.Page} – {after}")"></iframe>
+                </figure>
+            </div>
+            <a href="@zone.AfterUrl" target="_blank" rel="noopener">@Pick("Ouvrir cette page en grand (nouvel onglet)", "Open this page full size (new tab)")</a>
+        }
+    </article>
+}
+
+@if (Model.Qr is { } qr)
+{
+    <article class="gb-impact-zone">
+        <header>
+            <span class="gb-impact-number" aria-hidden="true">1</span>
+            <h4>@Pick("Sur votre pot ou votre carte", "On your jar or card")</h4>
+            <partial name="_ImpactScreenActions" model="true" />
+        </header>
+        <p>@Pick("Vous imprimez le QR code et le collez sur le pot. Les pages du site ne changent pas.", "Print the QR code and stick it on the jar. Website pages do not change.")</p>
+        <div class="gb-impact-compare">
+            @foreach (var withCode in new[] { false, true })
+            {
+                <figure class="@(withCode ? "gb-impact-after" : null)">
+                    <figcaption>@(withCode ? Pick("Avec le QR code", "With the QR code") : before)</figcaption>
+                    <div class="gb-impact-jar">
+                        @if (qr.Photo is { } photo)
+                        {
+                            <partial name="~/Pages/Shared/_Picture.cshtml" model="photo" />
+                        }
+                        <strong>@qr.Product</strong>
+                        @if (withCode)
+                        {
+                            <img class="gb-impact-code" src="@qr.Image" alt="@Pick($"QR code vers {qr.Target}", $"QR code to {qr.Target}")" width="132" height="132" />
+                        }
+                    </div>
+                </figure>
+            }
+        </div>
+    </article>
+    <article class="gb-impact-zone">
+        <header>
+            <span class="gb-impact-number" aria-hidden="true">2</span>
+            <h4>@Pick("Ce que voit la personne qui scanne", "What someone sees after scanning")</h4>
+            <partial name="_ImpactScreenActions" model="false" />
+        </header>
+        <p>@Pick("Son téléphone ouvre :", "Their phone opens:") <strong class="gb-impact-target">@qr.Target</strong></p>
+        <div class="gb-impact-compare">
+            <figure class="gb-impact-after">
+                <figcaption>@Pick("Sur son téléphone", "On their phone")</figcaption>
+                <iframe data-gb-impact-frame="single" src="@qr.PageUrl" title="@Pick("Page ouverte par le QR code", "Page opened by the QR code")"></iframe>
+            </figure>
+        </div>
+    </article>
+}
+
+@if (Model.Conditions.Count > 0)
+{
+    <section class="gb-impact-checks">
+        <h4>@(missing == 0
+            ? Pick("Tout est prêt pour l’afficher", "Everything is ready")
+            : Pick("Ce qu’il reste à remplir", "What is left to fill in"))</h4>
+        <ul>
+            @foreach (var condition in Model.Conditions)
+            {
+                <li class="@(condition.Done ? "gb-impact-done" : null)">
+                    <span aria-hidden="true">@(condition.Done ? "✓" : "✗")</span>
+                    <span class="visually-hidden">@(condition.Done ? Pick("Fait :", "Done:") : Pick("À faire :", "To do:"))</span>
+                    @condition.Text
+                </li>
+            }
+        </ul>
+    </section>
+}
+<p class="gb-impact-unchanged"><strong>@Pick("Ce qui ne change pas :", "What stays the same:")</strong> @Model.Unchanged</p>

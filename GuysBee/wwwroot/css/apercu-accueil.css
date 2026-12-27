@@ -1,0 +1,8 @@
+/* Ajouté à l'aperçu de l'accueil seulement : montre ce que l'on peut toucher. */
+
+[data-gb-item] { cursor: pointer; }
+:where([data-gb-item]) { position: relative; }
+[data-gb-item]:hover { outline: 2px dashed #e8590c; outline-offset: 2px; }
+[data-gb-item].is-gb-active { outline: 3px solid #e8590c; outline-offset: 2px; }
+.gb-live-edit { position: absolute; top: .25rem; right: .25rem; z-index: 30; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #e8590c; color: #fff; font-size: 1rem; line-height: 1; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); cursor: pointer; }
+.gb-live-edit:focus-visible { outline: 3px solid #1d5fd1; outline-offset: 2px; }

@@ -9,6 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.Boutique;
 
+public sealed record DeliveryPreview(IReadOnlyList<string> Errors, IReadOnlyList<ShippingQuote> Quotes, IReadOnlyList<string> Unavailable);
+
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
@@ -137,6 +139,50 @@ public class IndexModel : PageModel
     {
         var connections = await LoadConnectionsAsync();
         var methods = await _db.ShippingMethods.Include(m => m.Zones).ThenInclude(z => z.Rates).ToListAsync();
+        var errors = Apply(methods, connections);
+
+        if (errors.Count > 0)
+        {
+            ShippingMethods = await LoadMethodsAsync();
+            TempData["Error"] = SiteText.Pick(
+                $"Rien n'a été enregistré. Merci de vérifier : {string.Join(", ", errors)}. Écrivez les prix comme 4,50 et les jours en chiffres.",
+                $"Nothing was saved. Please check: {string.Join(", ", errors)}. Enter prices like 4.50 and days as whole numbers.");
+            return Page();
+        }
+
+        await SetAsync(ShopKeys.Enabled, ShopEnabled ? "1" : "0");
+        await SetAsync(ShopKeys.AccountsEnabled, AccountsEnabled ? "1" : "0");
+        await SetAsync(ShopKeys.HistoryEnabled, HistoryEnabled ? "1" : "0");
+        await _db.SaveChangesAsync();
+        TempData["Message"] = SiteText.Pick("Paramètres de la boutique enregistrés.", "Shop settings saved.");
+        return RedirectToPage();
+    }
+
+    /// <summary>Ce que paierait un client avec les réglages à l'écran, sans rien enregistrer.</summary>
+    public async Task<IActionResult> OnPostPreviewAsync(string? testAmount, string? testWeight, string? testPostalCode)
+    {
+        var connections = await LoadConnectionsAsync();
+        var methods = await LoadMethodsAsync();
+        var errors = Apply(methods, connections);
+
+        if (!AdminInput.TryPrice(testAmount, out var amount))
+            errors.Add(SiteText.Pick("montant du panier test", "test basket amount"));
+        if (!AdminInput.TryPrice(testWeight, out var kilos) || kilos > 1000)
+            errors.Add(SiteText.Pick("poids du colis test", "test parcel weight"));
+        if (errors.Count > 0)
+            return Partial("_DeliveryPreview", new DeliveryPreview(errors, [], []));
+
+        var cart = new[] { new CartLine((int)Math.Round(kilos * 1000), 1, amount) };
+        var postalCode = testPostalCode?.Trim();
+        var quotes = ShippingCalculator.Quote(methods, cart, postalCode);
+        var unavailable = methods.Where(m => m.IsActive && quotes.All(q => q.MethodId != m.Id))
+            .OrderBy(m => m.SortOrder).Select(m => m.Name).ToList();
+        return Partial("_DeliveryPreview", new DeliveryPreview([], quotes, unavailable));
+    }
+
+    /// <summary>Reporte la saisie sur les modes de livraison et liste les champs illisibles.</summary>
+    private List<string> Apply(List<ShippingMethod> methods, RelayConnections connections)
+    {
         var errors = new List<string>();
         foreach (var input in Methods)
         {
@@ -195,21 +241,7 @@ public class IndexModel : PageModel
             }
         }
 
-        if (errors.Count > 0)
-        {
-            ShippingMethods = await LoadMethodsAsync();
-            TempData["Error"] = SiteText.Pick(
-                $"Rien n'a été enregistré. Merci de vérifier : {string.Join(", ", errors)}. Écrivez les prix comme 4,50 et les jours en chiffres.",
-                $"Nothing was saved. Please check: {string.Join(", ", errors)}. Enter prices like 4.50 and days as whole numbers.");
-            return Page();
-        }
-
-        await SetAsync(ShopKeys.Enabled, ShopEnabled ? "1" : "0");
-        await SetAsync(ShopKeys.AccountsEnabled, AccountsEnabled ? "1" : "0");
-        await SetAsync(ShopKeys.HistoryEnabled, HistoryEnabled ? "1" : "0");
-        await _db.SaveChangesAsync();
-        TempData["Message"] = SiteText.Pick("Paramètres de la boutique enregistrés.", "Shop settings saved.");
-        return RedirectToPage();
+        return errors;
     }
 
     private async Task SetAsync(string key, string value)

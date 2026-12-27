@@ -16,7 +16,7 @@ public class MarketingFeatureViewComponent(AppDbContext db) : ViewComponent
     public async Task<IViewComponentResult> InvokeAsync(MarketingIdea idea, IReadOnlyList<MarketEvent>? markets = null)
     {
         var ct = HttpContext.RequestAborted;
-        var content = await MarketingIdeas.LoadAsync(db, idea, ct);
+        var content = MarketingPreview.Read(HttpContext, idea) ?? await MarketingIdeas.LoadAsync(db, idea, ct);
         if (!content.Enabled) return Content("");
 
         var definition = MarketingIdeas.All.Single(d => d.Idea == idea);
@@ -34,8 +34,7 @@ public class MarketingFeatureViewComponent(AppDbContext db) : ViewComponent
                 ? new[] { content.ProductId }
                 : rows.Select(r => r.ProductId).Distinct().ToArray();
             var category = idea == MarketingIdea.Gifts ? MarketingSeeder.GiftRangeSlug : "miels";
-            var query = db.Products.AsNoTracking().Where(p =>
-                ids.Contains(p.Id) && p.IsActive && p.Category != null && p.Category.Slug == category);
+            var query = db.Products.AsNoTracking().InRange(category).Where(p => ids.Contains(p.Id) && p.IsActive);
             if (idea == MarketingIdea.Harvest) query = query.Where(p => p.Variants.Any(v => v.IsActive && v.Stock > 0));
             products = await query.ToDictionaryAsync(p => p.Id, ct);
         }

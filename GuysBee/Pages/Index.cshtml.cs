@@ -26,9 +26,13 @@ public class IndexModel : PageModel
     public List<Post> News { get; private set; } = new();
     public string FarmLocation { get; private set; } = "";
     public string? FarmPageSlug { get; private set; }
+    public Dictionary<string, string> HomeTexts { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
+        HomeTexts = await _db.SiteSettings.AsNoTracking()
+            .Where(s => s.Key.StartsWith(Services.HomeTexts.Prefix))
+            .ToDictionaryAsync(s => s.Key, s => s.Value);
         Sections = await _db.HomeSections.AsNoTracking().Include(s => s.Media)
             .Where(s => s.IsVisible && s.Kind != "Etapes").OrderBy(s => s.SortOrder).ToListAsync();
 

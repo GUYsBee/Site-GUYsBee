@@ -14,7 +14,8 @@ public static class NewsletterKeys
 
 public record NewsletterConfig(bool Enabled, string Title, string TitleEn, string Text, string TextEn)
 {
-    public static NewsletterConfig From(IReadOnlyDictionary<string, string> s, bool includeMarketingIdea = false)
+    public static NewsletterConfig From(IReadOnlyDictionary<string, string> s, bool includeMarketingIdea = false,
+        MarketingIdeaContent? preview = null)
     {
         string V(string key, string fallback) => s.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v) ? v : fallback;
         var config = new NewsletterConfig(
@@ -25,7 +26,7 @@ public record NewsletterConfig(bool Enabled, string Title, string TitleEn, strin
             V(NewsletterKeys.TextEn, "Harvests, activities and seasonal offers: get news from the apiary."));
         if (!includeMarketingIdea || !config.Enabled) return config;
 
-        var idea = MarketingIdeas.Read(s.GetValueOrDefault(MarketingIdeas.Key(MarketingIdea.Newsletter)));
+        var idea = preview ?? MarketingIdeas.Read(s.GetValueOrDefault(MarketingIdeas.Key(MarketingIdea.Newsletter)));
         if (!idea.Enabled) return config;
         var definition = MarketingIdeas.All.Single(d => d.Idea == MarketingIdea.Newsletter);
         return config with
@@ -37,11 +38,12 @@ public record NewsletterConfig(bool Enabled, string Title, string TitleEn, strin
         };
     }
 
-    public static async Task<NewsletterConfig> LoadAsync(AppDbContext db, bool includeMarketingIdea = false)
+    public static async Task<NewsletterConfig> LoadAsync(AppDbContext db, bool includeMarketingIdea = false,
+        MarketingIdeaContent? preview = null)
     {
         var ideaKey = MarketingIdeas.Key(MarketingIdea.Newsletter);
         return From(await db.SiteSettings.AsNoTracking()
             .Where(x => x.Key.StartsWith("newsletter.") || (includeMarketingIdea && x.Key == ideaKey))
-            .ToDictionaryAsync(x => x.Key, x => x.Value), includeMarketingIdea);
+            .ToDictionaryAsync(x => x.Key, x => x.Value), includeMarketingIdea, preview);
     }
 }

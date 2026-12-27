@@ -6,14 +6,26 @@
 .gb-presta-title { margin: 0 0 .35rem; color: #fff; }
 .gb-presta-lead { max-width: 62ch; margin: .45rem auto .75rem; color: #fff8e8; font-size: 1rem; line-height: 1.45; }
 .gb-presta-intro { max-width: 46rem; margin-inline: auto; font-size: 1.1rem; text-align: center; }
+body .gb-section.gb-presta-intro-section { padding-block: 1.5rem; }
+body .gb-section.gb-presta-offers { padding-block: 2.5rem; }
+.gb-presta-intro-section .gb-presta-intro { padding-block: 0; }
+.gb-presta-intro > :first-child { margin-top: 0; }
+.gb-presta-intro > :last-child { margin-bottom: 0; }
 .gb-presta-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .gb-presta-card { position: relative; background: var(--gb-white); border-radius: var(--gb-radius); box-shadow: var(--gb-shadow); padding: 2rem 1.5rem 1.5rem; border-top: 5px solid var(--gb-yellow); transition: transform .2s ease, box-shadow .2s ease; }
 .gb-presta-card:hover { transform: translateY(-4px); }
 .gb-presta-num { position: absolute; top: .75rem; right: 1rem; font-family: var(--gb-font-title); font-size: 2rem; color: var(--gb-wax); font-weight: 700; }
-.gb-presta-card-title { font-size: 1.4rem; margin: 0 0 .75rem; }
+.gb-presta-card-title { font-size: 1.4rem; margin: 0 0 .75rem; padding-right: 2.75rem; }
 .gb-presta-cta { text-align: center; }
 .gb-presta-cta .gb-btn + .gb-btn { margin-left: .5rem; }
 @media (prefers-reduced-motion: reduce) { .gb-presta-card { transition: none; } .gb-presta-card:hover { transform: none; } }
 .gb-presta-card-media { display: block; width: calc(100% + 3rem); margin: -2rem -1.5rem 1rem; height: 180px; object-fit: contain; background: var(--gb-cream); border-radius: var(--gb-radius) var(--gb-radius) 0 0; }
 .gb-presta-text { white-space: pre-line; margin: 0 0 .75rem; }
 .gb-presta-price { display: inline-block; margin: 0; padding: .2rem .8rem; background: var(--gb-wax); border-radius: 999px; font-weight: 700; }
+.gb-presta-card { display: flex; flex-direction: column; }
+.gb-presta-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; }
+.gb-presta-card a.gb-presta-link { margin-left: auto; padding: .5rem 1.15rem; }
+/* Toute la carte est cliquable : pas de décalage du bouton, sinon la zone étendue se réduit au survol. */
+.gb-presta-card a.gb-presta-link:hover { transform: none; }
+.gb-presta-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--gb-radius); }
+.gb-presta-card .gb-photos-thumbs, .gb-presta-text a { position: relative; z-index: 1; }

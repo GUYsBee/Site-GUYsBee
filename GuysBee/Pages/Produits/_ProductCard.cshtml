@@ -14,7 +14,10 @@
     }
     @if (Model.MainMedia is { } img)
     {
-        <img src="@MediaUrls.Src(img, 480)" alt="@MediaUrls.Alt(img)" loading="lazy" width="480" height="480" />
+        @* Le nom sert déjà de lien au clavier : la photo n'ajoute pas une seconde étape de tabulation. *@
+        <a class="gb-card-media" href="/Produits/@Model.Slug" tabindex="-1">
+            <img src="@MediaUrls.Src(img, 480)" alt="@MediaUrls.Alt(img)" loading="lazy" width="480" height="480" />
+        </a>
     }
     <h2 class="gb-card-title"><a href="/Produits/@Model.Slug">@name</a></h2>
     <p class="gb-card-text">@SiteText.Pick(Model.ShortDescription, Model.ShortDescriptionEn)</p>

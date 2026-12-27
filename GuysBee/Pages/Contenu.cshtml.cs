@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -20,8 +21,8 @@ public class ContenuModel : PageModel
         if (string.Equals(slug, "prestations", StringComparison.OrdinalIgnoreCase))
             return RedirectToPagePermanent("/Prestations");
         var page = await _db.ContentPages.AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Slug == slug && p.IsPublished);
-        if (page is null) return NotFound();
+            .FirstOrDefaultAsync(p => p.Slug == slug);
+        if (page is null || (!page.IsPublished && !DraftPreview.Requested(HttpContext))) return NotFound();
         PageData = page;
         if (page.Key == "histoire")
             Team = await _db.TeamMembers.AsNoTracking().Include(m => m.Media)

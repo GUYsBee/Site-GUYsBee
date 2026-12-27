@@ -18,7 +18,7 @@
         var f = Model.Items[i];
         <li class="gb-season-item">
             <span class="gb-season-text"><strong>@f.Question</strong> @if (!f.IsVisible) { <span class="badge text-bg-secondary">@Pick("masquée", "hidden")</span> }</span>
-            <gb-edit-popup id="gb-faq-@f.Id" button-class="btn btn-outline-dark btn-sm" label="@Pick("Modifier", "Edit")" heading="@f.Question" form-id="gb-faq-form-@f.Id">
+            <gb-edit-popup id="gb-faq-@f.Id" preview="/Faq" button-class="btn btn-outline-dark btn-sm" label="@Pick("Modifier", "Edit")" heading="@f.Question" form-id="gb-faq-form-@f.Id">
                 <form id="gb-faq-form-@f.Id" method="post" asp-page-handler="Save">
                     <input type="hidden" name="id" value="@f.Id" />
                     <div class="form-check form-switch mb-3">

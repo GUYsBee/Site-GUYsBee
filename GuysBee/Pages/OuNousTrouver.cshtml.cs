@@ -9,13 +9,15 @@ namespace GuysBee.Pages;
 public class OuNousTrouverModel : PageModel
 {
     private readonly AppDbContext _db;
-    public OuNousTrouverModel(AppDbContext db) => _db = db;
+    private readonly GalleryService _gallery;
+    public OuNousTrouverModel(AppDbContext db, GalleryService gallery) { _db = db; _gallery = gallery; }
 
     public List<SalePoint> SalePoints { get; private set; } = new();
     public List<SalePointGroup> SalePointGroups { get; private set; } = new();
     public List<MarketEvent> Events { get; private set; } = new();
+    public Dictionary<int, List<PhotoItem>> EventPhotos { get; private set; } = new();
 
-    public record SalePointGroup(string Name, string? PhotoBaseName, string? Details, string? Phone, List<SalePoint> Locations);
+    public record SalePointGroup(string Name, List<PhotoItem> Photos, string? Details, string? Phone, List<SalePoint> Locations);
 
     public record MapPoint(string Kind, string Name, double Lat, double Lng, string? When, string? Hours, string? Place, string? Details, string? Link);
     public List<MapPoint> MapPoints { get; private set; } = new();
@@ -44,11 +46,12 @@ public class OuNousTrouverModel : PageModel
         ShopsTitle = Get("findus.shopsTitle", ShopsTitle);
 
         SalePoints = await _db.SalePoints.AsNoTracking().Where(s => s.IsActive).OrderBy(s => s.Name).ToListAsync();
+        var shopExtras = await _gallery.LoadAsync(GalleryOwner.SalePoint);
         SalePointGroups = SalePoints
             .GroupBy(s => s.Name.Trim(), StringComparer.CurrentCultureIgnoreCase)
             .Select(g => new SalePointGroup(
                 g.First().Name,
-                g.First().PhotoBaseName,
+                GalleryService.Compose(g.First().PhotoBaseName, g.SelectMany(s => shopExtras.GetValueOrDefault(s.Id) ?? []), g.First().Name),
                 SiteText.Pick(g.First().Details, g.First().DetailsEn),
                 g.First().Phone,
                 g.OrderBy(s => s.City).ThenBy(s => s.Address).ToList()))
@@ -57,6 +60,8 @@ public class OuNousTrouverModel : PageModel
         Events = await _db.MarketEvents.AsNoTracking()
             .Where(e => e.IsVisible).ToListAsync();
         Events = Events.OrderBy(e => GuysBee.Services.WeekDays.SortKey(e.DaysMask)).ThenBy(e => e.Title).ToList();
+        var marketExtras = await _gallery.LoadAsync(GalleryOwner.MarketEvent);
+        EventPhotos = Events.ToDictionary(e => e.Id, e => GalleryService.Compose(e.PhotoBaseName, marketExtras.GetValueOrDefault(e.Id), e.Title));
         MapPoints = Events.Where(e => e.Latitude != null && e.Longitude != null)
             .Select(e => new MapPoint("marche", e.Title, e.Latitude!.Value, e.Longitude!.Value,
                 GuysBee.Services.WeekDays.Format(e.DaysMask), e.Hours, e.Place, e.Details, e.MapUrl))

@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using GuysBee.Services.Shipping;
 using GuysBee.Services.Shop;
 using Microsoft.AspNetCore.Mvc;
@@ -18,13 +19,14 @@ public class IndexModel : PageModel
     private readonly IntegrationSettings _integrations;
     private readonly IntegrationConnector _connector;
     private readonly RelayPointService _relays;
+    private readonly LoyaltyService _loyalty;
     private RelayConnections? _relayConnections;
     private Dictionary<int, int> _preparationDays = new();
     private int _parcelWeightGrams;
     private int _colissimoWeightGrams;
 
     public IndexModel(AppDbContext db, CartService cart, ShopSettings shop, IntegrationSettings integrations,
-        IntegrationConnector connector, RelayPointService relays)
+        IntegrationConnector connector, RelayPointService relays, LoyaltyService loyalty)
     {
         _db = db;
         _cart = cart;
@@ -32,6 +34,7 @@ public class IndexModel : PageModel
         _integrations = integrations;
         _connector = connector;
         _relays = relays;
+        _loyalty = loyalty;
     }
 
     public ColissimoSettings Colissimo { get; private set; } = new();
@@ -44,6 +47,7 @@ public class IndexModel : PageModel
     public Dictionary<int, ShippingKind> Kinds { get; private set; } = new();
     public IReadOnlyList<RelayPoint> RelayPoints { get; private set; } = [];
     public decimal ItemsTotal => Items.Sum(i => i.LineTotal);
+    public LoyaltyResult Loyalty { get; private set; } = LoyaltyResult.None;
     public bool HasPhysicalItems => Items.Any(i => i.IsPhysical);
     public bool HasWorkshopItems => Items.Any(i => i.IsWorkshop);
     public bool HasSponsorshipItems => Items.Any(i => i.IsSponsorship);
@@ -85,6 +89,7 @@ public class IndexModel : PageModel
             return Redirect("/Compte/Connexion?returnUrl=%2FCommande");
         Items = await _cart.LoadAsync();
         if (Items.Count == 0) return RedirectToPage("/Panier");
+        Loyalty = await _loyalty.EvaluateAsync(Items, User);
         return null;
     }
 
@@ -111,8 +116,10 @@ public class IndexModel : PageModel
         Colissimo = await _integrations.GetColissimoAsync();
         var colissimoLines = lines.ToList();
         if (Colissimo.Enabled && Colissimo.ParcelTareGrams > 0) colissimoLines.Add(new CartLine(Colissimo.ParcelTareGrams, 1, 0m));
-        _parcelWeightGrams = lines.Sum(l => l.WeightGrams * l.Quantity);
-        _colissimoWeightGrams = colissimoLines.Sum(l => l.WeightGrams * l.Quantity);
+        // Le cadeau pèse dans le colis mais n'augmente pas le tarif payé par le client.
+        var giftGrams = Loyalty.Gift?.WeightGrams ?? 0;
+        _parcelWeightGrams = lines.Sum(l => l.WeightGrams * l.Quantity) + giftGrams;
+        _colissimoWeightGrams = colissimoLines.Sum(l => l.WeightGrams * l.Quantity) + giftGrams;
         if (Colissimo.Enabled && Colissimo.MaxParcelGrams > 0 && _colissimoWeightGrams > Colissimo.MaxParcelGrams)
             methods.RemoveAll(m => m.Kind is ShippingKind.Parcel or ShippingKind.Relay or ShippingKind.ColissimoRelay or ShippingKind.ColissimoRelayDirect);
         Quotes = methods.OrderBy(m => m.SortOrder)
@@ -352,6 +359,7 @@ public class IndexModel : PageModel
             v.Stock -= i.Quantity;
             order.Lines.Add(line);
         }
+        if (Loyalty.Gift is { } gift) await AddGiftAsync(order, gift);
         _db.Orders.Add(order);
 
         if (HasPhysicalItems && IsSignedIn && Input.SaveToProfile) await SaveProfileAsync();
@@ -360,6 +368,24 @@ public class IndexModel : PageModel
         _cart.Clear();
         TempData["OrderNumber"] = order.Number;
         return Redirect($"/Commande/Confirmation/{order.Number}");
+    }
+
+    private async Task AddGiftAsync(Order order, LoyaltyOffer gift)
+    {
+        if (gift.VariantId is { } variantId)
+        {
+            var variant = await _db.ProductVariants.FirstOrDefaultAsync(v => v.Id == variantId);
+            if (variant is not { Stock: > 0 }) return;
+            variant.Stock--;
+        }
+        order.Lines.Add(new OrderLine
+        {
+            ProductVariantId = gift.VariantId,
+            Label = SiteText.Pick($"Cadeau fidélité : {gift.Name}", $"Loyalty gift: {gift.Name}"),
+            UnitPrice = 0m,
+            Quantity = 1,
+            WeightGrams = gift.WeightGrams,
+        });
     }
 
     private async Task SaveProfileAsync()

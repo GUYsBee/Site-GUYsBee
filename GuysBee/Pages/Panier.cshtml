@@ -42,7 +42,7 @@
                                 : SiteText.Pick("Produit de la ruche", "Hive product");
                         <li class="gb-cart-item" data-cart-item>
                             <div class="gb-cart-media">
-                                @if (i.Media is { Status: MediaStatus.Published, Kind: MediaKind.Image } media)
+                                @if (i.Media is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image } media)
                                 {
                                     <partial name="_Picture" model="media" />
                                 }
@@ -99,6 +99,13 @@
                     <p class="gb-summary-note">@(Model.HasPhysicalItems
                         ? SiteText.Pick("Les frais de livraison sont calculés à l'étape suivante.", "Delivery costs are calculated at the next step.")
                         : SiteText.Pick("Aucun frais de livraison pour ce panier.", "No delivery costs for this basket."))</p>
+                    <div class="gb-loyalty" data-cart-loyalty aria-live="polite" hidden="@(Model.Loyalty.GiftText is null && Model.Loyalty.NextText is null)">
+                        <div class="gb-loyalty-gift" data-loyalty-gift hidden="@(Model.Loyalty.GiftText is null)">
+                            <img class="gb-loyalty-photo" data-loyalty-photo src="@Model.GiftPhoto" alt="" width="64" height="64" hidden="@(Model.GiftPhoto is null)" />
+                            <p data-loyalty-gift-text>@Model.Loyalty.GiftText</p>
+                        </div>
+                        <p class="gb-loyalty-next" data-loyalty-next hidden="@(Model.Loyalty.NextText is null)">@Model.Loyalty.NextText</p>
+                    </div>
                     <a class="gb-btn" href="/Commande">@SiteText.Pick("Passer la commande", "Continue to checkout")</a>
                     <a class="gb-cart-continue" href="/Produits">@SiteText.Pick("Continuer mes achats", "Continue shopping")</a>
                 </aside>

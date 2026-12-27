@@ -4,11 +4,14 @@
 <div class="gb-review-grid">
     @foreach (var t in Model)
     {
-        <figure class="gb-review">
-            <blockquote><p>@SiteText.Pick(t.Text, t.TextEn)</p></blockquote>
+        var context = SiteText.Pick($"Avis de {t.Author}", $"Review by {t.Author}");
+        var text = SiteText.Pick(t.Text, t.TextEn);
+        var precision = SiteText.Pick("Précision sous le nom", "Note under the name");
+        <figure class="gb-review" @Live.Item(context) @Live.More(string.IsNullOrWhiteSpace(t.Context) ? Live.Hidden($"review:{t.Id}:context", context, precision, t.Context, "review.context", t.Id, required: false) : null)>
+            <blockquote><p @Live.Field($"review:{t.Id}:text", context, SiteText.Pick("Avis", "Review"), text, "review.text", t.Id, "multiline", max: 1000)>@text</p></blockquote>
             <figcaption>
                 <strong>@t.Author</strong>
-                @if (!string.IsNullOrWhiteSpace(t.Context)) { <span>@t.Context</span> }
+                @if (!string.IsNullOrWhiteSpace(t.Context)) { <span @Live.Field($"review:{t.Id}:context", context, precision, t.Context, "review.context", t.Id, required: false)>@t.Context</span> }
                 @if (t.Product is { IsActive: true } p)
                 {
                     <a href="/Produits/@p.Slug">@SiteText.Pick(p.Name, p.NameEn)</a>

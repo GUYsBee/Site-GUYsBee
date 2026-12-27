@@ -1,0 +1,125 @@
+@page "{id:int}"
+@model GuysBee.Areas.Admin.Pages.Comptabilite.FactureModel
+@{
+    Layout = null;
+    var invoice = Model.Invoice;
+    var isCredit = invoice.CreditedInvoiceId is not null;
+    var title = $"{(isCredit ? "Avoir" : "Facture")} {invoice.Number}";
+    var beforeTax = invoice.VatExempt ? invoice.Total : Math.Round(invoice.Total / (1 + invoice.VatRate / 100), 2);
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@title</title>
+    <link rel="stylesheet" href="~/css/facture.css" asp-append-version="true" />
+</head>
+<body class="gb-invoice-page">
+    <nav class="gb-invoice-toolbar" lang="@(IsEnglish ? "en" : "fr")" aria-label="@Pick("Actions sur la facture", "Invoice actions")">
+        <a asp-page="Factures">@Pick("Retour aux factures", "Back to invoices")</a>
+        <button type="button" class="gb-invoice-button" data-gb-print>@Pick("Imprimer ou enregistrer en PDF", "Print or save as PDF")</button>
+        @if (TempData["Message"] is string message)
+        {
+            <p class="gb-invoice-notice" role="status">@message</p>
+        }
+        @if (Model.Credit is { } credit)
+        {
+            <p class="gb-invoice-notice">@Pick("Annulée par l’avoir", "Cancelled by credit note") <a asp-page="Facture" asp-route-id="@credit.Id">@credit.Number</a></p>
+        }
+        else if (!isCredit)
+        {
+            <details class="gb-invoice-credit">
+                <summary>@Pick("Il y a une erreur ?", "Is something wrong?")</summary>
+                <p>@Pick("Une facture émise ne se modifie pas. Un avoir l’annule, puis vous pouvez en créer une nouvelle.", "An issued invoice cannot be edited. A credit note cancels it, then you can create a new one.")</p>
+                <form method="post" asp-page-handler="Credit" asp-route-id="@invoice.Id">
+                    <button type="submit" class="gb-invoice-button">@Pick("Créer l’avoir", "Create the credit note")</button>
+                </form>
+            </details>
+        }
+    </nav>
+
+    <main class="gb-invoice">
+        <header class="gb-invoice-head">
+            <div>
+                <p class="gb-invoice-seller">@invoice.SellerName</p>
+                <p class="gb-invoice-multiline">@invoice.SellerAddress</p>
+                @if (!string.IsNullOrEmpty(invoice.SellerContact))
+                {
+                    <p>@invoice.SellerContact</p>
+                }
+                <p>SIRET : @invoice.SellerSiret</p>
+                @if (!string.IsNullOrEmpty(invoice.SellerVatNumber))
+                {
+                    <p>TVA intracommunautaire : @invoice.SellerVatNumber</p>
+                }
+            </div>
+            <div class="gb-invoice-meta">
+                <h1>@title</h1>
+                <p>Date d’émission : @invoice.IssuedOn.ToString("dd/MM/yyyy")</p>
+                <p>Date de la vente : @invoice.SaleDate.ToString("dd/MM/yyyy")</p>
+                @if (isCredit)
+                {
+                    <p>Annule la facture @invoice.CreditedNumber</p>
+                }
+            </div>
+        </header>
+
+        <section class="gb-invoice-customer" aria-label="Client">
+            <p class="gb-invoice-caption">Client</p>
+            <p><strong>@invoice.CustomerName</strong></p>
+            <p class="gb-invoice-multiline">@invoice.CustomerAddress</p>
+            @if (!string.IsNullOrEmpty(invoice.CustomerEmail))
+            {
+                <p>@invoice.CustomerEmail</p>
+            }
+        </section>
+
+        <table class="gb-invoice-lines">
+            <thead>
+                <tr>
+                    <th scope="col">Désignation</th>
+                    <th scope="col">Qté</th>
+                    <th scope="col">Prix unitaire @(invoice.VatExempt ? "" : "TTC")</th>
+                    <th scope="col">Total @(invoice.VatExempt ? "" : "TTC")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in invoice.Lines.OrderBy(l => l.Id))
+                {
+                    <tr>
+                        <td>@line.Label</td>
+                        <td>@line.Quantity</td>
+                        <td>@Accounting.Money(line.UnitPrice)</td>
+                        <td>@Accounting.Money(line.Quantity * line.UnitPrice)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <dl class="gb-invoice-totals">
+            @if (!invoice.VatExempt)
+            {
+                <div><dt>Total HT</dt><dd>@Accounting.Money(beforeTax)</dd></div>
+                <div><dt>TVA (@invoice.VatRate.ToString("0.##") %)</dt><dd>@Accounting.Money(invoice.Total - beforeTax)</dd></div>
+            }
+            <div class="gb-invoice-grand-total"><dt>Total @(invoice.VatExempt ? "" : "TTC")</dt><dd>@Accounting.Money(invoice.Total)</dd></div>
+        </dl>
+
+        @if (invoice.VatExempt)
+        {
+            <p>TVA non applicable, art. 293 B du CGI.</p>
+        }
+        @if (!string.IsNullOrEmpty(invoice.PaymentTerms))
+        {
+            <p>@invoice.PaymentTerms</p>
+        }
+        @if (!string.IsNullOrEmpty(invoice.FooterNote))
+        {
+            <p class="gb-invoice-footer">@invoice.FooterNote</p>
+        }
+    </main>
+    <script src="~/js/facture.js" asp-append-version="true"></script>
+</body>
+</html>
