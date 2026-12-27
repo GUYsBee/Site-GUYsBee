@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="180" viewBox="0 0 312 180">
+  <defs>
+    <pattern id="comb" width="52" height="90" patternUnits="userSpaceOnUse">
+      <path d="M0 15 26 0 52 15 M0 15v30l26 15 26-15V15 M26 60v30"
+            fill="none" stroke="#ffca63" stroke-opacity=".16"/>
+    </pattern>
+    <path id="cell" d="M0-30 26-15v30L0 30l-26-15v-30Z"/>
+    <g id="bee" fill="none" stroke="#ffdf91" stroke-width="1.4" stroke-linecap="round">
+      <ellipse cy="2" rx="4.5" ry="7"/>
+      <path d="M-4.5 1h9m-8 4h7M-2-5l-2-3m6 3 2-3M-4.5 1C-15 0-13-11-5-4L0-1m4.5 2C15 0 13-11 5-4L0-1"/>
+    </g>
+  </defs>
+  <rect width="312" height="180" fill="url(#comb)"/>
+  <g fill="#ffca63" fill-opacity=".09">
+    <use href="#cell" x="78" y="30"/>
+    <use href="#cell" x="104" y="75"/>
+    <use href="#cell" x="234" y="120"/>
+  </g>
+  <g opacity=".39">
+    <use href="#bee" transform="translate(78 30) rotate(-24)"/>
+    <use href="#bee" transform="translate(234 120) rotate(28)"/>
+  </g>
+</svg>

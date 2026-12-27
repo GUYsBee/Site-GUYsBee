@@ -17,6 +17,7 @@ public class PanierModel : PageModel
 
     public List<CartItem> Items { get; private set; } = new();
     public decimal Total => Items.Sum(i => i.LineTotal);
+    public bool HasPhysicalItems => Items.Any(i => i.IsPhysical);
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -34,6 +35,18 @@ public class PanierModel : PageModel
             return new JsonResult(new { count = _cart.Count, message = "Article ajouté au panier." });
         }
         TempData["CartMessage"] = "Article ajouté au panier.";
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostAddSponsorshipAsync(int planId, bool annual, int quantity = 1)
+    {
+        if (!(await _shop.GetAsync()).Enabled) return NotFound();
+        if (!await _cart.AddSponsorshipAsync(planId, annual, Math.Max(quantity, 1))) return NotFound();
+        if (Request.Headers["X-Requested-With"] == "fetch")
+        {
+            return new JsonResult(new { count = _cart.Count, message = "Formule de parrainage ajoutée au panier." });
+        }
+        TempData["CartMessage"] = "Formule de parrainage ajoutée au panier.";
         return RedirectToPage();
     }
 

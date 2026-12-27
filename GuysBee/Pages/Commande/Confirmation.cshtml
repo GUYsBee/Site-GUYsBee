@@ -6,13 +6,16 @@
 <section class="gb-section">
     <div class="gb-container gb-prose">
         <h1>Merci pour votre commande !</h1>
-        <p class="gb-lead">Votre commande <strong>@Model.Order.Number</strong> est enregistrée pour @Model.Order.CustomerEmail. @(Model.Order.Status == GuysBee.Data.Entities.OrderStatus.Paid ? "Le paiement est confirmé." : "Finalisez le règlement ci-dessous pour confirmer la commande et les inscriptions.")</p>
+        <p class="gb-lead">Votre commande <strong>@Model.Order.Number</strong> est enregistrée pour @Model.Order.CustomerEmail. @(Model.Order.Status == GuysBee.Data.Entities.OrderStatus.Paid ? "Le paiement est confirmé." : "Finalisez le règlement ci-dessous pour confirmer la commande.")</p>
         <ul class="gb-variants">
             @foreach (var l in Model.Order.Lines)
             {
                 <li><span>@l.Quantity × @l.Label</span><span>@((l.UnitPrice * l.Quantity).ToString("0.00")) €</span></li>
             }
-            <li><span>Livraison : @Model.Order.ShippingMethodLabel</span><span>@Model.Order.ShippingCost.ToString("0.00") €</span></li>
+            @if (Model.Order.Lines.Any(l => l.ProductVariantId.HasValue))
+            {
+                <li><span>Livraison : @Model.Order.ShippingMethodLabel</span><span>@Model.Order.ShippingCost.ToString("0.00") €</span></li>
+            }
             <li><strong>Total</strong><strong>@Model.Order.Total.ToString("0.00") €</strong></li>
         </ul>
         @if (!string.IsNullOrWhiteSpace(Model.Order.RelayPointLabel))
@@ -24,7 +27,7 @@
             <form method="post" class="gb-paypal-form" data-gb-paypal data-order-number="@Model.Order.Number" data-client-id="@Model.PayPal.ClientId" data-currency="@Model.PayPal.Currency">
                 @Html.AntiForgeryToken()
                 <h2>Paiement sécurisé</h2>
-                <p class="gb-summary-note">Vous serez redirigé vers PayPal. La réservation de l’atelier n’est définitive qu’après confirmation du paiement.</p>
+                <p class="gb-summary-note">Vous serez redirigé vers PayPal. Votre commande sera confirmée après validation du paiement.</p>
                 <div id="paypal-button-container"></div>
                 <p class="gb-form-errors" data-gb-paypal-error hidden role="alert"></p>
             </form>

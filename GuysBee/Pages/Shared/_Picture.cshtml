@@ -1,0 +1,11 @@
+@using GuysBee.Services
+@model GuysBee.Data.Entities.MediaAsset
+<img class="gb-picture"
+     src="@MediaUrls.Src(Model, 480)"
+     srcset="@MediaUrls.SrcSet(Model)"
+     sizes="(min-width: 900px) 9rem, 30vw"
+     alt="@MediaUrls.Alt(Model)"
+     loading="lazy"
+     decoding="async"
+     width="480"
+     height="480" />

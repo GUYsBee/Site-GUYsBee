@@ -6,8 +6,25 @@
 }
 <header class="gb-admin-head gb-admin-section-head">
     <h1>@ViewData["Title"]</h1>
-    <p class="gb-admin-help">@SiteText.Pick("Modifiez les tarifs, les contreparties, les photos et les textes des formules de parrainage.", "Edit the prices, benefits, photos and wording of the sponsorship plans.") <a href="/Parrainage" target="_blank" rel="noopener">@SiteText.Pick("Voir la page", "View page")</a></p>
+    <p class="gb-admin-help">@SiteText.Pick("Modifiez les tarifs, les contreparties, les photos, les textes et la vente en ligne des formules.", "Edit the prices, benefits, photos, wording and online sales of the plans.") <a href="/Parrainage" target="_blank" rel="noopener">@SiteText.Pick("Voir la page", "View page")</a></p>
 </header>
+
+<section class="gb-admin-card">
+    <div class="gb-card-head">
+        <div>
+            <h2 class="h5 mb-1">@SiteText.Pick("Boutique et paiement du parrainage", "Sponsorship shop and payment")</h2>
+            <p class="gb-admin-help mb-0">@SiteText.Pick("Activez ci-dessous la vente en ligne pour chaque formule. Le client choisit un mois ou une année, l'ajoute au panier puis paie avec PayPal. Il ne s'agit pas d'un prélèvement automatique.", "Enable online sales for each plan below. The customer chooses a month or a year, adds it to the basket and pays with PayPal. This does not create an automatic recurring payment.")</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <span class="gb-admin-chip @(Model.ShopEnabled ? "gb-ux-chip-on" : "gb-ux-chip-off")">@(Model.ShopEnabled ? SiteText.Pick("Boutique active", "Shop on") : SiteText.Pick("Boutique inactive", "Shop off"))</span>
+            <span class="gb-admin-chip @(Model.PayPalReady ? "gb-ux-chip-on" : "gb-ux-chip-warn")">@(Model.PayPalReady ? (Model.PayPalLive ? SiteText.Pick("PayPal prêt", "PayPal ready") : SiteText.Pick("PayPal en essai", "PayPal test mode")) : SiteText.Pick("PayPal à configurer", "Set up PayPal"))</span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-outline-secondary" asp-area="Admin" asp-page="/Boutique/Index">@SiteText.Pick("Gérer la boutique en ligne", "Manage the online shop")</a>
+        <a class="btn btn-outline-secondary" asp-area="Admin" asp-page="/Integrations/Index" asp-route-onglet="paypal" asp-fragment="paypal">@SiteText.Pick("Configurer le paiement PayPal", "Set up PayPal payments")</a>
+    </div>
+</section>
 
 @if (Model.Plans.Count == 0)
 {
@@ -61,6 +78,12 @@
                             </details>
 
             <div class="form-check mb-2"><input id="featured-@plan.Id" name="isFeatured" value="true" type="checkbox" class="form-check-input" checked="@plan.IsFeatured" /><input type="hidden" name="isFeatured" value="false" /><label for="featured-@plan.Id" class="form-check-label">@SiteText.Pick("Mettre cette formule en avant", "Feature this plan")</label></div>
+            <div class="form-check form-switch mb-2">
+                <input id="online-@plan.Id" name="isOnlineEnabled" value="true" type="checkbox" role="switch" class="form-check-input" checked="@plan.IsOnlineEnabled" />
+                <input type="hidden" name="isOnlineEnabled" value="false" />
+                <label for="online-@plan.Id" class="form-check-label">@SiteText.Pick("Proposer cette formule dans le panier et autoriser son paiement en ligne", "Offer this plan in the basket and allow online payment")</label>
+            </div>
+            <div class="gb-admin-help mb-3">@SiteText.Pick("Cette option nécessite aussi une boutique active et un compte PayPal configuré.", "This option also requires the shop to be active and PayPal to be configured.")</div>
             <div class="form-check mb-3"><input id="visible-@plan.Id" name="isVisible" value="true" type="checkbox" class="form-check-input" checked="@plan.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label for="visible-@plan.Id" class="form-check-label">@SiteText.Pick("Afficher la formule sur le site", "Show this plan on the site")</label></div>
         </form>
         </gb-edit-popup>

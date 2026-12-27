@@ -51,6 +51,9 @@ public static class DbInitializer
             await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_WorkshopBookings_WorkshopSessionId_Status ON WorkshopBookings (WorkshopSessionId, Status)");
             await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_WorkshopBookings_OrderId ON WorkshopBookings (OrderId)");
             await AddColumnIfMissingAsync(db, "OrderLines", "WorkshopSessionId", "INTEGER NULL");
+            await AddColumnIfMissingAsync(db, "OrderLines", "SponsorshipPlanId", "INTEGER NULL");
+            await AddColumnIfMissingAsync(db, "SponsorshipPlans", "IsOnlineEnabled", "INTEGER NOT NULL DEFAULT 0");
+            await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_OrderLines_SponsorshipPlanId ON OrderLines (SponsorshipPlanId)");
             await AddColumnIfMissingAsync(db, "MarketEvents", "Latitude", "REAL NULL");
             await AddColumnIfMissingAsync(db, "MarketEvents", "Longitude", "REAL NULL");
 

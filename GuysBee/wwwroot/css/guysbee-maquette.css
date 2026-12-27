@@ -37,6 +37,60 @@ body.theme-modern .gb-main .gb-page-title::after {
     background: var(--gb-amber);
 }
 
+body.theme-modern :is(.gb-sponsorship-hero, .gb-workshops-hero, .gb-presta-hero) {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: 16rem;
+    padding: clamp(1.15rem, 2vw, 1.65rem) 1rem;
+    background: radial-gradient(ellipse at 50% 10%, #654114, transparent 65%),
+        linear-gradient(110deg, var(--gb-brown), #51320f 72%, #684316);
+}
+
+body.theme-modern :is(.gb-sponsorship-hero, .gb-workshops-hero, .gb-presta-hero)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: url("../img/experience-apiary.svg") center repeat;
+    pointer-events: none;
+}
+
+body.theme-modern :is(.gb-sponsorship-hero, .gb-workshops-hero, .gb-presta-hero) > .gb-container {
+    z-index: 1;
+}
+
+body.theme-modern :is(.gb-sponsorship-hero, .gb-workshops-hero, .gb-presta-hero) h1 {
+    margin-top: 0;
+    margin-bottom: .35rem;
+    color: #fff;
+    font-size: clamp(1.65rem, 3vw, 2.5rem);
+    line-height: 1.2;
+    letter-spacing: -.035em;
+}
+
+body.theme-modern .gb-experience-kicker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    margin: 0 0 .75rem;
+}
+
+body.theme-modern .gb-experience-kicker .gb-icon { width: 1.25rem; height: 1.25rem; }
+body.theme-modern :is(.gb-sponsorship-lead, .gb-workshops-lead, .gb-presta-lead) {
+    max-width: 62ch;
+    margin: .45rem auto .75rem;
+    color: #fff8e8;
+    font-size: 1rem;
+    line-height: 1.45;
+}
+body.theme-modern :is(.gb-sponsorship-hero, .gb-workshops-hero, .gb-presta-hero) .gb-btn { padding: .5rem 1.15rem; }
+@media (max-width: 600px) {
+    body.theme-modern :is(.gb-sponsorship-hero, .gb-workshops-hero, .gb-presta-hero) { min-height: 18rem; }
+}
+
 body.theme-modern .gb-header .gb-nav > .gb-menu:first-child { flex-wrap: wrap; }
 body.theme-modern .gb-header .gb-menu-link { font-size: .86rem; font-weight: 700; }
 body.theme-modern .gb-header .gb-menu-link[aria-current="page"]::after { transform: scaleX(1); }

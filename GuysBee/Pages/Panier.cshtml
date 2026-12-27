@@ -1,54 +1,107 @@
 ﻿@page "/Panier"
+@using GuysBee.Data.Entities
+@using GuysBee.Services
 @model GuysBee.Pages.PanierModel
 @{
-    ViewData["Title"] = "Mon panier";
+    ViewData["Title"] = SiteText.Pick("Mon panier", "My basket");
 }
 <section class="gb-section">
-    <div class="gb-container gb-prose gb-shop-page">
-        <h1>Mon panier</h1>
+    <div class="gb-container gb-prose gb-shop-page gb-cart-page">
+        <header class="gb-cart-intro">
+            <p class="gb-cart-kicker">@SiteText.Pick("Vos produits de la ruche", "Products from the hive")</p>
+            <h1>@SiteText.Pick("Mon panier", "My basket")</h1>
+            <p>@SiteText.Pick("Vérifiez votre sélection avant de passer à la commande.", "Review your selection before checkout.")</p>
+        </header>
         @if (TempData["CartMessage"] is string msg)
         {
             <p class="gb-shop-notice" role="status">@msg</p>
         }
         @if (Model.Items.Count == 0)
         {
-            <p>Votre panier est vide.</p>
-            <p><a class="gb-btn" href="/Produits">Découvrir nos miels</a></p>
+            <div class="gb-cart-empty">
+                <div class="gb-cart-empty-icon" aria-hidden="true">
+                    <svg class="gb-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2M10 20h.01M17 20h.01" /></svg>
+                </div>
+                <h2>@SiteText.Pick("Votre panier attend sa première récolte", "Your basket is waiting for its first harvest")</h2>
+                <p>@SiteText.Pick("Découvrez nos miels, leurs origines et nos conditionnements.", "Explore our honey, its origins and available jar sizes.")</p>
+                <a class="gb-btn" href="/Produits">@SiteText.Pick("Découvrir nos produits", "Discover our products")</a>
+            </div>
         }
         else
         {
             <div class="gb-cart">
-            <ul class="gb-cart-list">
-                @foreach (var i in Model.Items)
-                {
-                    <li class="gb-cart-item" data-cart-item>
-                        <div class="gb-cart-info"><strong>@i.Label</strong><span>@i.UnitPrice.ToString("0.00") € l'unité</span></div>
-                        <div class="gb-cart-qty">
-                            <form method="post" asp-page-handler="Update" class="gb-cart-form">
-                                <input type="hidden" name="key" value="@i.Key" />
-                                <div class="gb-qty">
-                                    <button class="gb-qty-btn" type="button" data-cart-step="-1" aria-label="Diminuer la quantité">−</button>
-                                    <label class="gb-visually-hidden" for="q-@i.Key.Replace(":", "-")">Quantité</label>
-                                    <input id="q-@i.Key.Replace(":", "-")" class="gb-input gb-input-qty" type="number" name="quantity" min="1" max="99" value="@i.Quantity" />
-                                    <button class="gb-qty-btn" type="button" data-cart-step="1" aria-label="Augmenter la quantité">+</button>
+                <ul class="gb-cart-list">
+                    @foreach (var i in Model.Items)
+                    {
+                        var name = i.DisplayName ?? i.Label;
+                        var detail = i.DisplayDetail;
+                        var kind = i.IsWorkshop
+                            ? SiteText.Pick("Animation", "Workshop")
+                            : i.IsSponsorship
+                                ? SiteText.Pick("Parrainage", "Sponsorship")
+                                : SiteText.Pick("Produit de la ruche", "Hive product");
+                        <li class="gb-cart-item" data-cart-item>
+                            <div class="gb-cart-media">
+                                @if (i.Media is { Status: MediaStatus.Published, Kind: MediaKind.Image } media)
+                                {
+                                    <partial name="_Picture" model="media" />
+                                }
+                                else
+                                {
+                                    <div class="gb-cart-placeholder">
+                                        <svg class="gb-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                                            <path fill="currentColor" d="M19 23h26l-2 31H21zM23 14h18v9H23zM28 8h8l3 6H25z" />
+                                            <path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M25 35h14M26 43h12" />
+                                        </svg>
+                                    </div>
+                                }
+                            </div>
+                            <div class="gb-cart-info">
+                                <span class="gb-cart-kind">@kind</span>
+                                <h2>@name</h2>
+                                @if (!string.IsNullOrWhiteSpace(detail))
+                                {
+                                    <p class="gb-cart-detail">@detail</p>
+                                }
+                                <p class="gb-cart-unit">@i.UnitPrice.ToString("0.00") € @SiteText.Pick("l'unité", "each")</p>
+                            </div>
+                            <div class="gb-cart-actions">
+                                <div class="gb-cart-qty">
+                                    <form method="post" asp-page-handler="Update" class="gb-cart-form">
+                                        <input type="hidden" name="key" value="@i.Key" />
+                                        <div class="gb-qty">
+                                            <button class="gb-qty-btn" type="button" data-cart-step="-1" aria-label="@SiteText.Pick($"Diminuer la quantité de {name}", $"Decrease quantity for {name}")">−</button>
+                                            <label class="gb-visually-hidden" for="q-@i.Key.Replace(":", "-")">@SiteText.Pick("Quantité", "Quantity")</label>
+                                            <input id="q-@i.Key.Replace(":", "-")" class="gb-input gb-input-qty" type="number" name="quantity" min="1" max="99" value="@i.Quantity" />
+                                            <button class="gb-qty-btn" type="button" data-cart-step="1" aria-label="@SiteText.Pick($"Augmenter la quantité de {name}", $"Increase quantity for {name}")">+</button>
+                                        </div>
+                                        <noscript><button class="gb-btn gb-btn-secondary" type="submit">@SiteText.Pick("Mettre à jour", "Update")</button></noscript>
+                                    </form>
                                 </div>
-                                <noscript><button class="gb-btn gb-btn-secondary" type="submit">Mettre à jour</button></noscript>
-                            </form>
-                            <form method="post" asp-page-handler="Remove" class="gb-cart-form" data-cart-remove>
-                                <input type="hidden" name="key" value="@i.Key" />
-                                <button class="gb-cart-remove" type="submit">Supprimer</button>
-                            </form>
-                        </div>
-                        <div class="gb-cart-line" data-cart-line>@i.LineTotal.ToString("0.00") €</div>
-                    </li>
-                }
-            </ul>
-            <aside class="gb-summary">
-                <h2>Total</h2>
-                <p class="gb-summary-total"><span>Total des articles</span><strong data-cart-total>@Model.Total.ToString("0.00") €</strong></p>
-                <p class="gb-summary-note">Les frais de livraison sont calculés à l'étape suivante.</p>
-                <a class="gb-btn" href="/Commande">Passer la commande</a>
-            </aside>
+                                <form method="post" asp-page-handler="Remove" class="gb-cart-form" data-cart-remove>
+                                    <input type="hidden" name="key" value="@i.Key" />
+                                    <button class="gb-cart-remove" type="submit" aria-label="@SiteText.Pick($"Supprimer {name} du panier", $"Remove {name} from basket")">
+                                        @SiteText.Pick("Supprimer", "Remove")
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="gb-cart-line">
+                                <span>@SiteText.Pick("Sous-total", "Subtotal")</span>
+                                <strong data-cart-line>@i.LineTotal.ToString("0.00") €</strong>
+                            </div>
+                        </li>
+                    }
+                </ul>
+                <aside class="gb-summary">
+                    <p class="gb-summary-kicker">@SiteText.Pick("Votre commande", "Your order")</p>
+                    <h2>@SiteText.Pick("Récapitulatif", "Order summary")</h2>
+                    <p class="gb-summary-total"><span>@SiteText.Pick("Total des articles", "Items total")</span><strong data-cart-total>@Model.Total.ToString("0.00") €</strong></p>
+                    <p class="gb-summary-note">@(Model.HasPhysicalItems
+                        ? SiteText.Pick("Les frais de livraison sont calculés à l'étape suivante.", "Delivery costs are calculated at the next step.")
+                        : SiteText.Pick("Aucun frais de livraison pour ce panier.", "No delivery costs for this basket."))</p>
+                    <a class="gb-btn" href="/Commande">@SiteText.Pick("Passer la commande", "Continue to checkout")</a>
+                    <a class="gb-cart-continue" href="/Produits">@SiteText.Pick("Continuer mes achats", "Continue shopping")</a>
+                </aside>
             </div>
         }
     </div>

@@ -85,6 +85,7 @@ public class SponsorshipPlan
     public int? MediaId { get; set; }
     public MediaAsset? Media { get; set; }
     public bool IsFeatured { get; set; }
+    public bool IsOnlineEnabled { get; set; }
     public bool IsVisible { get; set; } = true;
     public int SortOrder { get; set; }
 }

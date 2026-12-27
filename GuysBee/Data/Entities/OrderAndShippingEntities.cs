@@ -44,6 +44,8 @@ public class OrderLine
     public int? ProductVariantId { get; set; }
     public int? WorkshopSessionId { get; set; }
     public WorkshopSession? WorkshopSession { get; set; }
+    public int? SponsorshipPlanId { get; set; }
+    public SponsorshipPlan? SponsorshipPlan { get; set; }
     public string Label { get; set; } = "";
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }

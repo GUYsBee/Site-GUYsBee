@@ -17,7 +17,7 @@
                 }
             </ul>
             <p class="gb-summary-total"><span>Articles</span><strong>@Model.ItemsTotal.ToString("0.00") €</strong></p>
-            <p class="gb-summary-note">Frais de livraison ajoutés selon le mode choisi.</p>
+            <p class="gb-summary-note">@(Model.HasPhysicalItems ? "Frais de livraison ajoutés selon le mode choisi." : "Aucun frais de livraison.")</p>
         </aside>
 
         <form method="post" class="gb-form" novalidate>
@@ -96,9 +96,17 @@
                 }
             </fieldset>
             }
+            else if (Model.HasWorkshopItems && Model.HasSponsorshipItems)
+            {
+                <p class="gb-shop-notice">Aucune livraison : vos réservations et parrainages seront rattachés à cette adresse e-mail et confirmés après paiement.</p>
+            }
             else if (Model.HasWorkshopItems)
             {
                 <p class="gb-shop-notice">Aucune livraison : votre réservation sera rattachée à cette adresse e-mail et confirmée après paiement.</p>
+            }
+            else if (Model.HasSponsorshipItems)
+            {
+                <p class="gb-shop-notice">Aucune livraison : votre parrainage sera rattaché à cette adresse e-mail et confirmé après paiement.</p>
             }
 
             <div class="gb-field"><label asp-for="Input.Note">Un message pour l'apiculteur (facultatif)</label><textarea asp-for="Input.Note" class="gb-input" rows="3"></textarea></div>

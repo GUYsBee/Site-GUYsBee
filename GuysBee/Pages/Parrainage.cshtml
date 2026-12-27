@@ -16,7 +16,7 @@
 <div class="gb-sponsorship">
     <section class="gb-sponsorship-hero" aria-labelledby="sponsorship-title">
         <div class="gb-container">
-            <p class="gb-sponsorship-eyebrow">@(english ? "A living link with the hive" : "Un lien vivant avec la ruche")</p>
+            <p class="gb-sponsorship-eyebrow gb-experience-kicker"><partial name="_HomeIcon" model="@("bee")" /> @(english ? "A living link with the hive" : "Un lien vivant avec la ruche")</p>
             <h1 id="sponsorship-title">@(english ? "Adopt a hive, follow its season" : "Parrainez une ruche, suivez sa saison")</h1>
             <p class="gb-sponsorship-lead">@(english ? "Take part in the life of the apiary and receive stories, photos and rewards shaped by the chosen offer." : "Partagez la vie du rucher et recevez des nouvelles, des photos et des contreparties choisies selon votre formule.")</p>
             <a class="gb-btn" href="#offres">@(english ? "Discover the plans" : "Découvrir les formules")</a>
@@ -48,7 +48,7 @@
                         <div class="gb-sponsorship-body">
                             <h3>@name</h3>
                             <p class="gb-sponsorship-subtitle">@SiteText.Pick(plan.Subtitle, plan.SubtitleEn)</p>
-                            <p>@Html.Raw(SiteText.Pick(plan.Description, plan.DescriptionEn))</p>
+                            <div class="gb-sponsorship-description">@Html.Raw(SiteText.Pick(plan.Description, plan.DescriptionEn))</div>
                             <p class="gb-sponsorship-price"><strong>@plan.MonthlyPrice.ToString("0.00") €</strong> / @(english ? "month" : "mois")</p>
                             @if (plan.YearlyPrice.HasValue)
                             {
@@ -60,7 +60,26 @@
                                     <li>@benefit</li>
                                 }
                             </ul>
-                            <a class="gb-btn" href="/Contact?subject=@Uri.EscapeDataString((english ? "Sponsorship enquiry — " : "Parrainage — ") + name)">@(english ? "Talk about this plan" : "Parler de cette formule")</a>
+                            <div class="gb-sponsorship-actions">
+                                @if (Model.OnlinePaymentEnabled && plan.IsOnlineEnabled)
+                                {
+                                    <form method="post" asp-page="/Panier" asp-page-handler="AddSponsorship" class="gb-sponsorship-purchase">
+                                        <input type="hidden" name="planId" value="@plan.Id" />
+                                        <div class="gb-sponsorship-period">
+                                            <label for="period-@plan.Id">@(english ? "Payment period" : "Période réglée")</label>
+                                            <select id="period-@plan.Id" name="annual">
+                                                <option value="false">@(english ? $"1 month — {plan.MonthlyPrice:0.00} €" : $"1 mois — {plan.MonthlyPrice:0.00} €")</option>
+                                                @if (plan.YearlyPrice is { } yearly)
+                                                {
+                                                    <option value="true">@(english ? $"1 year — {yearly:0.00} €" : $"1 an — {yearly:0.00} €")</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <button class="gb-btn" type="submit">@(english ? "Add to cart" : "Ajouter au panier")</button>
+                                    </form>
+                                }
+                                <a class="gb-sponsorship-contact" href="/Contact?subject=@Uri.EscapeDataString((english ? "Sponsorship enquiry — " : "Parrainage — ") + name)">@(english ? "Ask a question about this plan" : "Une question sur cette formule ?")</a>
+                            </div>
                         </div>
                     </article>
                 }

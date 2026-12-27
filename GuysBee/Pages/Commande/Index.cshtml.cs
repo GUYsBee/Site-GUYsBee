@@ -36,8 +36,9 @@ public class IndexModel : PageModel
     public IReadOnlyList<ShippingQuote> Quotes { get; private set; } = Array.Empty<ShippingQuote>();
     public Dictionary<int, ShippingKind> Kinds { get; private set; } = new();
     public decimal ItemsTotal => Items.Sum(i => i.LineTotal);
-    public bool HasPhysicalItems => Items.Any(i => !i.IsWorkshop);
+    public bool HasPhysicalItems => Items.Any(i => i.IsPhysical);
     public bool HasWorkshopItems => Items.Any(i => i.IsWorkshop);
+    public bool HasSponsorshipItems => Items.Any(i => i.IsSponsorship);
     public bool IsSignedIn => User.Identity?.IsAuthenticated == true;
 
     public class InputModel
@@ -167,8 +168,12 @@ public class IndexModel : PageModel
             ModelState.AddModelError("Input.BillingName", "Merci de compléter l'adresse de facturation.");
         if (!ModelState.IsValid) return Page();
 
-        var ids = Items.Where(i => !i.IsWorkshop).Select(i => i.VariantId).ToList();
+        var ids = Items.Where(i => i.IsPhysical).Select(i => i.VariantId).ToList();
         var variants = await _db.ProductVariants.Where(v => ids.Contains(v.Id)).ToDictionaryAsync(v => v.Id);
+        var sponsorshipIds = Items.Where(i => i.IsSponsorship).Select(i => i.SponsorshipPlanId!.Value).ToList();
+        var sponsorshipPlans = await _db.SponsorshipPlans
+            .Where(p => sponsorshipIds.Contains(p.Id) && p.IsVisible && p.IsOnlineEnabled)
+            .ToDictionaryAsync(p => p.Id);
         var order = new Order
         {
             Number = await NewNumberAsync(),
@@ -185,7 +190,7 @@ public class IndexModel : PageModel
             BillingPostalCode = Input.BillingSameAsDelivery ? Input.PostalCode.Trim() : Input.BillingPostalCode!.Trim(),
             BillingCity = Input.BillingSameAsDelivery ? Input.City.Trim() : Input.BillingCity!.Trim(),
             ShippingMethodId = quote?.MethodId,
-            ShippingMethodLabel = quote?.MethodName ?? "Sans livraison — animation",
+            ShippingMethodLabel = quote?.MethodName ?? "Sans livraison",
             RelayPointLabel = quote is not null && Kinds[quote.MethodId] == ShippingKind.Relay ? $"{Input.RelayName!.Trim()} - {Input.RelayAddress!.Trim()}" : null,
             CustomerNote = Input.Note?.Trim(),
             ItemsTotal = ItemsTotal,
@@ -196,8 +201,9 @@ public class IndexModel : PageModel
         {
             var line = new OrderLine
             {
-                ProductVariantId = i.IsWorkshop ? null : i.VariantId,
+                ProductVariantId = i.IsPhysical ? i.VariantId : null,
                 WorkshopSessionId = i.WorkshopSessionId,
+                SponsorshipPlanId = i.SponsorshipPlanId,
                 Label = i.Label,
                 UnitPrice = i.UnitPrice,
                 Quantity = i.Quantity,
@@ -231,6 +237,23 @@ public class IndexModel : PageModel
                     Quantity = i.Quantity,
                     Status = WorkshopBookingStatus.Pending
                 });
+                continue;
+            }
+
+            if (i.IsSponsorship)
+            {
+                if (!sponsorshipPlans.TryGetValue(i.SponsorshipPlanId!.Value, out var plan))
+                {
+                    ModelState.AddModelError("", "Une formule de parrainage n’est plus disponible : merci de vérifier votre panier.");
+                    return Page();
+                }
+                var expectedPrice = i.IsAnnualSponsorship ? plan.YearlyPrice : plan.MonthlyPrice;
+                if (expectedPrice != i.UnitPrice)
+                {
+                    ModelState.AddModelError("", "Le tarif d’une formule de parrainage a changé : merci de vérifier votre panier.");
+                    return Page();
+                }
+                order.Lines.Add(line);
                 continue;
             }
 

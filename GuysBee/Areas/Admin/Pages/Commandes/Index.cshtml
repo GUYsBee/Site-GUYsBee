@@ -41,9 +41,12 @@
             <ul>
                 @foreach (var l in o.Lines) { <li>@l.Quantity × @l.Label (@l.UnitPrice.ToString("0.00") €)</li> }
             </ul>
-            <p class="mb-1"><strong>@SiteText.Pick("Livraison :", "Delivery:")</strong> @o.ShippingMethodLabel (@o.ShippingCost.ToString("0.00") €)</p>
-            @if (!string.IsNullOrWhiteSpace(o.RelayPointLabel)) { <p class="mb-1"><strong>@SiteText.Pick("Point relais :", "Collection point:")</strong> @o.RelayPointLabel</p> }
-            <p class="mb-1"><strong>@SiteText.Pick("Adresse :", "Address:")</strong> @o.AddressLine, @o.PostalCode @o.City</p>
+            @if (o.Lines.Any(l => l.ProductVariantId.HasValue))
+            {
+                <p class="mb-1"><strong>@SiteText.Pick("Livraison :", "Delivery:")</strong> @o.ShippingMethodLabel (@o.ShippingCost.ToString("0.00") €)</p>
+                @if (!string.IsNullOrWhiteSpace(o.RelayPointLabel)) { <p class="mb-1"><strong>@SiteText.Pick("Point relais :", "Collection point:")</strong> @o.RelayPointLabel</p> }
+                <p class="mb-1"><strong>@SiteText.Pick("Adresse :", "Address:")</strong> @o.AddressLine, @o.PostalCode @o.City</p>
+            }
             <p class="mb-1"><strong>@SiteText.Pick("Facturation :", "Billing:")</strong> @o.BillingName, @o.BillingAddressLine, @o.BillingPostalCode @o.BillingCity</p>
             @if (!string.IsNullOrWhiteSpace(o.CustomerNote)) { <p class="mb-1"><strong>@SiteText.Pick("Message :", "Message:")</strong> @o.CustomerNote</p> }
             </div>

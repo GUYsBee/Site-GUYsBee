@@ -7,13 +7,16 @@ document.addEventListener('DOMContentLoaded', function () {
     var nav = document.getElementById('gb-nav');
     if (!toggle || !nav) { return; }
 
+    nav.classList.remove('gb-nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+
     nav.querySelectorAll('.gb-menu-item-parent').forEach(function (item) {
         var link = item.querySelector('.gb-menu-link');
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'gb-sub-toggle';
-        item.classList.add('gb-sub-open');
-        btn.setAttribute('aria-expanded', 'true');
+        item.classList.remove('gb-sub-open');
+        btn.setAttribute('aria-expanded', 'false');
         btn.setAttribute('aria-label', publicText('Afficher ou masquer le sous-menu ', 'Toggle submenu: ') + link.textContent.trim());
         btn.addEventListener('click', function () {
             var open = item.classList.toggle('gb-sub-open');

@@ -21,6 +21,7 @@
             <img class="gb-presta-hero-media" src="@MediaUrls.Src(hero, 1200)" srcset="@MediaUrls.SrcSet(hero)" sizes="100vw" alt="" loading="eager" />
         }
         <div class="gb-container gb-presta-hero-inner">
+            <p class="gb-presta-kicker gb-experience-kicker"><partial name="_HomeIcon" model="@("bee")" /> @SiteText.Pick("Du rucher à vos moments précieux", "From the apiary to your special moments")</p>
             <h1 id="presta-title" class="gb-presta-title">@title</h1>
             @if (!string.IsNullOrWhiteSpace(description))
             {

@@ -94,5 +94,6 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
         b.Entity<Post>().HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<Order>().HasOne(x => x.ShippingMethod).WithMany().HasForeignKey(x => x.ShippingMethodId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<OrderLine>().HasOne(x => x.WorkshopSession).WithMany().HasForeignKey(x => x.WorkshopSessionId).OnDelete(DeleteBehavior.SetNull);
+        b.Entity<OrderLine>().HasOne(x => x.SponsorshipPlan).WithMany().HasForeignKey(x => x.SponsorshipPlanId).OnDelete(DeleteBehavior.SetNull);
     }
 }
