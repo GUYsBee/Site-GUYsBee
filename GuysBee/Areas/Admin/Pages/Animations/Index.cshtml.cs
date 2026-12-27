@@ -22,12 +22,33 @@ public class IndexModel : PageModel
 
     public List<Workshop> Workshops { get; private set; } = new();
     public List<WorkshopSession> Upcoming { get; private set; } = new();
+    public ExperienceBanner Banner { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
+        Banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Animations);
         Workshops = await _db.Workshops.AsNoTracking().Include(w => w.Media).OrderBy(w => w.SortOrder).ToListAsync();
         Upcoming = await _db.WorkshopSessions.AsNoTracking().Include(s => s.Workshop).Include(s => s.Bookings)
             .Where(s => s.StartsAt >= DateTime.Today.AddDays(-1)).OrderBy(s => s.StartsAt).ToListAsync();
+    }
+
+    public async Task<IActionResult> OnPostSaveBannerAsync(ExperienceBanner banner)
+    {
+        if (string.IsNullOrWhiteSpace(banner.Title))
+        {
+            TempData["Error"] = SiteText.Pick("Le grand titre du bandeau est obligatoire.", "The banner title is required.");
+            return RedirectToPage();
+        }
+        if (!string.IsNullOrWhiteSpace(banner.ButtonUrl) && !TextTools.IsSafeUrl(banner.ButtonUrl))
+        {
+            TempData["Error"] = SiteText.Pick("Le lien du bouton n'est pas valide.", "The button link is not valid.");
+            return RedirectToPage();
+        }
+
+        banner.ButtonUrl = string.IsNullOrWhiteSpace(banner.ButtonUrl) ? "" : TextTools.LocalPath(banner.ButtonUrl);
+        await ExperienceBanners.SaveAsync(_db, ExperienceBanners.Animations, banner);
+        TempData["Message"] = SiteText.Pick("Bandeau des animations enregistré.", "Workshop banner saved.");
+        return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostSaveWorkshopAsync(int id, string name, string? nameEn, string? description,

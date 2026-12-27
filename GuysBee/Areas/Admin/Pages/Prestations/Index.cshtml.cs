@@ -25,22 +25,31 @@ public class IndexModel : PageModel
     public ContentPage? PageData { get; private set; }
     public string IntroText { get; private set; } = "";
     public List<Prestation> Items { get; private set; } = new();
+    public ExperienceBanner Banner { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
+        Banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Prestations);
         PageData = await _db.ContentPages.AsNoTracking().Include(p => p.HeroMedia).FirstOrDefaultAsync(p => p.Key == "prestations");
         IntroText = PageData?.BodyHtml ?? string.Empty;
         Items = await _db.Prestations.AsNoTracking().Include(p => p.Media).OrderBy(p => p.SortOrder).ThenBy(p => p.Id).ToListAsync();
     }
 
     public async Task<IActionResult> OnPostSavePageAsync(string title, string? lead, string? intro,
-        string? titleEn, string? leadEn, string? introEn, bool isPublished, IFormFile? heroPhoto, bool removeHero)
+        string? titleEn, string? leadEn, string? introEn, bool isPublished, IFormFile? heroPhoto, bool removeHero,
+        string? bannerKicker, string? bannerKickerEn, string? bannerButtonLabel, string? bannerButtonLabelEn, string? bannerButtonUrl)
     {
         var page = await _db.ContentPages.FirstOrDefaultAsync(p => p.Key == "prestations");
         if (page is null) return NotFound();
         if (string.IsNullOrWhiteSpace(title))
         {
             TempData["Error"] = SiteText.Pick("Le titre de la page est obligatoire.", "Enter a page title.");
+            return RedirectToPage();
+        }
+        if (!string.IsNullOrWhiteSpace(bannerButtonLabel)
+            && (string.IsNullOrWhiteSpace(bannerButtonUrl) || !TextTools.IsSafeUrl(bannerButtonUrl)))
+        {
+            TempData["Error"] = SiteText.Pick("Indiquez un lien de bouton valide vers une page du site ou une adresse https://.", "Enter a valid website button link or an https:// address.");
             return RedirectToPage();
         }
         page.Title = title.Trim();
@@ -53,7 +62,13 @@ public class IndexModel : PageModel
         page.UpdatedUtc = DateTime.UtcNow;
         if (removeHero) page.HeroMediaId = null;
         if (!await TryAttachPhotoAsync(heroPhoto, id => page.HeroMediaId = id)) return RedirectToPage();
-        await _db.SaveChangesAsync();
+        var banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Prestations);
+        banner.Kicker = bannerKicker?.Trim() ?? "";
+        banner.KickerEn = bannerKickerEn?.Trim() ?? "";
+        banner.ButtonLabel = bannerButtonLabel?.Trim() ?? "";
+        banner.ButtonLabelEn = bannerButtonLabelEn?.Trim() ?? "";
+        banner.ButtonUrl = string.IsNullOrWhiteSpace(bannerButtonUrl) ? "" : TextTools.LocalPath(bannerButtonUrl);
+        await ExperienceBanners.SaveAsync(_db, ExperienceBanners.Prestations, banner);
         TempData["Message"] = SiteText.Pick("Présentation de la page enregistrée.", "Page introduction saved.");
         return RedirectToPage();
     }

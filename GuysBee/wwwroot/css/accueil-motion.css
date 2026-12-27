@@ -52,7 +52,6 @@ body.theme-modern .gb-home-public .gb-hero-meta {
     z-index: 4;
 }
 
-body.theme-modern .gb-home-public .gb-hero-toggle,
 body.theme-modern .gb-home-public .gb-hero-count {
     margin: 0;
     border-radius: 999px;
@@ -60,22 +59,6 @@ body.theme-modern .gb-home-public .gb-hero-count {
     color: #fff;
     border: 1px solid rgba(255, 255, 255, .45);
     backdrop-filter: blur(6px);
-}
-
-body.theme-modern .gb-home-public .gb-hero-toggle {
-    min-height: 2rem;
-    padding: .28rem .85rem;
-    font: inherit;
-    font-size: .85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color .2s ease, transform .2s ease;
-}
-
-body.theme-modern .gb-home-public .gb-hero-toggle:hover,
-body.theme-modern .gb-home-public .gb-hero-toggle:focus-visible {
-    background: rgba(22, 16, 10, .62);
-    transform: translateY(-1px);
 }
 
 body.theme-modern .gb-home-public .gb-hero-count {
@@ -109,10 +92,13 @@ body.theme-modern .gb-home-public .gb-hero-progress-bar {
 body.theme-modern .gb-home-public .gb-hero-nav {
     position: absolute;
     inset: auto 1.1rem 1.1rem;
-    display: flex;
     justify-content: space-between;
     pointer-events: none;
     z-index: 3;
+}
+
+body.theme-modern .gb-home-public .gb-hero-nav:not([hidden]) {
+    display: flex;
 }
 
 body.theme-modern .gb-home-public .gb-hero-nav-btn {
@@ -121,7 +107,7 @@ body.theme-modern .gb-home-public .gb-hero-nav-btn {
     height: 3rem;
     border: 1px solid rgba(255, 255, 255, .62);
     border-radius: 50%;
-    background: rgba(43, 33, 24, .38);
+    background: var(--gb-brown);
     color: #fff;
     display: grid;
     place-items: center;
@@ -134,7 +120,7 @@ body.theme-modern .gb-home-public .gb-hero-nav-btn {
 body.theme-modern .gb-home-public .gb-hero-nav-btn:hover,
 body.theme-modern .gb-home-public .gb-hero-nav-btn:focus-visible {
     transform: translateY(-2px);
-    background: rgba(43, 33, 24, .62);
+    background: var(--gb-brown);
     border-color: #fff;
 }
 
@@ -344,7 +330,6 @@ body.theme-modern .gb-home-public .gb-btn {
         gap: .4rem;
     }
 
-    body.theme-modern .gb-home-public .gb-hero-toggle,
     body.theme-modern .gb-home-public .gb-hero-count {
         font-size: .76rem;
     }

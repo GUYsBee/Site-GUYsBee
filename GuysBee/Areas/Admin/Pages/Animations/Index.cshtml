@@ -10,6 +10,8 @@
     <a class="btn btn-outline-dark" href="/Animations" target="_blank" rel="noopener">@SiteText.Pick("Voir la page", "View page")</a>
 </header>
 
+<partial name="_ExperienceBannerForm" model="Model.Banner" />
+
 <section class="gb-admin-card mb-4">
     <div class="gb-admin-record-head justify-content-between"><h2 class="h4 mb-0">@SiteText.Pick("Les animations", "Workshops")</h2><form method="post" asp-page-handler="AddWorkshop"><button class="btn btn-warning" type="submit">@SiteText.Pick("+ Ajouter une animation", "+ Add a workshop")</button></form></div>
     @if (Model.Workshops.Count == 0)

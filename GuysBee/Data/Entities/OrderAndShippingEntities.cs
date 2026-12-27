@@ -52,7 +52,12 @@ public class OrderLine
     public int WeightGrams { get; set; }
 }
 
-public enum ShippingKind { Pickup = 0, Parcel = 1, LocalRound = 2, Relay = 3 }
+public enum ShippingKind
+{
+    Pickup = 0, Parcel = 1, LocalRound = 2, Relay = 3,
+    MondialRelay = 4, ChronopostRelay = 5, ColissimoRelay = 6, Shop2Shop = 7, RelaisColis = 8,
+    MondialRelayDirect = 9, ChronopostRelayDirect = 10, ColissimoRelayDirect = 11, Shop2ShopDirect = 12
+}
 
 public class ShippingMethod
 {

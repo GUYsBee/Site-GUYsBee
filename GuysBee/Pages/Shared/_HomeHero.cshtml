@@ -38,14 +38,6 @@
         {
             <section class="gb-hero gb-hero-premium" aria-label="@(en ? "Photos of the farm" : "Photos de l'exploitation")"
                      data-gb-hero aria-roledescription="@(photos.Count > 1 ? en ? "carousel" : "carrousel" : null)">
-                @if (photos.Count > 1)
-                {
-                    <button type="button" class="gb-hero-toggle" data-gb-hero-toggle hidden
-                            data-pause="@(en ? "Pause slideshow" : "Mettre le diaporama en pause")"
-                            data-play="@(en ? "Play slideshow" : "Lancer le diaporama")">
-                        @(en ? "Pause slideshow" : "Mettre le diaporama en pause")
-                    </button>
-                }
                 @for (var i = 0; i < photos.Count; i++)
                 {
                     var hero = photos[i];
@@ -53,6 +45,18 @@
                          src="@MediaUrls.Src(hero, 1200)" srcset="@MediaUrls.SrcSet(hero)" sizes="(min-width: 861px) 67vw, 100vw"
                          alt="@MediaUrls.Alt(hero)" aria-hidden="@(i == 0 ? "false" : "true")"
                          loading="@(i == 0 ? "eager" : "lazy")" fetchpriority="@(i == 0 ? "high" : null)" />
+                }
+                @if (photos.Count > 1)
+                {
+                    <div class="gb-hero-nav" data-gb-hero-nav hidden>
+                        <button type="button" class="gb-hero-nav-btn" data-gb-hero-prev aria-label="@(en ? "Previous photo" : "Photo précédente")">
+                            <span aria-hidden="true">&#8249;</span>
+                        </button>
+                        <button type="button" class="gb-hero-nav-btn" data-gb-hero-next aria-label="@(en ? "Next photo" : "Photo suivante")">
+                            <span aria-hidden="true">&#8250;</span>
+                        </button>
+                        <span class="visually-hidden" data-gb-hero-status role="status"></span>
+                    </div>
                 }
             </section>
         }

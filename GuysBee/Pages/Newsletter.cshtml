@@ -19,14 +19,5 @@
             <p>@text</p>
             <partial name="_NewsletterForm" model="Model.Config" />
         }
-
-        <h2 id="desinscription">@SiteText.Pick("Se désinscrire", "Unsubscribe")</h2>
-        <form method="post" asp-page-handler="Unsubscribe" class="gb-newsletter-form" data-gb-noajax>
-            <label for="gb-unsubscribe-email">@SiteText.Pick("Adresse à retirer", "Address to remove")</label>
-            <div class="gb-newsletter-row">
-                <input id="gb-unsubscribe-email" name="email" type="email" required maxlength="200" autocomplete="email" />
-                <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Me désinscrire", "Unsubscribe me")</button>
-            </div>
-        </form>
     </div>
 </section>

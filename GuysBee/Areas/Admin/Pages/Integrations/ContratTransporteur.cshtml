@@ -1,0 +1,58 @@
+@page
+@using GuysBee.Services
+@using GuysBee.Services.Shipping
+@model GuysBee.Areas.Admin.Pages.Integrations.ContratTransporteurModel
+@{
+    ViewData["Title"] = Model.OfferName;
+    var mondial = Model.Carrier == DirectRelayCarrier.MondialRelay;
+    var chrono = Model.Carrier == DirectRelayCarrier.Chronopost;
+    var colissimo = Model.Carrier == DirectRelayCarrier.Colissimo;
+    var secretLabel = mondial ? SiteText.Pick("Clé privée du Web Service", "Web Service private key")
+        : chrono ? SiteText.Pick("Mot de passe Web Services", "Web Services password")
+        : SiteText.Pick("Clé API Colissimo", "Colissimo API key");
+}
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <p>@SiteText.Pick("Utilisez les accès délivrés par le transporteur pour ce contrat, pas vos clés Boxtal.", "Use the credentials issued by the carrier for this contract, not your Boxtal keys.")</p>
+</header>
+<div class="gb-admin-card gb-ux-stack">
+    <form method="post" asp-route-offre="@Model.Kind" class="gb-ux-stack">
+        @if (!colissimo)
+        {
+            <div>
+                <label class="form-label" for="gb-carrier-account">@(mondial ? SiteText.Pick("Code enseigne Mondial Relay", "Mondial Relay brand code") : SiteText.Pick("Numéro de compte Chronopost", "Chronopost account number"))</label>
+                <input class="form-control" id="gb-carrier-account" name="account" value="@Model.Account" maxlength="256" required />
+            </div>
+        }
+        <div>
+            <label class="form-label" for="gb-carrier-secret">@secretLabel</label>
+            <input class="form-control" id="gb-carrier-secret" name="secret" type="password" autocomplete="new-password" maxlength="256"
+                   placeholder="@(Model.Configured ? SiteText.Pick("Enregistré : laissez vide pour conserver", "Saved: leave blank to keep") : null)" required="@(!Model.Configured)" />
+        </div>
+        @if (chrono)
+        {
+            <div>
+                <label class="form-label" for="gb-carrier-product">@SiteText.Pick("Code produit pour cette offre", "Product code for this offer")</label>
+                <input class="form-control" id="gb-carrier-product" name="productCode" value="@Model.ProductCode" maxlength="256" required />
+                <p class="gb-admin-help">@SiteText.Pick("Demandez à Chronopost le code Web Services de l’offre activée sur votre compte. Le contrat doit autoriser la recherche de relais pour cette offre.", "Ask Chronopost for the Web Services product code enabled on your account. The contract must allow collection point lookup for this offer.")</p>
+            </div>
+            <div><label class="form-label" for="gb-carrier-service">@SiteText.Pick("Code service (si fourni)", "Service code (if supplied)")</label><input class="form-control" id="gb-carrier-service" name="serviceCode" value="@Model.ServiceCode" maxlength="256" /></div>
+        }
+        <div><button class="btn btn-warning" type="submit">@SiteText.Pick("Enregistrer le contrat", "Save contract")</button></div>
+    </form>
+    @if (Model.Configured)
+    {
+        <form method="post" asp-page-handler="Test" asp-route-offre="@Model.Kind" class="gb-ux-stack">
+            <div><label class="form-label" for="gb-carrier-postal">@SiteText.Pick("Code postal de test", "Test postcode")</label><input class="form-control" id="gb-carrier-postal" name="codePostal" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required /></div>
+            @if (!mondial)
+            {
+                <div><label class="form-label" for="gb-carrier-city">@SiteText.Pick("Ville de test", "Test city")</label><input class="form-control" id="gb-carrier-city" name="city" maxlength="256" required /></div>
+            }
+            <div><button class="btn btn-outline-secondary" type="submit">@SiteText.Pick("Tester la recherche de points relais", "Test the collection point search")</button></div>
+        </form>
+        <form method="post" asp-page-handler="Clear" asp-route-offre="@Model.Kind">
+            <button class="btn btn-outline-danger" type="submit" data-gb-confirm="@SiteText.Pick("Retirer les accès et masquer l’offre aux clients ?", "Remove the credentials and hide this offer from customers?")">@SiteText.Pick("Retirer les accès", "Remove credentials")</button>
+        </form>
+    }
+    <p><a asp-page="/Boutique/Index">@SiteText.Pick("Régler les tarifs, les délais et l’activation", "Set prices, lead times and availability")</a></p>
+</div>

@@ -46,9 +46,13 @@
                 var typed = Model.Methods.FirstOrDefault(x => x.Id == m.Id);
                 var freeId = $"m-free-{m.Id}";
                 var prepId = $"m-prep-{m.Id}";
+                var daysId = $"m-days-{m.Id}";
+                var hasRelaySearch = GuysBee.Services.Shipping.RelayOffer.All.TryGetValue(m.Kind, out var relayOffer);
+                var carrierTab = m.Kind == ShippingKind.RelaisColis ? "relais-colis" : "boxtal";
                 var hasError = Model.Invalid.Contains(freeId) || Model.Invalid.Contains(prepId)
+                    || Model.Invalid.Contains(daysId) || Model.Invalid.Contains($"m-active-{m.Id}")
                     || m.Zones.Any(z => Model.Invalid.Contains($"z-{z.Id}") || z.Rates.Any(r => Model.Invalid.Contains($"r-{r.Id}")));
-                <details class="gb-admin-module" id="gb-delivery-@m.Id" open="@(hasError ? "open" : null)">
+                <details class="gb-admin-module" id="gb-delivery-@m.Id" open="@(hasError || Model.OpenMethodId == m.Id ? "open" : null)">
                     <summary class="gb-boutique-summary">
                         <h3>@GuysBee.Areas.Admin.Pages.Boutique.IndexModel.KindLabel(m.Kind)</h3>
                         <span class="gb-admin-chip @(m.IsActive ? "gb-ux-chip-on" : "gb-ux-chip-off")">@(m.IsActive ? SiteText.Pick("Actif", "Active") : SiteText.Pick("Inactif", "Inactive"))</span>
@@ -70,6 +74,21 @@
                             <div class="col-sm-6"><label class="form-label" for="@freeId">@SiteText.Pick("Livraison offerte à partir de (€)", "Free delivery from (€)")</label><input class="form-control @(Model.Invalid.Contains(freeId) ? "is-invalid" : "")" aria-invalid="@(Model.Invalid.Contains(freeId) ? "true" : null)" id="@freeId" inputmode="decimal" name="Methods[@i].FreeAboveAmount" value="@(typed is null ? m.FreeAboveAmount?.ToString("0.00") : typed.FreeAboveAmount)" /></div>
                             <div class="col-sm-6"><label class="form-label" for="@prepId">@SiteText.Pick("Jours de préparation", "Preparation time (days)")</label><input class="form-control @(Model.Invalid.Contains(prepId) ? "is-invalid" : "")" aria-invalid="@(Model.Invalid.Contains(prepId) ? "true" : null)" id="@prepId" inputmode="numeric" name="Methods[@i].PreparationDays" value="@(typed is null ? m.PreparationDays.ToString() : typed.PreparationDays)" /></div>
                         </div>
+                        @if (hasRelaySearch)
+                        {
+                            @if (relayOffer?.DirectCarrier is not null)
+                            {
+                                <p class="gb-admin-help"><a asp-page="/Integrations/ContratTransporteur" asp-route-offre="@m.Kind">@SiteText.Pick("Configurer ou tester le contrat direct", "Set up or test the direct contract")</a></p>
+                            }
+                            else
+                            {
+                                <p class="gb-admin-help"><a asp-page="/Integrations/Index" asp-route-onglet="@carrierTab" asp-route-offre="@m.Kind" asp-fragment="@carrierTab">@SiteText.Pick("Configurer ou tester la connexion au transporteur", "Set up or test the carrier connection")</a></p>
+                            }
+                            <div class="row g-2">
+                                <div class="col-sm-6"><label class="form-label" for="@daysId">@SiteText.Pick("Délai minimum (jours)", "Minimum delivery time (days)")</label><input class="form-control @(Model.Invalid.Contains(daysId) ? "is-invalid" : "")" id="@daysId" inputmode="numeric" name="Methods[@i].DeliveryMinDays" value="@(typed is null ? m.DeliveryMinDays?.ToString() : typed.DeliveryMinDays)" /></div>
+                                <div class="col-sm-6"><label class="form-label" for="@daysId-max">@SiteText.Pick("Délai maximum (jours)", "Maximum delivery time (days)")</label><input class="form-control @(Model.Invalid.Contains(daysId) ? "is-invalid" : "")" id="@daysId-max" inputmode="numeric" name="Methods[@i].DeliveryMaxDays" value="@(typed is null ? m.DeliveryMaxDays?.ToString() : typed.DeliveryMaxDays)" /></div>
+                            </div>
+                        }
                         @foreach (var z in m.Zones)
                         {
                             <div>
@@ -98,3 +117,27 @@
         <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
     </div>
 </form>
+<div class="gb-admin-card">
+    <h2 class="h5">@SiteText.Pick("Ajouter une livraison en point relais", "Add collection point delivery")</h2>
+    @if (!Model.BoxtalAvailable || !Model.RelaisColisAvailable)
+    {
+        <p class="gb-admin-help">@SiteText.Pick("Vous pouvez préparer les tarifs dès maintenant. Avant l’activation, renseignez les accès du transporteur ci-dessous.", "You can set prices now. Before activation, set up the carrier credentials below.")</p>
+    }
+    <ul>
+        <li><a asp-page="/Integrations/Index" asp-route-onglet="boxtal" asp-fragment="boxtal">Boxtal</a> — @(Model.BoxtalAvailable ? SiteText.Pick("accès renseignés", "credentials set") : SiteText.Pick("à configurer pour la boutique", "shop setup needed"))</li>
+        <li><a asp-page="/Integrations/Index" asp-route-onglet="relais-colis" asp-fragment="relais-colis">Relais Colis</a> — @(Model.RelaisColisAvailable ? SiteText.Pick("accès renseignés", "credentials set") : SiteText.Pick("à configurer", "setup needed"))</li>
+    </ul>
+    @if (Model.AvailableRelayOffers.Any())
+    {
+        <form method="post" asp-page-handler="AddRelay">
+            <label class="form-label" for="gb-relay-offer">@SiteText.Pick("Offre à ajouter", "Offer to add")</label>
+            <select class="form-select mb-2" id="gb-relay-offer" name="kind">
+                @foreach (var offer in Model.AvailableRelayOffers)
+                {
+                    <option value="@offer.Key">@(offer.Value.BoxtalCode is not null && offer.Key != ShippingKind.ColissimoRelay ? $"{offer.Value.Name} (Boxtal)" : offer.Value.Name)</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-outline-secondary">@SiteText.Pick("Ajouter le mode de livraison", "Add delivery method")</button>
+        </form>
+    }
+</div>

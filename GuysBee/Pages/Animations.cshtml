@@ -9,10 +9,23 @@
 <div class="gb-workshops">
     <section class="gb-workshops-hero">
         <div class="gb-container">
-            <p class="gb-workshops-kicker gb-experience-kicker"><partial name="_HomeIcon" model="@("bee")" /> @(english ? "Meet, discover, share" : "Rencontrer, découvrir, transmettre")</p>
-            <h1>@(english ? "Share a moment at the apiary" : "Vivez un moment au rucher")</h1>
-            <p class="gb-workshops-lead">@(english ? "Guided hive visits and group presentations to discover the bees, the beekeeper and life in the apiary." : "Visites guidées et présentations en groupe pour découvrir les abeilles, l'apiculteur et la vie du rucher.")</p>
-            <button class="gb-btn" type="button" data-gb-calendar-open>@(english ? "Open the calendar" : "Ouvrir le calendrier")</button>
+            <p class="gb-workshops-kicker gb-experience-kicker"><partial name="_HomeIcon" model="@("bee")" /> @SiteText.Pick(Model.Banner.Kicker, Model.Banner.KickerEn)</p>
+            <h1>@SiteText.Pick(Model.Banner.Title, Model.Banner.TitleEn)</h1>
+            @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.Banner.Lead, Model.Banner.LeadEn)))
+            {
+                <p class="gb-workshops-lead">@SiteText.Pick(Model.Banner.Lead, Model.Banner.LeadEn)</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.Banner.ButtonLabel, Model.Banner.ButtonLabelEn)))
+            {
+                @if (string.IsNullOrWhiteSpace(Model.Banner.ButtonUrl))
+                {
+                    <button class="gb-btn" type="button" data-gb-calendar-open>@SiteText.Pick(Model.Banner.ButtonLabel, Model.Banner.ButtonLabelEn)</button>
+                }
+                else
+                {
+                    <a class="gb-btn" href="@Model.Banner.ButtonUrl">@SiteText.Pick(Model.Banner.ButtonLabel, Model.Banner.ButtonLabelEn)</a>
+                }
+            }
         </div>
     </section>
 
@@ -44,6 +57,28 @@
                         </div>
                     </article>
                 }
+            </div>
+        </div>
+    </section>
+
+    <section class="gb-section gb-school-proposal">
+        <div class="gb-container">
+            <div class="gb-school-proposal-card">
+                <div>
+                    <p class="gb-workshops-kicker">@(english ? "A proposal for schools" : "Une proposition pour les classes")</p>
+                    <h2>@(english ? "Let your pupils discover the world of bees" : "Faites découvrir le monde des abeilles à votre classe")</h2>
+                    <p>@(english ? "A session can be tailored to the pupils' age, your teaching project and the size of the group." : "L’animation est adaptée au niveau des élèves, à votre projet pédagogique et à la taille du groupe.")</p>
+                    <ul class="gb-school-proposal-list">
+                        <li>@(english ? "The role of bees and life inside a colony" : "Le rôle des abeilles et la vie d’une colonie")</li>
+                        <li>@(english ? "A look at the beekeeper's equipment and work" : "Le matériel du rucher et le métier d’apiculteur")</li>
+                        <li>@(english ? "Observation, questions and an exchange with the beekeeper" : "Observation, questions et échanges avec l’apiculteur")</li>
+                    </ul>
+                </div>
+                <aside class="gb-school-proposal-contact">
+                    <strong>@(english ? "School groups" : "Groupes scolaires")</strong>
+                    <p>@(english ? "Tell us the class level, group size and preferred period." : "Indiquez-nous le niveau de la classe, l’effectif et la période souhaitée.")</p>
+                    <a class="gb-btn" href="/Contact?subject=@Uri.EscapeDataString(english ? "School workshop enquiry" : "Animation pour une classe")">@(english ? "Request a school workshop" : "Proposer une animation à ma classe")</a>
+                </aside>
             </div>
         </div>
     </section>

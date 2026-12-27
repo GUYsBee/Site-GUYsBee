@@ -1,4 +1,5 @@
 @page
+@using GuysBee.Data.Entities
 @using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Integrations.IndexModel
 @{
@@ -169,6 +170,105 @@
                     <input class="form-control @(Model.Invalid.Contains("co-ins") ? "is-invalid" : "")" aria-invalid="@(Model.Invalid.Contains("co-ins") ? "true" : null)" id="co-ins" inputmode="decimal" name="Colissimo.InsuranceAboveAmount" value="@Model.InsuranceText" />
                     <div class="gb-admin-help">@SiteText.Pick("Laissez vide pour ne jamais assurer.", "Leave blank to send without insurance.")</div>
                 </div>
+            </div>
+        </details>
+
+        @foreach (var isBoxtal in new[] { true, false })
+        {
+            var panel = isBoxtal ? "boxtal" : "relais-colis";
+            var title = isBoxtal ? "Boxtal" : "Relais Colis";
+            var configured = isBoxtal ? Model.BoxtalConfigured : Model.RelaisColisConfigured;
+            var savedInAdmin = isBoxtal ? Model.BoxtalSavedInAdmin : Model.RelaisColisSavedInAdmin;
+            var retained = configured && savedInAdmin ? SiteText.Pick("Enregistrée : laissez vide pour conserver", "Saved: leave blank to keep") : null;
+            <details class="gb-admin-module gb-ux-fold" id="gb-integration-@panel" name="gb-integrations" open="@(Model.OpenSection == panel ? "open" : null)">
+                <summary class="gb-boutique-summary">
+                    <h2 id="@(panel)-title">@title</h2>
+                    <span class="gb-admin-chip @(configured ? "gb-ux-chip-on" : "gb-ux-chip-warn")">
+                        @(configured ? SiteText.Pick("Accès renseignés", "Credentials set") : SiteText.Pick("À configurer", "Setup needed"))
+                    </span>
+                    @if (isBoxtal && Model.BoxtalSandbox)
+                    {
+                        <span class="gb-boutique-summary-detail">@SiteText.Pick("Mode test : non proposé aux clients en production.", "Test mode: not offered to customers in production.")</span>
+                    }
+                </summary>
+                <section class="gb-admin-module-content gb-ux-stack" id="@panel" aria-labelledby="@(panel)-title">
+                    @if (isBoxtal)
+                    {
+                        <p>@SiteText.Pick("La même paire de clés sert à Mondial Relay, Chronopost Relais 13, Chronopost Shop2Shop et Colissimo Point Retrait. Vérifiez chaque offre avec votre contrat Boxtal.", "One key pair covers Mondial Relay, Chronopost Relais 13, Chronopost Shop2Shop and Colissimo Point Retrait. Check each offer with your Boxtal contract.")</p>
+                        <p><a href="https://developer.boxtal.com/fr/fr/apiv3/guide/auth-api-v3">@SiteText.Pick("Comment créer les clés d’une application Boxtal API v3", "How to create Boxtal API v3 application keys")</a></p>
+                        <form method="post" asp-page-handler="SaveBoxtal" class="gb-ux-stack">
+                            <div>
+                                <label class="form-label" for="boxtal-mode">@SiteText.Pick("Mode Boxtal", "Boxtal mode")</label>
+                                <select class="form-select" id="boxtal-mode" name="useSandbox">
+                                    <option value="false" selected="@(!Model.BoxtalSandbox)">@SiteText.Pick("Réel", "Live")</option>
+                                    <option value="true" selected="@Model.BoxtalSandbox">@SiteText.Pick("Test (Sandbox)", "Test (Sandbox)")</option>
+                                </select>
+                                <div class="gb-admin-help">@SiteText.Pick("Les clés de test et les clés réelles sont différentes. Pour changer de mode, ressaisissez les deux clés.", "Test and live keys differ. Enter both keys again when switching mode.")</div>
+                            </div>
+                            <div><label class="form-label" for="boxtal-access">@SiteText.Pick("Clé d’accès (Access Key)", "Access key")</label><input class="form-control" id="boxtal-access" name="accessKey" type="password" autocomplete="new-password" maxlength="512" placeholder="@retained" /></div>
+                            <div><label class="form-label" for="boxtal-secret">@SiteText.Pick("Clé secrète (Secret Key)", "Secret key")</label><input class="form-control" id="boxtal-secret" name="secretKey" type="password" autocomplete="new-password" maxlength="512" placeholder="@retained" /></div>
+                            <div><button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer les accès Boxtal", "Save Boxtal credentials")</button></div>
+                        </form>
+                    }
+                    else
+                    {
+                        <p>@SiteText.Pick("Relais Colis ne passe pas par Boxtal. Demandez le code enseigne et la clé Live Mapping au service professionnel Relais Colis.", "Relais Colis is not connected through Boxtal. Ask Relais Colis business support for your store code and Live Mapping key.")</p>
+                        <p><a href="https://relaiscolis.com/offer">@SiteText.Pick("Accéder à l’espace professionnel Relais Colis", "Visit Relais Colis business services")</a></p>
+                        <form method="post" asp-page-handler="SaveRelaisColis" class="gb-ux-stack">
+                            <div><label class="form-label" for="relais-colis-store">@SiteText.Pick("Code enseigne", "Store code")</label><input class="form-control" id="relais-colis-store" name="storeCode" value="@Model.RelaisColisStoreCode" maxlength="512" required /></div>
+                            <div><label class="form-label" for="relais-colis-key">@SiteText.Pick("Clé Live Mapping", "Live Mapping key")</label><input class="form-control" id="relais-colis-key" name="mappingKey" type="password" autocomplete="new-password" maxlength="512" placeholder="@retained" /></div>
+                            <div><button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer les accès Relais Colis", "Save Relais Colis credentials")</button></div>
+                        </form>
+                    }
+                    @if (configured && !savedInAdmin)
+                    {
+                        <p class="gb-admin-help">@SiteText.Pick("Les accès fournis par l’hébergeur sont utilisés. Pour les remplacer ici, renseignez tous les champs.", "Credentials supplied by the host are in use. Fill in all fields to replace them here.")</p>
+                    }
+                    @if (configured)
+                    {
+                        <form method="post" asp-page-handler="TestRelay" class="gb-ux-stack">
+                            @if (isBoxtal)
+                            {
+                                <div>
+                                    <label class="form-label" for="boxtal-offer">@SiteText.Pick("Offre à tester", "Offer to test")</label>
+                                    <select class="form-select" id="boxtal-offer" name="offre">
+                                        @foreach (var offer in Model.BoxtalOffers)
+                                        {
+                                            <option value="@offer.Key" selected="@(Model.RelayTestOffer == offer.Key)">@offer.Value.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="offre" value="@ShippingKind.RelaisColis" />
+                            }
+                            <div><label class="form-label" for="@(panel)-postal">@SiteText.Pick("Code postal de test", "Test postcode")</label><input class="form-control" id="@(panel)-postal" name="codePostal" value="@Model.RelayTestPostalCode" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required /></div>
+                            <div><button type="submit" class="btn btn-outline-secondary">@SiteText.Pick("Tester la recherche de points relais", "Test the collection point search")</button></div>
+                        </form>
+                    }
+                    @if (savedInAdmin)
+                    {
+                        <form method="post" asp-page-handler="@(isBoxtal ? "ClearBoxtal" : "ClearRelaisColis")">
+                            <button type="submit" class="btn btn-outline-danger" data-gb-confirm="@SiteText.Pick("Retirer les accès saisis ici ? Les accès de l’hébergeur reprendront effet s’ils existent.", "Remove the credentials entered here? Hosting credentials will take over if present.")">@SiteText.Pick("Retirer les accès saisis ici", "Remove credentials entered here")</button>
+                        </form>
+                    }
+                    <p><a asp-page="/Boutique/Index">@SiteText.Pick("Régler les tarifs et activer les modes de livraison", "Set prices and enable delivery methods")</a></p>
+                </section>
+            </details>
+        }
+
+        <details class="gb-admin-module gb-ux-fold" id="gb-integration-direct" name="gb-integrations">
+            <summary class="gb-boutique-summary"><h2>@SiteText.Pick("Contrats transporteur directs", "Direct carrier contracts")</h2></summary>
+            <div class="gb-admin-module-content">
+                <p>@SiteText.Pick("Ces contrats fonctionnent sans Boxtal. Configurez et testez chaque offre séparément.", "These contracts work without Boxtal. Set up and test each offer separately.")</p>
+                <ul>
+                    @foreach (var offer in Model.DirectOffers)
+                    {
+                        <li><a asp-page="/Integrations/ContratTransporteur" asp-route-offre="@offer.Key">@offer.Value.Name</a></li>
+                    }
+                    <li><a asp-page="/Integrations/Index" asp-route-onglet="relais-colis" asp-fragment="relais-colis">Relais Colis</a></li>
+                </ul>
             </div>
         </details>
         <div class="d-flex flex-wrap gap-2">

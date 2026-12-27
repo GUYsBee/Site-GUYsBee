@@ -22,4 +22,37 @@ body.theme-modern .gb-session-remaining { color: #667b2d; font-weight: 800; }
 body.theme-modern .gb-session-card form { display: flex; gap: .5rem; align-items: end; }
 body.theme-modern .gb-session-card label { font-weight: 700; font-size: .82rem; }
 body.theme-modern .gb-session-card .gb-input { width: 4.5rem; padding: .65rem; }
+body.theme-modern .gb-school-proposal { padding-top: 0; }
+body.theme-modern .gb-school-proposal-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, .65fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid rgba(43, 33, 24, .12);
+    border-radius: 24px;
+    background: linear-gradient(135deg, #fff8dd, #fff);
+    box-shadow: var(--gb-shadow);
+}
+body.theme-modern .gb-school-proposal .gb-workshops-kicker {
+    margin: 0 0 .4rem;
+    color: #687b34;
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+}
+body.theme-modern .gb-school-proposal h2 { margin: 0 0 .75rem; font-size: clamp(1.65rem, 3vw, 2.35rem); }
+body.theme-modern .gb-school-proposal-list { display: grid; gap: .45rem; margin: 1rem 0 0; padding-left: 1.25rem; }
+body.theme-modern .gb-school-proposal-list li::marker { color: var(--gb-amber); }
+body.theme-modern .gb-school-proposal-contact {
+    padding: 1.35rem;
+    border-radius: 18px;
+    background: var(--gb-brown);
+    color: #fff;
+}
+body.theme-modern .gb-school-proposal-contact strong { color: var(--gb-sun); font-size: 1.15rem; }
+body.theme-modern .gb-school-proposal-contact p { margin: .5rem 0 1rem; }
+body.theme-modern .gb-school-proposal-contact .gb-btn { width: 100%; text-align: center; }
 @media (max-width: 760px) { body.theme-modern .gb-workshops-grid { grid-template-columns: 1fr; } body.theme-modern .gb-session-card { grid-template-columns: 1fr; } body.theme-modern .gb-session-card form { align-items: stretch; flex-wrap: wrap; } }
+@media (max-width: 900px) { body.theme-modern .gb-school-proposal-card { grid-template-columns: 1fr; } }

@@ -19,8 +19,9 @@ body.theme-modern .gb-header-inner,
 body.theme-modern .gb-home-public .gb-container:not(.gb-hero-inner) { width: var(--gb-showcase-width); }
 
 body.theme-modern .gb-header-inner { gap: .55rem 1rem; padding-block: .6rem; }
-body.theme-modern .gb-header .gb-logo { width: clamp(3.25rem, 5vw, 4.25rem); height: auto; aspect-ratio: 1; box-shadow: none; border-radius: 50%; }
-body.theme-modern .gb-header .gb-brand-name { font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
+body.theme-modern .gb-header .gb-brand { align-items: center; gap: .55rem; }
+body.theme-modern .gb-header .gb-logo { width: clamp(4.5rem, 6vw, 4.9rem); height: auto; aspect-ratio: 1; box-shadow: none; border-radius: 0; object-fit: contain; }
+body.theme-modern .gb-header .gb-brand-name { align-self: center; margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1.05; }
 body.theme-modern .gb-brand-name.gb-default-brand,
 body.theme-modern.gb-default-display .gb-main :is(.gb-hero-title, .gb-page-title, .gb-section-title) { font-family: "GB Maquette", var(--gb-font-text); }
 
@@ -255,13 +256,6 @@ body.theme-modern .gb-hero-landscape::after {
     background: linear-gradient(0deg, var(--gb-paper), transparent 16%);
 }
 body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-media { object-fit: cover; transform: none; transition: opacity 1.25s ease-in-out; }
-body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-toggle {
-    position: absolute;
-    inset: auto clamp(1rem, 5vw, 4.75rem) .9rem auto;
-    z-index: 4;
-    background: var(--gb-brown);
-}
-
 @media (prefers-reduced-motion: reduce) {
     body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-media { transition: none; }
 }
@@ -446,4 +440,95 @@ body.theme-modern .gb-featured .gb-card-text { padding-right: 1.8rem; }
 
 @media (max-width: 860px) {
     body.theme-modern .gb-header .gb-menu-link[aria-current="page"] { text-decoration: underline var(--gb-amber) 2px; }
+}
+
+body.theme-modern .gb-footer-commerce {
+    padding-bottom: 2.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .18);
+}
+
+body.theme-modern .gb-footer-commerce-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .85rem;
+}
+
+body.theme-modern .gb-footer-service {
+    display: grid;
+    gap: .2rem;
+    min-height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(255, 202, 49, .38);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .05);
+    color: var(--gb-cream);
+    text-decoration: none;
+    transition: background-color .2s ease, border-color .2s ease;
+}
+
+body.theme-modern .gb-footer-service:hover,
+body.theme-modern .gb-footer-service:focus-visible {
+    border-color: var(--gb-sun);
+    background: rgba(255, 202, 49, .1);
+    color: #fff;
+}
+
+body.theme-modern .gb-footer-service strong { color: var(--gb-sun); font-size: 1rem; }
+body.theme-modern .gb-footer-service span { font-size: .88rem; line-height: 1.45; }
+body.theme-modern .gb-footer-payments {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem 1rem;
+    margin-top: 1.15rem;
+}
+
+body.theme-modern .gb-footer-payments-label {
+    color: #fff;
+    font-size: .86rem;
+    font-weight: 700;
+}
+
+body.theme-modern .gb-payment-logos {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body.theme-modern .gb-payment-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 4.25rem;
+    height: 2.25rem;
+    padding: .2rem .6rem;
+    overflow: hidden;
+    border: 1px solid rgba(43, 33, 24, .14);
+    border-radius: 7px;
+    background: #fff;
+    line-height: 1;
+}
+
+body.theme-modern .gb-payment-paypal { color: #003087; font-size: .96rem; font-style: italic; font-weight: 800; letter-spacing: -.05em; }
+body.theme-modern .gb-payment-paypal strong { color: #009cde; font-weight: 800; }
+body.theme-modern .gb-payment-visa { color: #1434cb; font-size: 1rem; font-style: italic; font-weight: 900; letter-spacing: -.04em; }
+body.theme-modern .gb-payment-mastercard { position: relative; min-width: 6rem; color: transparent; }
+body.theme-modern .gb-payment-mastercard::before,
+body.theme-modern .gb-payment-mastercard::after {
+    content: "";
+    position: absolute;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+}
+body.theme-modern .gb-payment-mastercard::before { left: 1.65rem; background: #eb001b; }
+body.theme-modern .gb-payment-mastercard::after { right: 1.65rem; background: rgba(247, 158, 27, .9); }
+
+@media (max-width: 700px) {
+    body.theme-modern .gb-footer-commerce-grid { grid-template-columns: 1fr; }
 }

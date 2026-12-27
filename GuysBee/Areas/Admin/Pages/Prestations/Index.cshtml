@@ -78,7 +78,7 @@
 @if (Model.PageData is { } pg)
 {
     <details class="gb-admin-module gb-ux-fold mt-3" id="gb-service-page">
-        <summary>@SiteText.Pick("Texte et photo en haut de la page « Prestations »", "Copy and photo at the top of the Services page")</summary>
+        <summary>@SiteText.Pick("Bandeau d’en-tête et introduction de la page « Prestations »", "Services page header banner and introduction")</summary>
         <div class="gb-admin-module-content">
             <form method="post" asp-page-handler="SavePage" enctype="multipart/form-data">
                 <div class="form-check form-switch mb-3">
@@ -89,9 +89,23 @@
                 <label class="form-label" for="pg-title">@SiteText.Pick("Titre de la page", "Page title")</label>
                 <input id="pg-title" name="title" class="form-control mb-2" value="@pg.Title" lang="fr" maxlength="150" required />
 
+                <label class="form-label" for="pg-kicker">@SiteText.Pick("Petit titre au-dessus du grand titre", "Eyebrow above the main title")</label>
+                <input id="pg-kicker" name="bannerKicker" class="form-control mb-2" value="@Model.Banner.Kicker" lang="fr" maxlength="150" />
+
                 <label class="form-label" for="pg-lead">@SiteText.Pick("Phrase d'accroche sous le titre", "Tagline below the title")</label>
                 <input id="pg-lead" name="lead" class="form-control mb-1" value="@pg.MetaDescription" lang="fr" maxlength="300" />
                 <div class="gb-admin-help mb-2">@SiteText.Pick("Elle sert aussi de résumé pour Google.", "It also serves as a summary for Google.")</div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="pg-button">@SiteText.Pick("Texte du bouton", "Button text")</label>
+                        <input id="pg-button" name="bannerButtonLabel" class="form-control" value="@Model.Banner.ButtonLabel" lang="fr" maxlength="80" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="pg-button-url">@SiteText.Pick("Lien du bouton", "Button link")</label>
+                        <input id="pg-button-url" name="bannerButtonUrl" class="form-control" value="@Model.Banner.ButtonUrl" placeholder="/Contact" />
+                    </div>
+                </div>
 
                 <label class="form-label" for="pg-intro">@SiteText.Pick("Texte d'introduction", "Introduction")</label>
                 <textarea id="pg-intro" name="intro" class="form-control mb-1 gb-richtext" lang="fr" rows="4">@Model.IntroText</textarea>
@@ -112,8 +126,12 @@
                     <div class="gb-admin-module-content">
                         <label class="form-label" for="pg-title-en">@SiteText.Pick("Titre de la page", "Page title")</label>
                         <input id="pg-title-en" name="titleEn" class="form-control mb-2" value="@pg.TitleEn" lang="en-GB" maxlength="150" />
+                        <label class="form-label" for="pg-kicker-en">@SiteText.Pick("Petit titre", "Eyebrow")</label>
+                        <input id="pg-kicker-en" name="bannerKickerEn" class="form-control mb-2" value="@Model.Banner.KickerEn" lang="en-GB" maxlength="150" />
                         <label class="form-label" for="pg-lead-en">@SiteText.Pick("Phrase d'accroche sous le titre", "Tagline below the title")</label>
                         <input id="pg-lead-en" name="leadEn" class="form-control mb-2" value="@pg.MetaDescriptionEn" lang="en-GB" maxlength="300" />
+                        <label class="form-label" for="pg-button-en">@SiteText.Pick("Texte du bouton", "Button text")</label>
+                        <input id="pg-button-en" name="bannerButtonLabelEn" class="form-control mb-2" value="@Model.Banner.ButtonLabelEn" lang="en-GB" maxlength="80" />
                         <label class="form-label" for="pg-intro-en">@SiteText.Pick("Texte d'introduction", "Introduction")</label>
                         <textarea id="pg-intro-en" name="introEn" class="form-control gb-richtext" lang="en-GB" rows="4">@pg.BodyHtmlEn</textarea>
                     </div>

@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using GuysBee.Services.Shop;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -22,9 +23,11 @@ public class AnimationsModel : PageModel
 
     public List<Workshop> Workshops { get; private set; } = new();
     public bool ShopEnabled { get; private set; }
+    public ExperienceBanner Banner { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
+        Banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Animations);
         ShopEnabled = (await _shop.GetAsync()).Enabled;
         Workshops = await _db.Workshops.AsNoTracking().Include(w => w.Media)
             .Include(w => w.Sessions).ThenInclude(s => s.Bookings)

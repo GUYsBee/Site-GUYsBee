@@ -93,6 +93,27 @@
                             <div class="gb-field"><label asp-for="Input.RelayAddress">Adresse du point relais</label><input asp-for="Input.RelayAddress" class="gb-input" /></div>
                         </div>
                     }
+                    else if (GuysBee.Services.Shipping.RelayOffer.All.ContainsKey(kind))
+                    {
+                        <div class="gb-relay">
+                            <p><button type="submit" class="gb-btn gb-btn-secondary" asp-page-handler="SearchRelay"
+                                       name="relayMethodId" value="@q.MethodId" formnovalidate>Rechercher les points relais : @q.MethodName</button></p>
+                            @if (Model.Input.ShippingMethodId == q.MethodId && Model.RelayPoints.Count > 0)
+                            {
+                                <input type="hidden" name="Input.RelayMethodId" value="@q.MethodId" />
+                                <div class="gb-field">
+                                    <label for="gb-relay-point">Votre point relais près du code postal @Model.Input.PostalCode</label>
+                                    <select id="gb-relay-point" name="Input.RelayPointCode" class="gb-input">
+                                        <option value="">Choisir un point relais</option>
+                                        @foreach (var point in Model.RelayPoints)
+                                        {
+                                            <option value="@point.Code" selected="@(Model.Input.RelayPointCode == point.Code)">@point.Name — @point.Address</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+                        </div>
+                    }
                 }
             </fieldset>
             }

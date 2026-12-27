@@ -9,11 +9,13 @@
     <p class="gb-admin-help">@SiteText.Pick("Modifiez les tarifs, les contreparties, les photos, les textes et la vente en ligne des formules.", "Edit the prices, benefits, photos, wording and online sales of the plans.") <a href="/Parrainage" target="_blank" rel="noopener">@SiteText.Pick("Voir la page", "View page")</a></p>
 </header>
 
+<partial name="_ExperienceBannerForm" model="Model.Banner" />
+
 <section class="gb-admin-card">
     <div class="gb-card-head">
         <div>
             <h2 class="h5 mb-1">@SiteText.Pick("Boutique et paiement du parrainage", "Sponsorship shop and payment")</h2>
-            <p class="gb-admin-help mb-0">@SiteText.Pick("Activez ci-dessous la vente en ligne pour chaque formule. Le client choisit un mois ou une année, l'ajoute au panier puis paie avec PayPal. Il ne s'agit pas d'un prélèvement automatique.", "Enable online sales for each plan below. The customer chooses a month or a year, adds it to the basket and pays with PayPal. This does not create an automatic recurring payment.")</p>
+            <p class="gb-admin-help mb-0">@SiteText.Pick("Activez ci-dessous la commande pour chaque formule. Le client ajoute au panier une formule valable pendant 12 mois. Si PayPal est prêt, il paie en ligne ; sinon, la commande reste en attente et vous pourrez convenir du règlement avec lui. Il ne s'agit pas d'un prélèvement automatique.", "Enable ordering for each plan below. The customer adds a sponsorship valid for 12 months to the basket. If PayPal is ready, they pay online; otherwise, the order remains pending so you can arrange payment with them. This does not create an automatic recurring payment.")</p>
         </div>
         <div class="d-flex flex-wrap gap-2 justify-content-end">
             <span class="gb-admin-chip @(Model.ShopEnabled ? "gb-ux-chip-on" : "gb-ux-chip-off")">@(Model.ShopEnabled ? SiteText.Pick("Boutique active", "Shop on") : SiteText.Pick("Boutique inactive", "Shop off"))</span>
@@ -48,8 +50,7 @@
             <input id="photo-@plan.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
 
             <div class="row g-2 mb-2">
-                <div class="col-sm-6"><label class="form-label" for="month-@plan.Id">@SiteText.Pick("Prix par mois (€)", "Monthly price (€)")</label><input id="month-@plan.Id" name="monthlyPrice" value="@plan.MonthlyPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" class="form-control" required /></div>
-                <div class="col-sm-6"><label class="form-label" for="year-@plan.Id">@SiteText.Pick("Prix annuel (€)", "Annual price (€)")</label><input id="year-@plan.Id" name="yearlyPrice" value="@(plan.YearlyPrice?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" type="number" min="0" step="0.01" class="form-control" /></div>
+                <div class="col-sm-6"><label class="form-label" for="year-@plan.Id">@SiteText.Pick("Prix pour 12 mois (€)", "Price for 12 months (€)")</label><input id="year-@plan.Id" name="yearlyPrice" value="@plan.TwelveMonthPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" class="form-control" required /></div>
             </div>
 
             <fieldset class="mb-3">
@@ -81,9 +82,9 @@
             <div class="form-check form-switch mb-2">
                 <input id="online-@plan.Id" name="isOnlineEnabled" value="true" type="checkbox" role="switch" class="form-check-input" checked="@plan.IsOnlineEnabled" />
                 <input type="hidden" name="isOnlineEnabled" value="false" />
-                <label for="online-@plan.Id" class="form-check-label">@SiteText.Pick("Proposer cette formule dans le panier et autoriser son paiement en ligne", "Offer this plan in the basket and allow online payment")</label>
+                <label for="online-@plan.Id" class="form-check-label">@SiteText.Pick("Proposer cette formule à la commande dans le panier", "Offer this plan for ordering in the basket")</label>
             </div>
-            <div class="gb-admin-help mb-3">@SiteText.Pick("Cette option nécessite aussi une boutique active et un compte PayPal configuré.", "This option also requires the shop to be active and PayPal to be configured.")</div>
+            <div class="gb-admin-help mb-3">@SiteText.Pick("Cette option nécessite une boutique active. Sans configuration PayPal, la commande est enregistrée et attend une prise de contact.", "This option requires the shop to be active. Without PayPal configured, the order is recorded and awaits follow-up.")</div>
             <div class="form-check mb-3"><input id="visible-@plan.Id" name="isVisible" value="true" type="checkbox" class="form-check-input" checked="@plan.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label for="visible-@plan.Id" class="form-check-label">@SiteText.Pick("Afficher la formule sur le site", "Show this plan on the site")</label></div>
         </form>
         </gb-edit-popup>

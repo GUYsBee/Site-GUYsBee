@@ -38,10 +38,10 @@ public class PanierModel : PageModel
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostAddSponsorshipAsync(int planId, bool annual, int quantity = 1)
+    public async Task<IActionResult> OnPostAddSponsorshipAsync(int planId, int quantity = 1)
     {
         if (!(await _shop.GetAsync()).Enabled) return NotFound();
-        if (!await _cart.AddSponsorshipAsync(planId, annual, Math.Max(quantity, 1))) return NotFound();
+        if (!await _cart.AddSponsorshipAsync(planId, Math.Max(quantity, 1))) return NotFound();
         if (Request.Headers["X-Requested-With"] == "fetch")
         {
             return new JsonResult(new { count = _cart.Count, message = "Formule de parrainage ajoutée au panier." });

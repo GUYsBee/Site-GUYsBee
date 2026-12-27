@@ -80,12 +80,14 @@ public class SponsorshipPlan
     public string? DescriptionEn { get; set; }
     public decimal MonthlyPrice { get; set; }
     public decimal? YearlyPrice { get; set; }
+    public decimal TwelveMonthPrice => YearlyPrice ?? MonthlyPrice * 12m;
+    public decimal MonthlyEquivalent => TwelveMonthPrice / 12m;
     public string Benefits { get; set; } = "";
     public string? BenefitsEn { get; set; }
     public int? MediaId { get; set; }
     public MediaAsset? Media { get; set; }
     public bool IsFeatured { get; set; }
-    public bool IsOnlineEnabled { get; set; }
+    public bool IsOnlineEnabled { get; set; } = true;
     public bool IsVisible { get; set; } = true;
     public int SortOrder { get; set; }
 }

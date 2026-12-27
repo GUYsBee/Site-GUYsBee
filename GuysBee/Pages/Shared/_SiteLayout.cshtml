@@ -79,13 +79,12 @@
     <header class="gb-header">
         <div class="gb-container gb-header-inner">
             <a class="gb-brand" href="/" aria-label="@GuysBee.Services.SiteText.T("HomeReturn")">
-                <img class="gb-logo" src="@logoUrl" alt="" width="84" height="84" />
+                <img class="gb-logo" src="@logoUrl" alt="" width="96" height="96" />
                 <span class="gb-brand-name @(fontBrand is null ? "gb-default-brand" : null)">@Html.Raw(brandHtml)</span>
             </a>
             <button class="gb-nav-toggle" type="button" aria-expanded="false" aria-controls="gb-nav">@GuysBee.Services.SiteText.T("Menu")</button>
             <nav id="gb-nav" class="gb-nav" aria-label="@(GuysBee.Services.SiteText.IsEnglish ? "Main navigation" : "Navigation principale")">
                 <vc:menu footer="false" />
-                <a class="gb-header-contact" href="/Contact" aria-current="@(string.Equals(Context.Request.Path.Value, "/Contact", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@SiteText.Pick("Nous écrire", "Contact us")</a>
                 @if (shopOn)
                 {
                     <ul class="gb-menu gb-menu-shop">
@@ -122,6 +121,34 @@
                 <partial name="_NewsletterForm" model="newsletter" />
             </section>
         }
+        @if (shopOn)
+        {
+            <section class="gb-container gb-footer-commerce" aria-labelledby="gb-footer-commerce-title">
+                <h2 id="gb-footer-commerce-title" class="gb-footer-title">@SiteText.Pick("Votre commande", "Your order")</h2>
+                <div class="gb-footer-commerce-grid">
+                    <a class="gb-footer-service" href="/p/cgv">
+                        <strong>@SiteText.Pick("Livraison", "Delivery")</strong>
+                        <span>@SiteText.Pick("Modes, délais et frais selon votre choix.", "Delivery methods, lead times and costs.")</span>
+                    </a>
+                    <a class="gb-footer-service" href="/p/cgv">
+                        <strong>@SiteText.Pick("Retours & remboursement", "Returns & refunds")</strong>
+                        <span>@SiteText.Pick("Conditions de rétractation et modalités de retour.", "Cancellation conditions and return arrangements.")</span>
+                    </a>
+                    <a class="gb-footer-service" href="/p/cgv">
+                        <strong>@SiteText.Pick("Paiement sécurisé", "Secure payment")</strong>
+                        <span>@SiteText.Pick("PayPal ou carte bancaire via PayPal.", "PayPal or bank card through PayPal.")</span>
+                    </a>
+                </div>
+                <div class="gb-footer-payments">
+                    <span class="gb-footer-payments-label">@SiteText.Pick("Moyens de paiement", "Payment methods")</span>
+                    <ul class="gb-payment-logos" aria-label="@SiteText.Pick("Moyens de paiement acceptés", "Accepted payment methods")">
+                        <li><span class="gb-payment-logo gb-payment-paypal" role="img" aria-label="PayPal"><b aria-hidden="true">Pay</b><strong aria-hidden="true">Pal</strong></span></li>
+                        <li><span class="gb-payment-logo gb-payment-visa" role="img" aria-label="Visa">VISA</span></li>
+                        <li><span class="gb-payment-logo gb-payment-mastercard" role="img" aria-label="Mastercard"><span aria-hidden="true">Mastercard</span></span></li>
+                    </ul>
+                </div>
+            </section>
+        }
         <div class="gb-container gb-footer-inner">
             <div>
                 <p class="gb-footer-title">GUY's Bee</p>
@@ -141,6 +168,7 @@
                 }
             </div>
             <nav aria-label="@SiteText.T("FooterLegal")">
+                <p class="gb-footer-title">@SiteText.Pick("Informations pratiques", "Useful information")</p>
                 <vc:menu footer="true" />
             </nav>
         </div>

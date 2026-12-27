@@ -21,13 +21,16 @@
             <img class="gb-presta-hero-media" src="@MediaUrls.Src(hero, 1200)" srcset="@MediaUrls.SrcSet(hero)" sizes="100vw" alt="" loading="eager" />
         }
         <div class="gb-container gb-presta-hero-inner">
-            <p class="gb-presta-kicker gb-experience-kicker"><partial name="_HomeIcon" model="@("bee")" /> @SiteText.Pick("Du rucher à vos moments précieux", "From the apiary to your special moments")</p>
+            <p class="gb-presta-kicker gb-experience-kicker"><partial name="_HomeIcon" model="@("bee")" /> @SiteText.Pick(Model.Banner.Kicker, Model.Banner.KickerEn)</p>
             <h1 id="presta-title" class="gb-presta-title">@title</h1>
             @if (!string.IsNullOrWhiteSpace(description))
             {
                 <p class="gb-presta-lead">@description</p>
             }
-            <a class="gb-btn" href="/Contact">@SiteText.Pick("Parler de votre projet", "Tell us about your plans")</a>
+            @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.Banner.ButtonLabel, Model.Banner.ButtonLabelEn)))
+            {
+                <a class="gb-btn" href="@Model.Banner.ButtonUrl">@SiteText.Pick(Model.Banner.ButtonLabel, Model.Banner.ButtonLabelEn)</a>
+            }
         </div>
     </section>
     <div class="gb-hex-divider" aria-hidden="true"></div>

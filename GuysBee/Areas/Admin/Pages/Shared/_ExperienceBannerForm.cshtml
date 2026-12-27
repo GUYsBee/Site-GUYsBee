@@ -1,0 +1,43 @@
+@model GuysBee.Services.ExperienceBanner
+
+<section class="gb-admin-card mb-4" aria-labelledby="gb-experience-banner-title">
+    <h2 id="gb-experience-banner-title" class="h4">@SiteText.Pick("Bandeau d’en-tête de la page", "Page header banner")</h2>
+    <p class="gb-admin-help">@SiteText.Pick("Modifiez le petit titre, le grand titre, la phrase et le bouton visibles en haut de la page.", "Edit the eyebrow, main title, sentence and button shown at the top of the page.")</p>
+    <form method="post" asp-page-handler="SaveBanner">
+        <label class="form-label" for="banner-kicker">@SiteText.Pick("Petit titre au-dessus du grand titre", "Eyebrow above the main title")</label>
+        <input id="banner-kicker" asp-for="Kicker" class="form-control mb-2" lang="fr" maxlength="150" />
+
+        <label class="form-label" for="banner-title">@SiteText.Pick("Grand titre", "Main title")</label>
+        <input id="banner-title" asp-for="Title" class="form-control mb-2" lang="fr" maxlength="180" required />
+
+        <label class="form-label" for="banner-lead">@SiteText.Pick("Phrase sous le titre", "Sentence below the title")</label>
+        <textarea id="banner-lead" asp-for="Lead" class="form-control mb-2" lang="fr" rows="3" maxlength="500"></textarea>
+
+        <div class="row g-2 mb-2">
+            <div class="col-md-6">
+                <label class="form-label" for="banner-button">@SiteText.Pick("Texte du bouton", "Button text")</label>
+                <input id="banner-button" asp-for="ButtonLabel" class="form-control" lang="fr" maxlength="80" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="banner-url">@SiteText.Pick("Lien du bouton", "Button link")</label>
+                <input id="banner-url" asp-for="ButtonUrl" class="form-control" placeholder="/Parrainage#offres" />
+                <div class="gb-admin-help">@SiteText.Pick("Laissez vide sur la page Animations pour ouvrir son calendrier.", "On the Workshops page, leave this blank to open its calendar.")</div>
+            </div>
+        </div>
+
+        <details class="gb-admin-module mb-3" id="gb-experience-banner-english">
+            <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+            <div class="gb-admin-module-content">
+                <label class="form-label" for="banner-kicker-en">@SiteText.Pick("Petit titre", "Eyebrow")</label>
+                <input id="banner-kicker-en" asp-for="KickerEn" class="form-control mb-2" lang="en-GB" maxlength="150" />
+                <label class="form-label" for="banner-title-en">@SiteText.Pick("Grand titre", "Main title")</label>
+                <input id="banner-title-en" asp-for="TitleEn" class="form-control mb-2" lang="en-GB" maxlength="180" />
+                <label class="form-label" for="banner-lead-en">@SiteText.Pick("Phrase sous le titre", "Sentence below the title")</label>
+                <textarea id="banner-lead-en" asp-for="LeadEn" class="form-control mb-2" lang="en-GB" rows="3" maxlength="500"></textarea>
+                <label class="form-label" for="banner-button-en">@SiteText.Pick("Texte du bouton", "Button text")</label>
+                <input id="banner-button-en" asp-for="ButtonLabelEn" class="form-control" lang="en-GB" maxlength="80" />
+            </div>
+        </details>
+        <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer le bandeau", "Save banner")</button>
+    </form>
+</section>

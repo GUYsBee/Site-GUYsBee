@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services.Shipping;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,17 +59,42 @@ public class ColissimoSettings
     public bool WidgetAvailable => Enabled && RelayWidgetEnabled && HasCredentials;
 }
 
+public sealed record BoxtalConnection(string? AccessKey, string? SecretKey, bool UseSandbox, bool SavedInAdmin = false)
+{
+    public bool Configured => !string.IsNullOrWhiteSpace(AccessKey) && !string.IsNullOrWhiteSpace(SecretKey);
+}
+
+public sealed record RelaisColisConnection(string? StoreCode, string? MappingKey, bool SavedInAdmin = false)
+{
+    public bool Configured => !string.IsNullOrWhiteSpace(StoreCode) && !string.IsNullOrWhiteSpace(MappingKey);
+}
+
+public sealed record DirectRelayConnection(string? Account = null, string? Secret = null, string? ProductCode = null, string? ServiceCode = null)
+{
+    public bool IsConfigured(DirectRelayCarrier carrier) => !string.IsNullOrWhiteSpace(Secret)
+        && (carrier == DirectRelayCarrier.Colissimo || !string.IsNullOrWhiteSpace(Account))
+        && (carrier != DirectRelayCarrier.Chronopost || !string.IsNullOrWhiteSpace(ProductCode));
+}
+
+public sealed record RelayConnections(BoxtalConnection Boxtal, RelaisColisConnection RelaisColis,
+    IReadOnlyDictionary<ShippingKind, DirectRelayConnection> Direct);
+
 /// <summary>Lit et enregistre les réglages PayPal, facturation et Colissimo (secrets chiffrés).</summary>
 public class IntegrationSettings
 {
     private const string Encrypted = "enc:";
     private readonly AppDbContext _db;
     private readonly IDataProtector _protector;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<IntegrationSettings> _logger;
 
-    public IntegrationSettings(AppDbContext db, IDataProtectionProvider dataProtection)
+    public IntegrationSettings(AppDbContext db, IDataProtectionProvider dataProtection, IConfiguration configuration,
+        ILogger<IntegrationSettings> logger)
     {
         _db = db;
         _protector = dataProtection.CreateProtector("GuysBee.Integrations.v1");
+        _configuration = configuration;
+        _logger = logger;
     }
 
     private Task<Dictionary<string, string>> LoadAsync() =>
@@ -193,6 +219,62 @@ public class IntegrationSettings
 
     public async Task ClearColissimoPasswordAsync() => await UpsertAsync(new() { ["colissimo.password"] = "" });
 
+    public async Task<RelayConnections> GetRelayConnectionsAsync()
+    {
+        var keys = new[] { "boxtal.accessKey", "boxtal.secretKey", "boxtal.useSandbox", "relaisColis.storeCode", "relaisColis.mappingKey" };
+        var d = await _db.SiteSettings.AsNoTracking().Where(s => keys.Contains(s.Key) || s.Key.StartsWith("directRelay."))
+            .ToDictionaryAsync(s => s.Key, s => s.Value);
+        var boxtal = Text(d, "boxtal.accessKey", "").Length > 0
+            ? new BoxtalConnection(Secret(d, "boxtal.accessKey"), Secret(d, "boxtal.secretKey"), Bool(d, "boxtal.useSandbox", false), true)
+            : new BoxtalConnection(_configuration["Boxtal:AccessKey"], _configuration["Boxtal:SecretKey"],
+                _configuration.GetValue<bool>("Boxtal:UseSandbox"));
+        var relaisColis = Text(d, "relaisColis.storeCode", "").Length > 0
+            ? new RelaisColisConnection(Text(d, "relaisColis.storeCode", ""), Secret(d, "relaisColis.mappingKey"), true)
+            : new RelaisColisConnection(_configuration["RelaisColis:StoreCode"], _configuration["RelaisColis:MappingKey"]);
+        var direct = RelayOffer.All.Where(offer => offer.Value.DirectCarrier is not null).ToDictionary(offer => offer.Key, offer =>
+        {
+            var prefix = $"directRelay.{offer.Key}.";
+            return new DirectRelayConnection(Text(d, prefix + "account", ""), Secret(d, prefix + "secret"),
+                Text(d, prefix + "product", ""), Text(d, prefix + "service", ""));
+        });
+        return new(boxtal, relaisColis, direct);
+    }
+
+    public Task SaveDirectRelayAsync(ShippingKind kind, DirectRelayConnection connection)
+    {
+        var prefix = $"directRelay.{kind}.";
+        return UpsertAsync(new()
+        {
+            [prefix + "account"] = T(connection.Account),
+            [prefix + "secret"] = string.IsNullOrWhiteSpace(connection.Secret) ? "" : Encrypted + _protector.Protect(connection.Secret),
+            [prefix + "product"] = T(connection.ProductCode),
+            [prefix + "service"] = T(connection.ServiceCode)
+        });
+    }
+
+    public Task SaveBoxtalAsync(BoxtalConnection connection) => UpsertAsync(new()
+    {
+        ["boxtal.accessKey"] = Encrypted + _protector.Protect(connection.AccessKey!),
+        ["boxtal.secretKey"] = Encrypted + _protector.Protect(connection.SecretKey!),
+        ["boxtal.useSandbox"] = Flag(connection.UseSandbox)
+    });
+
+    public Task SaveRelaisColisAsync(RelaisColisConnection connection) => UpsertAsync(new()
+    {
+        ["relaisColis.storeCode"] = connection.StoreCode!,
+        ["relaisColis.mappingKey"] = Encrypted + _protector.Protect(connection.MappingKey!)
+    });
+
+    public Task ClearBoxtalAsync() => UpsertAsync(new()
+    {
+        ["boxtal.accessKey"] = "", ["boxtal.secretKey"] = "", ["boxtal.useSandbox"] = ""
+    });
+
+    public Task ClearRelaisColisAsync() => UpsertAsync(new()
+    {
+        ["relaisColis.storeCode"] = "", ["relaisColis.mappingKey"] = ""
+    });
+
     private async Task UpsertAsync(Dictionary<string, string> values)
     {
         var keys = values.Keys.ToList();
@@ -210,7 +292,11 @@ public class IntegrationSettings
         var raw = Text(d, key, "");
         if (!raw.StartsWith(Encrypted, StringComparison.Ordinal)) return "";
         try { return _protector.Unprotect(raw[Encrypted.Length..]); }
-        catch (CryptographicException) { return ""; }
+        catch (CryptographicException)
+        {
+            _logger.LogWarning("Impossible de déchiffrer le réglage d’intégration {Key}. Vérifiez les clés Data Protection.", key);
+            return "";
+        }
     }
 
     private static string T(string? v) => v?.Trim() ?? "";

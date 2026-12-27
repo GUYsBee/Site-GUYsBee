@@ -52,7 +52,7 @@ public static class DbInitializer
             await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_WorkshopBookings_OrderId ON WorkshopBookings (OrderId)");
             await AddColumnIfMissingAsync(db, "OrderLines", "WorkshopSessionId", "INTEGER NULL");
             await AddColumnIfMissingAsync(db, "OrderLines", "SponsorshipPlanId", "INTEGER NULL");
-            await AddColumnIfMissingAsync(db, "SponsorshipPlans", "IsOnlineEnabled", "INTEGER NOT NULL DEFAULT 0");
+            await AddColumnIfMissingAsync(db, "SponsorshipPlans", "IsOnlineEnabled", "INTEGER NOT NULL DEFAULT 1");
             await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_OrderLines_SponsorshipPlanId ON OrderLines (SponsorshipPlanId)");
             await AddColumnIfMissingAsync(db, "MarketEvents", "Latitude", "REAL NULL");
             await AddColumnIfMissingAsync(db, "MarketEvents", "Longitude", "REAL NULL");
@@ -101,6 +101,7 @@ public static class DbInitializer
         }
         await ContentSeeder.SeedAsync(db);
         await SeedSponsorshipAsync(db);
+        await RunOnceAsync(db, "shop.sponsorshipOnlineDefault.v1", EnableSponsorshipOrderingAsync);
         await SeedWorkshopsAsync(db);
         await MigrateMenuHierarchyAsync(db);
         await MigratePublicNavigationAsync(db);
@@ -108,6 +109,7 @@ public static class DbInitializer
         await RunOnceAsync(db, "content.teamBlock", AddTeamBlockAsync);
         await RunOnceAsync(db, "content.promotionsMenu", AddPromotionsMenuAsync);
         await RunOnceAsync(db, "content.marketing", MarketingSeeder.SeedAsync);
+        await MigrateFooterNavigationAsync(db);
         await SeedAdminAsync(services, logger);
     }
 
@@ -127,6 +129,12 @@ public static class DbInitializer
             if (!string.IsNullOrWhiteSpace(plan.BenefitsEn))
                 plan.BenefitsEn = WithSample(plan.BenefitsEn, "sample", "A small sample of honey from the hive");
         }
+    }
+
+    private static async Task EnableSponsorshipOrderingAsync(AppDbContext db)
+    {
+        foreach (var plan in await db.SponsorshipPlans.Where(p => p.IsVisible).ToListAsync())
+            plan.IsOnlineEnabled = true;
     }
 
     // L'échantillon est placé juste après la première contrepartie (le nom sur la ruche).
@@ -201,21 +209,21 @@ public static class DbInitializer
                 Name = "La butineuse", Subtitle = "Un premier pas aux côtés de la colonie",
                 Description = "Suivez simplement une ruche au fil de la saison.", MonthlyPrice = 12m, YearlyPrice = 140m,
                 Benefits = "Votre nom inscrit sur la ruche\nUn petit échantillon de miel de la ruche\nDes nouvelles de la colonie par e-mail\nDes photos au fil de la saison",
-                IsVisible = true, SortOrder = 1
+                IsOnlineEnabled = true, IsVisible = true, SortOrder = 1
             },
             new SponsorshipPlan
             {
                 Name = "La travailleuse", Subtitle = "Une découverte partagée du rucher",
                 Description = "Entretenez un lien plus proche avec la ruche et son apiculteur.", MonthlyPrice = 22m, YearlyPrice = 250m,
                 Benefits = "Votre nom inscrit sur la ruche\nUn petit échantillon de miel de la ruche\nDes nouvelles régulières avec photos\nUne visite guidée en petit groupe\n2 pots de miel de la ruche selon la récolte",
-                IsFeatured = true, IsVisible = true, SortOrder = 2
+                IsFeatured = true, IsOnlineEnabled = true, IsVisible = true, SortOrder = 2
             },
             new SponsorshipPlan
             {
                 Name = "La gardienne", Subtitle = "Une expérience privilégiée au cœur du rucher",
                 Description = "Partagez une saison complète avec une contrepartie plus personnelle.", MonthlyPrice = 38m, YearlyPrice = 430m,
                 Benefits = "Votre nom ou celui d'un proche sur la ruche\nUn petit échantillon de miel de la ruche\nDes nouvelles régulières avec photos\nUne visite privée avec combinaison fournie\n4 pots de miel de la ruche selon la récolte",
-                IsVisible = true, SortOrder = 3
+                IsOnlineEnabled = true, IsVisible = true, SortOrder = 3
             });
 
         if (!await db.MenuItems.AnyAsync(m => m.Url == "/Parrainage"))
@@ -243,6 +251,35 @@ public static class DbInitializer
                 .Select(m => (int?)m.SortOrder).Max() ?? 0;
             contact.SortOrder = lastFooterOrder + 1;
         }
+
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task MigrateFooterNavigationAsync(AppDbContext db)
+    {
+        var faqItems = await db.MenuItems
+            .Where(m => m.Url != null && m.Url.ToLower() == "/faq")
+            .OrderByDescending(m => m.IsFooter)
+            .ThenByDescending(m => m.IsVisible)
+            .ThenBy(m => m.Id)
+            .ToListAsync();
+        var faq = faqItems.FirstOrDefault();
+        if (faq is null)
+        {
+            faq = new MenuItem { Label = "FAQ", LabelEn = "FAQ", Url = "/Faq", IsFooter = true, IsVisible = true };
+            db.MenuItems.Add(faq);
+        }
+
+        faq.Label = "FAQ";
+        faq.LabelEn = "FAQ";
+        faq.ParentId = null;
+        faq.IsFooter = true;
+        faq.IsVisible = true;
+        faq.SortOrder = (await db.MenuItems.Where(m => m.IsFooter && m.Id != faq.Id)
+            .MaxAsync(m => (int?)m.SortOrder) ?? 0) + 1;
+
+        foreach (var duplicate in faqItems.Where(item => item.Id != faq.Id))
+            duplicate.IsVisible = false;
 
         await db.SaveChangesAsync();
     }

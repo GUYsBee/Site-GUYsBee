@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore;
 namespace GuysBee.Services.Shop;
 
 public record CartItem(int VariantId, string Label, decimal UnitPrice, int Quantity, int WeightGrams,
-    int? WorkshopSessionId = null, int? SponsorshipPlanId = null, bool IsAnnualSponsorship = false,
-    MediaAsset? Media = null, string? ProductSlug = null, string? DisplayName = null, string? DisplayDetail = null)
+    int? WorkshopSessionId = null, int? SponsorshipPlanId = null, MediaAsset? Media = null,
+    string? ProductSlug = null, string? DisplayName = null, string? DisplayDetail = null)
 {
     public string Key => WorkshopSessionId.HasValue
         ? $"w:{WorkshopSessionId.Value}"
         : SponsorshipPlanId.HasValue
-            ? $"s:{SponsorshipPlanId.Value}:{(IsAnnualSponsorship ? "a" : "m")}"
+            ? $"s:{SponsorshipPlanId.Value}"
             : VariantId.ToString();
     public bool IsWorkshop => WorkshopSessionId.HasValue;
     public bool IsSponsorship => SponsorshipPlanId.HasValue;
@@ -44,12 +44,12 @@ public class CartService
             var legacy = Session?.GetString(LegacyKey);
             if (!string.IsNullOrEmpty(legacy))
             {
-                try { return JsonSerializer.Deserialize<Dictionary<string, int>>(legacy) ?? new(); }
+                try { return NormalizeSponsorshipKeys(JsonSerializer.Deserialize<Dictionary<string, int>>(legacy) ?? new()); }
                 catch (JsonException) { return new(); }
             }
             return new();
         }
-        try { return JsonSerializer.Deserialize<Dictionary<string, int>>(json) ?? new(); }
+        try { return NormalizeSponsorshipKeys(JsonSerializer.Deserialize<Dictionary<string, int>>(json) ?? new()); }
         catch (JsonException) { return new(); }
     }
 
@@ -59,13 +59,13 @@ public class CartService
 
     public void Add(int variantId, int quantity) => AddKey(variantId.ToString(), quantity);
     public void AddWorkshop(int sessionId, int quantity) => AddKey($"w:{sessionId}", quantity);
-    public async Task<bool> AddSponsorshipAsync(int planId, bool annual, int quantity)
+    public async Task<bool> AddSponsorshipAsync(int planId, int quantity)
     {
         var available = await _db.SponsorshipPlans.AsNoTracking()
-            .AnyAsync(p => p.Id == planId && p.IsVisible && p.IsOnlineEnabled && (!annual || p.YearlyPrice.HasValue));
+            .AnyAsync(p => p.Id == planId && p.IsVisible && p.IsOnlineEnabled);
         if (!available) return false;
 
-        AddKey($"s:{planId}:{(annual ? "a" : "m")}", quantity);
+        AddKey($"s:{planId}", quantity);
         return true;
     }
 
@@ -133,7 +133,7 @@ public class CartService
         }
 
         var sponsorshipKeys = cart.Keys
-            .Select(key => TryParseSponsorshipKey(key, out var planId, out var annual) ? (Key: key, PlanId: planId, Annual: annual) : (Key: "", PlanId: 0, Annual: false))
+            .Select(key => TryParseSponsorshipKey(key, out var planId) ? (Key: key, PlanId: planId) : (Key: "", PlanId: 0))
             .Where(item => item.Key.Length > 0)
             .ToList();
         var sponsorshipIds = sponsorshipKeys.Select(item => item.PlanId).Distinct().ToList();
@@ -144,25 +144,34 @@ public class CartService
         foreach (var item in sponsorshipKeys)
         {
             if (!sponsorshipPlans.TryGetValue(item.PlanId, out var plan)) continue;
-            var price = item.Annual ? plan.YearlyPrice : plan.MonthlyPrice;
-            if (price is null) continue;
-            var period = item.Annual ? SiteText.Pick("1 an", "1 year") : SiteText.Pick("1 mois", "1 month");
+            var period = SiteText.Pick("Valable pendant 12 mois", "Valid for 12 months");
             var name = SiteText.Pick(plan.Name, plan.NameEn);
-            result.Add(new CartItem(0, $"{name} - {period}", price.Value, Math.Clamp(cart[item.Key], 1, 99),
-                0, null, plan.Id, item.Annual, plan.Media, DisplayName: name, DisplayDetail: period));
+            result.Add(new CartItem(0, $"{name} - {period}", plan.TwelveMonthPrice, Math.Clamp(cart[item.Key], 1, 99),
+                0, null, plan.Id, plan.Media, DisplayName: name, DisplayDetail: period));
         }
 
         return result.OrderBy(i => i.Label).ToList();
     }
 
-    private static bool TryParseSponsorshipKey(string key, out int planId, out bool annual)
+    private static bool TryParseSponsorshipKey(string key, out int planId)
     {
-        annual = false;
         planId = 0;
         var parts = key.Split(':');
-        if (parts.Length != 3 || parts[0] != "s" || !int.TryParse(parts[1], out planId))
+        if (parts[0] != "s" || (parts.Length != 2 && parts.Length != 3) || !int.TryParse(parts[1], out planId))
             return false;
-        annual = parts[2] == "a";
-        return annual || parts[2] == "m";
+        return parts.Length == 2 || parts[2] is "a" or "m";
+    }
+
+    private static Dictionary<string, int> NormalizeSponsorshipKeys(Dictionary<string, int> cart)
+    {
+        foreach (var key in cart.Keys.Where(key => key.Count(c => c == ':') > 1).ToList())
+        {
+            if (!TryParseSponsorshipKey(key, out var planId)) continue;
+            var quantity = Math.Clamp(cart[key], 1, 99);
+            cart.Remove(key);
+            var normalizedKey = $"s:{planId}";
+            cart[normalizedKey] = Math.Clamp(cart.GetValueOrDefault(normalizedKey) + quantity, 1, 99);
+        }
+        return cart;
     }
 }

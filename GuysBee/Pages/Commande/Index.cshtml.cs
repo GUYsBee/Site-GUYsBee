@@ -17,14 +17,21 @@ public class IndexModel : PageModel
     private readonly ShopSettings _shop;
     private readonly IntegrationSettings _integrations;
     private readonly IntegrationConnector _connector;
+    private readonly RelayPointService _relays;
+    private RelayConnections? _relayConnections;
+    private Dictionary<int, int> _preparationDays = new();
+    private int _parcelWeightGrams;
+    private int _colissimoWeightGrams;
 
-    public IndexModel(AppDbContext db, CartService cart, ShopSettings shop, IntegrationSettings integrations, IntegrationConnector connector)
+    public IndexModel(AppDbContext db, CartService cart, ShopSettings shop, IntegrationSettings integrations,
+        IntegrationConnector connector, RelayPointService relays)
     {
         _db = db;
         _cart = cart;
         _shop = shop;
         _integrations = integrations;
         _connector = connector;
+        _relays = relays;
     }
 
     public ColissimoSettings Colissimo { get; private set; } = new();
@@ -35,6 +42,7 @@ public class IndexModel : PageModel
     public List<CartItem> Items { get; private set; } = new();
     public IReadOnlyList<ShippingQuote> Quotes { get; private set; } = Array.Empty<ShippingQuote>();
     public Dictionary<int, ShippingKind> Kinds { get; private set; } = new();
+    public IReadOnlyList<RelayPoint> RelayPoints { get; private set; } = [];
     public decimal ItemsTotal => Items.Sum(i => i.LineTotal);
     public bool HasPhysicalItems => Items.Any(i => i.IsPhysical);
     public bool HasWorkshopItems => Items.Any(i => i.IsWorkshop);
@@ -59,6 +67,8 @@ public class IndexModel : PageModel
         public int? ShippingMethodId { get; set; }
         public string? RelayName { get; set; }
         public string? RelayAddress { get; set; }
+        public string? RelayPointCode { get; set; }
+        public int? RelayMethodId { get; set; }
         public string? Note { get; set; }
         public bool SaveToProfile { get; set; } = true;
         [Range(typeof(bool), "true", "true", ErrorMessage = "Merci d'accepter les conditions générales de vente.")]
@@ -90,15 +100,27 @@ public class IndexModel : PageModel
         var methods = await _db.ShippingMethods.AsNoTracking()
             .Include(m => m.Zones).ThenInclude(z => z.Rates)
             .Where(m => m.IsActive).ToListAsync();
+        if (methods.Any(m => RelayOffer.All.ContainsKey(m.Kind)))
+        {
+            var connections = _relayConnections = await _integrations.GetRelayConnectionsAsync();
+            methods.RemoveAll(m => RelayOffer.All.ContainsKey(m.Kind) && !_relays.IsAvailable(m.Kind, connections));
+        }
         Kinds = methods.ToDictionary(m => m.Id, m => m.Kind);
+        _preparationDays = methods.ToDictionary(m => m.Id, m => m.PreparationDays);
         var lines = Items.Select(i => new CartLine(i.WeightGrams, i.Quantity, i.UnitPrice)).ToList();
         Colissimo = await _integrations.GetColissimoAsync();
-        if (Colissimo.Enabled && Colissimo.ParcelTareGrams > 0) lines.Add(new CartLine(Colissimo.ParcelTareGrams, 1, 0m));
-        var quotes = ShippingCalculator.Quote(methods, lines, Input.PostalCode);
-        var totalWeight = lines.Sum(l => l.WeightGrams * l.Quantity);
-        if (Colissimo.Enabled && Colissimo.MaxParcelGrams > 0 && totalWeight > Colissimo.MaxParcelGrams)
-            quotes = quotes.Where(q => Kinds[q.MethodId] is not (ShippingKind.Parcel or ShippingKind.Relay)).ToList();
-        Quotes = quotes;
+        var colissimoLines = lines.ToList();
+        if (Colissimo.Enabled && Colissimo.ParcelTareGrams > 0) colissimoLines.Add(new CartLine(Colissimo.ParcelTareGrams, 1, 0m));
+        _parcelWeightGrams = lines.Sum(l => l.WeightGrams * l.Quantity);
+        _colissimoWeightGrams = colissimoLines.Sum(l => l.WeightGrams * l.Quantity);
+        if (Colissimo.Enabled && Colissimo.MaxParcelGrams > 0 && _colissimoWeightGrams > Colissimo.MaxParcelGrams)
+            methods.RemoveAll(m => m.Kind is ShippingKind.Parcel or ShippingKind.Relay or ShippingKind.ColissimoRelay or ShippingKind.ColissimoRelayDirect);
+        Quotes = methods.OrderBy(m => m.SortOrder)
+            .SelectMany(m => ShippingCalculator.Quote([m],
+                m.Kind is not (ShippingKind.ColissimoRelay or ShippingKind.ColissimoRelayDirect)
+                    && RelayOffer.All.ContainsKey(m.Kind) ? lines : colissimoLines,
+                Input.PostalCode))
+            .ToList();
     }
 
     public async Task<IActionResult> OnGetRelayTokenAsync()
@@ -148,20 +170,85 @@ public class IndexModel : PageModel
         return Page();
     }
 
+    public async Task<IActionResult> OnPostSearchRelayAsync(int relayMethodId)
+    {
+        if (await PrepareAsync() is { } early) return early;
+        ModelState.Clear();
+        Input.ShippingMethodId = relayMethodId;
+        Input.RelayPointCode = null;
+        await LoadQuotesAsync();
+        if (Quotes.Any(q => q.MethodId == relayMethodId) && RelayOffer.All.ContainsKey(Kinds[relayMethodId]))
+            await LoadRelayPointsAsync(relayMethodId);
+        else
+            ModelState.AddModelError("Input.ShippingMethodId", "Ce mode de livraison en point relais n’est pas disponible.");
+        return Page();
+    }
+
+    private async Task<bool> LoadRelayPointsAsync(int methodId)
+    {
+        var postalCode = Input.PostalCode?.Trim();
+        if (postalCode is not { Length: 5 } || !postalCode.All(char.IsAsciiDigit))
+        {
+            ModelState.AddModelError("Input.PostalCode", "Indiquez un code postal français à cinq chiffres pour rechercher les points relais.");
+            return false;
+        }
+
+        var kind = Kinds[methodId];
+        var carrier = RelayOffer.All[kind].DirectCarrier;
+        if (carrier is DirectRelayCarrier.Colissimo or DirectRelayCarrier.Chronopost && string.IsNullOrWhiteSpace(Input.City))
+        {
+            ModelState.AddModelError("Input.City", "Indiquez votre ville avant de rechercher les points relais.");
+            return false;
+        }
+        var connections = _relayConnections ?? await _integrations.GetRelayConnectionsAsync();
+        var search = new RelaySearch(postalCode, Input.City?.Trim(), Input.AddressLine?.Trim(),
+            carrier == DirectRelayCarrier.Colissimo ? _colissimoWeightGrams : _parcelWeightGrams, _preparationDays[methodId]);
+        var points = await _relays.SearchAsync(kind, connections, search, HttpContext.RequestAborted);
+        if (points is null)
+        {
+            ModelState.AddModelError("Input.RelayPointCode", "La recherche de points relais est temporairement indisponible. Réessayez ou choisissez un autre mode de livraison.");
+            return false;
+        }
+        RelayPoints = points;
+        if (points.Count == 0)
+            ModelState.AddModelError("Input.RelayPointCode", "Aucun point relais trouvé près de ce code postal pour ce mode de livraison.");
+        return points.Count > 0;
+    }
+
     public async Task<IActionResult> OnPostAsync()
     {
         if (await PrepareAsync() is { } early) return early;
         await LoadQuotesAsync();
 
         var quote = Quotes.FirstOrDefault(q => q.MethodId == Input.ShippingMethodId);
+        string? relayPointLabel = null;
         if (HasPhysicalItems && string.IsNullOrWhiteSpace(Input.AddressLine)) ModelState.AddModelError("Input.AddressLine", "Merci d'indiquer votre adresse.");
         if (HasPhysicalItems && string.IsNullOrWhiteSpace(Input.PostalCode)) ModelState.AddModelError("Input.PostalCode", "Merci d'indiquer le code postal.");
         if (HasPhysicalItems && string.IsNullOrWhiteSpace(Input.City)) ModelState.AddModelError("Input.City", "Merci d'indiquer la ville.");
         if (HasPhysicalItems && quote is null)
             ModelState.AddModelError("Input.ShippingMethodId", "Merci de choisir un mode de livraison.");
-        else if (quote is not null && Kinds.TryGetValue(quote.MethodId, out var kind) && kind == ShippingKind.Relay
-                 && (string.IsNullOrWhiteSpace(Input.RelayName) || string.IsNullOrWhiteSpace(Input.RelayAddress)))
-            ModelState.AddModelError("Input.RelayName", "Merci d'indiquer le nom et l'adresse du point relais choisi.");
+        else if (quote is not null && Kinds[quote.MethodId] == ShippingKind.Relay)
+        {
+            if (string.IsNullOrWhiteSpace(Input.RelayName) || string.IsNullOrWhiteSpace(Input.RelayAddress))
+                ModelState.AddModelError("Input.RelayName", "Merci d'indiquer le nom et l'adresse du point relais choisi.");
+            else
+                relayPointLabel = $"{Input.RelayName.Trim()} - {Input.RelayAddress.Trim()}";
+        }
+        else if (quote is not null && RelayOffer.All.ContainsKey(Kinds[quote.MethodId]))
+        {
+            if (Input.RelayMethodId != quote.MethodId)
+                ModelState.AddModelError("Input.RelayPointCode", "Recherchez puis choisissez un point relais pour ce mode de livraison.");
+            else if (await LoadRelayPointsAsync(quote.MethodId))
+            {
+                var point = RelayPoints.FirstOrDefault(p => p.Code == Input.RelayPointCode);
+                if (string.IsNullOrWhiteSpace(Input.RelayPointCode))
+                    ModelState.AddModelError("Input.RelayPointCode", "Choisissez un point relais dans la liste.");
+                else if (point is null)
+                    ModelState.AddModelError("Input.RelayPointCode", "Le point relais choisi n’est plus proposé. Sélectionnez un autre point.");
+                else
+                    relayPointLabel = $"{point.Name} - {point.Address} (réf. {point.Code})";
+            }
+        }
         if (!Input.BillingSameAsDelivery
             && (string.IsNullOrWhiteSpace(Input.BillingName) || string.IsNullOrWhiteSpace(Input.BillingAddressLine)
                 || string.IsNullOrWhiteSpace(Input.BillingPostalCode) || string.IsNullOrWhiteSpace(Input.BillingCity)))
@@ -191,7 +278,7 @@ public class IndexModel : PageModel
             BillingCity = Input.BillingSameAsDelivery ? Input.City.Trim() : Input.BillingCity!.Trim(),
             ShippingMethodId = quote?.MethodId,
             ShippingMethodLabel = quote?.MethodName ?? "Sans livraison",
-            RelayPointLabel = quote is not null && Kinds[quote.MethodId] == ShippingKind.Relay ? $"{Input.RelayName!.Trim()} - {Input.RelayAddress!.Trim()}" : null,
+            RelayPointLabel = relayPointLabel,
             CustomerNote = Input.Note?.Trim(),
             ItemsTotal = ItemsTotal,
             ShippingCost = quote?.Price ?? 0m,
@@ -247,7 +334,7 @@ public class IndexModel : PageModel
                     ModelState.AddModelError("", "Une formule de parrainage n’est plus disponible : merci de vérifier votre panier.");
                     return Page();
                 }
-                var expectedPrice = i.IsAnnualSponsorship ? plan.YearlyPrice : plan.MonthlyPrice;
+                var expectedPrice = plan.TwelveMonthPrice;
                 if (expectedPrice != i.UnitPrice)
                 {
                     ModelState.AddModelError("", "Le tarif d’une formule de parrainage a changé : merci de vérifier votre panier.");

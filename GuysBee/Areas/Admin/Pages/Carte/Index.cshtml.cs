@@ -118,7 +118,7 @@ public class IndexModel : PageModel
             new(Pick("Prestations", "Services"), services.Select(s => new CardOffer(
                 "s" + s.Id, Pick(s.Title, s.TitleEn), Pick(s.PriceInfo, s.PriceInfoEn))).ToList()),
             new(Pick("Parrainage de ruche", "Hive sponsorship"), plans.Select(p => new CardOffer(
-                "p" + p.Id, Pick(p.Name, p.NameEn), $"{Money(p.MonthlyPrice)} / {Pick("mois", "month")}")).ToList())
+                "p" + p.Id, Pick(p.Name, p.NameEn), $"{Money(p.MonthlyEquivalent)} / {Pick("mois", "month")} · {Pick("valable 12 mois", "valid 12 months")}")).ToList())
         }.Where(g => g.Items.Count > 0).ToList();
     }
 

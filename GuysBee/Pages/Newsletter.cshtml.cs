@@ -55,26 +55,6 @@ public class NewsletterModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostUnsubscribeAsync(string? email)
-    {
-        Config = await NewsletterConfig.LoadAsync(_db);
-        var address = Normalize(email);
-        if (address is null)
-        {
-            Error = SiteText.Pick("Indiquez une adresse e-mail valide.", "Enter a valid email address.");
-            return Page();
-        }
-        var subscriber = await _db.NewsletterSubscribers.FirstOrDefaultAsync(s => s.Email == address);
-        if (subscriber is { UnsubscribedUtc: null })
-        {
-            subscriber.UnsubscribedUtc = DateTime.UtcNow;
-            await _db.SaveChangesAsync();
-        }
-        // Réponse identique, que l'adresse soit connue ou non.
-        Message = SiteText.Pick("C'est noté : cette adresse ne recevra plus la lettre.", "Done: this address will no longer receive the newsletter.");
-        return Page();
-    }
-
     private static string? Normalize(string? email)
     {
         var value = email?.Trim().ToLowerInvariant();

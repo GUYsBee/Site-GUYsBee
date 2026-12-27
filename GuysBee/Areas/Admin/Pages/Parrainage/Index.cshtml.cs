@@ -29,29 +29,40 @@ public class IndexModel : PageModel
     public bool ShopEnabled { get; private set; }
     public bool PayPalReady { get; private set; }
     public bool PayPalLive { get; private set; }
+    public ExperienceBanner Banner { get; private set; } = new();
 
     public async Task OnGetAsync() => await LoadAsync();
 
+    public async Task<IActionResult> OnPostSaveBannerAsync(ExperienceBanner banner)
+    {
+        if (string.IsNullOrWhiteSpace(banner.Title))
+        {
+            TempData["Error"] = SiteText.Pick("Le grand titre du bandeau est obligatoire.", "The banner title is required.");
+            return RedirectToPage();
+        }
+        if (!string.IsNullOrWhiteSpace(banner.ButtonLabel)
+            && (string.IsNullOrWhiteSpace(banner.ButtonUrl) || !TextTools.IsSafeUrl(banner.ButtonUrl)))
+        {
+            TempData["Error"] = SiteText.Pick("Indiquez un lien de bouton valide vers une page du site ou une adresse https://.", "Enter a valid website button link or an https:// address.");
+            return RedirectToPage();
+        }
+
+        banner.ButtonUrl = string.IsNullOrWhiteSpace(banner.ButtonUrl) ? "" : TextTools.LocalPath(banner.ButtonUrl);
+        await ExperienceBanners.SaveAsync(_db, ExperienceBanners.Parrainage, banner);
+        TempData["Message"] = SiteText.Pick("Bandeau du parrainage enregistré.", "Sponsorship banner saved.");
+        return RedirectToPage();
+    }
+
     public async Task<IActionResult> OnPostSaveAsync(int id, string name, string? nameEn, string? subtitle, string? subtitleEn,
-        string? description, string? descriptionEn, string monthlyPrice, string? yearlyPrice,
+        string? description, string? descriptionEn, string yearlyPrice,
         string benefits, string? benefitsEn, bool isFeatured, bool isOnlineEnabled, bool isVisible, IFormFile? photo, bool removePhoto)
     {
         var plan = await _db.SponsorshipPlans.FindAsync(id);
         if (plan is null) return NotFound();
-        if (string.IsNullOrWhiteSpace(name) || !AdminInput.TryPrice(monthlyPrice, out var parsedMonthlyPrice) || parsedMonthlyPrice < 0)
+        if (string.IsNullOrWhiteSpace(name) || !AdminInput.TryPrice(yearlyPrice, out var parsedYearlyPrice) || parsedYearlyPrice < 0)
         {
-            TempData["Error"] = SiteText.Pick("Le nom et un prix mensuel valide sont obligatoires.", "Enter a name and a valid monthly price.");
+            TempData["Error"] = SiteText.Pick("Le nom et un prix valable pour 12 mois sont obligatoires.", "Enter a name and a valid price for 12 months.");
             return RedirectToPage();
-        }
-        decimal? parsedYearlyPrice = null;
-        if (!string.IsNullOrWhiteSpace(yearlyPrice))
-        {
-            if (!AdminInput.TryPrice(yearlyPrice, out var yearly) || yearly < 0)
-            {
-                TempData["Error"] = SiteText.Pick("Le prix annuel indiqué n'est pas valide.", "The annual price is not valid.");
-                return RedirectToPage();
-            }
-            parsedYearlyPrice = yearly;
         }
 
         plan.Name = name.Trim();
@@ -60,7 +71,6 @@ public class IndexModel : PageModel
         plan.SubtitleEn = NullIfWhite(subtitleEn);
         plan.Description = _cleaner.Clean(description);
         plan.DescriptionEn = NullIfWhite(descriptionEn) is { } en ? _cleaner.Clean(en) : null;
-        plan.MonthlyPrice = parsedMonthlyPrice;
         plan.YearlyPrice = parsedYearlyPrice;
         plan.Benefits = benefits.Trim();
         plan.BenefitsEn = NullIfWhite(benefitsEn);
@@ -90,6 +100,7 @@ public class IndexModel : PageModel
 
     private async Task LoadAsync()
     {
+        Banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Parrainage);
         Plans = await _db.SponsorshipPlans.AsNoTracking().Include(p => p.Media)
             .OrderBy(p => p.SortOrder).ThenBy(p => p.Id).ToListAsync();
         ShopEnabled = (await _shop.GetAsync()).Enabled;

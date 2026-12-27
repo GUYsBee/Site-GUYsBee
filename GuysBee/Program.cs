@@ -83,6 +83,12 @@ builder.Services.AddScoped<GuysBee.Services.Shop.ShopSettings>();
 builder.Services.AddScoped<GuysBee.Services.Shop.CartService>();
 builder.Services.AddScoped<GuysBee.Services.Shop.IntegrationSettings>();
 builder.Services.AddHttpClient("integrations", c => c.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddHttpClient("direct-relays", c => c.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+// Relais Colis attend la clé dans l'URL : ne pas journaliser cet appel.
+builder.Services.AddHttpClient("relais-colis", c => c.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RemoveAllLoggers();
 builder.Services.AddHttpClient("geo", c =>
 {
     c.Timeout = TimeSpan.FromSeconds(8);
@@ -90,6 +96,8 @@ builder.Services.AddHttpClient("geo", c =>
 });
 builder.Services.AddScoped<GuysBee.Services.GeoLocator>();
 builder.Services.AddScoped<GuysBee.Services.Shop.IntegrationConnector>();
+builder.Services.AddScoped<GuysBee.Services.Shipping.RelayPointService>();
+builder.Services.AddScoped<GuysBee.Services.Shipping.DirectRelayClient>();
 builder.Services.AddScoped<GuysBee.Services.Shop.PayPalCheckoutService>();
 
 var app = builder.Build();

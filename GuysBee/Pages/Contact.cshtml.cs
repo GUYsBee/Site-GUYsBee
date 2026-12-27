@@ -33,7 +33,12 @@ public class ContactModel : PageModel
         public string Body { get; set; } = "";
     }
 
-    public Task OnGetAsync() => LoadAsync();
+    public async Task OnGetAsync(string? subject)
+    {
+        await LoadAsync();
+        if (!string.IsNullOrWhiteSpace(subject))
+            Input.Subject = subject.Trim();
+    }
 
     private async Task LoadAsync()
     {

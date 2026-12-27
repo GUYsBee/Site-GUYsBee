@@ -122,7 +122,7 @@ public static class MarketingSeeder
             new SeasonalMessage
             {
                 Title = "Idée cadeau", TitleEn = "Gift idea",
-                Message = "Offrez une année avec les abeilles : parrainez une ruche.", MessageEn = "Give a year with the bees: sponsor a hive.",
+                Message = "Offrez 12 mois avec les abeilles : parrainez une ruche.", MessageEn = "Give 12 months with the bees: sponsor a hive.",
                 LinkUrl = "/Parrainage", LinkLabel = "Découvrir", LinkLabelEn = "Discover",
                 StartMonth = 1, StartDay = 1, EndMonth = 2, EndDay = 29
             },

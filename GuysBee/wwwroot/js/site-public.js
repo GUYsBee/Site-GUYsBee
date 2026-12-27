@@ -98,44 +98,22 @@ document.addEventListener('DOMContentLoaded', function () {
         var slides = Array.prototype.slice.call(hero.querySelectorAll('.gb-hero-media'));
         if (slides.length < 2) { return; }
 
-        var toggle = hero.querySelector('[data-gb-hero-toggle]');
-        if (!toggle) { return; }
-        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var nav = hero.querySelector('[data-gb-hero-nav]');
+        var status = nav.querySelector('[data-gb-hero-status]');
         var current = 0;
-        var timer;
-        var isPaused = reducedMotion.matches;
 
-        function schedule() {
-            clearTimeout(timer);
-            if (isPaused || document.hidden) { return; }
-            timer = setTimeout(function () {
-                for (var offset = 1; offset < slides.length; offset++) {
-                    var next = (current + offset) % slides.length;
-                    if (!slides[next].complete || !slides[next].naturalWidth) { continue; }
-                    slides[current].classList.remove('gb-hero-active');
-                    slides[current].setAttribute('aria-hidden', 'true');
-                    current = next;
-                    slides[current].classList.add('gb-hero-active');
-                    slides[current].setAttribute('aria-hidden', 'false');
-                    break;
-                }
-                schedule();
-            }, 5500);
+        function showRelative(step) {
+            slides[current].classList.remove('gb-hero-active');
+            slides[current].setAttribute('aria-hidden', 'true');
+            current = (current + step + slides.length) % slides.length;
+            slides[current].classList.add('gb-hero-active');
+            slides[current].setAttribute('aria-hidden', 'false');
+            status.textContent = (current + 1) + '/' + slides.length + ' – ' + slides[current].alt;
         }
 
-        function setPaused(paused) {
-            isPaused = paused;
-            toggle.textContent = paused ? toggle.dataset.play : toggle.dataset.pause;
-            schedule();
-        }
-
-        toggle.hidden = false;
-        toggle.addEventListener('click', function () { setPaused(!isPaused); });
-        reducedMotion.addEventListener('change', function (event) {
-            if (event.matches) { setPaused(true); }
-        });
-        document.addEventListener('visibilitychange', schedule);
-        setPaused(isPaused);
+        nav.querySelector('[data-gb-hero-prev]').addEventListener('click', function () { showRelative(-1); });
+        nav.querySelector('[data-gb-hero-next]').addEventListener('click', function () { showRelative(1); });
+        nav.hidden = false;
     });
 });
 

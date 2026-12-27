@@ -7,7 +7,7 @@ Le site est **administrable sans toucher au code** : textes, photos, prix et sto
 ## Fonctionnalités
 
 ### Site public
-- **Accueil** : diaporama automatique avec bouton de pause, miels, ruche du mois et aperçu de la galerie. La ruche du mois et la galerie s'affichent côte à côte sur grand écran.
+- **Accueil** : diaporama manuel avec flèches de navigation, miels, ruche du mois et aperçu de la galerie. La ruche du mois et la galerie s'affichent côte à côte sur grand écran.
 - **Nos miels** : miel de printemps, d'acacia, de montagne, de fleurs sauvages (pots de 500 g et 1 kg).
 - **Boutique** : produits regroupés par **gamme** (miels, cire, propolis...), barre de gammes et page par gamme (`/Produits?gamme=slug`) avec libellé et introduction.
 - **La ruche au fil des saisons**
@@ -16,7 +16,7 @@ Le site est **administrable sans toucher au code** : textes, photos, prix et sto
 - **L'équipe** : photos et rôles des personnes de l'exploitation, sur l'accueil et sur « L'exploitation ».
 - **Animations** : les activités à faire en famille sont mises en avant.
 - **Promotions** (`/Promotions`) : prix réduits affichés à côté du prix habituel barré et appliqués au panier ; le lien du menu n'apparaît que lorsqu'une offre est en cours.
-- **Newsletter** : inscription avec accord explicite en bas de chaque page, désinscription sur `/Newsletter`.
+- **Newsletter** : inscription avec accord explicite en bas de chaque page.
 - Thème jaune et noir inspiré du logo, accessible (contrastes, navigation clavier, `alt` sur les images), responsive.
 
 ### Administration (`/Admin`)
@@ -40,11 +40,24 @@ Le site est **administrable sans toucher au code** : textes, photos, prix et sto
 - **Saisie simplifiée** : partout, les champs anglais sont rangés dans « Version anglaise (facultative) », repliée par défaut, et les réglages rarement utiles sont repliés eux aussi. Un champ anglais vide reprend le contenu français sur le site ; les traductions ne sont pas générées automatiquement. Le sélecteur **FR / EN** de l'administration reprend la préférence de langue du site. Dans **Textes et logo**, les pages affichent l'état de leur traduction.
 - **Commandes** : suivi des commandes, statuts et numéros de suivi.
 - **Boutique en ligne** : activation de la commande, comptes clients, historique, modes de livraison (retrait sur place, Colissimo à domicile, point relais, tournée locale) avec tarifs par zone ou par tranche de poids, livraison offerte à partir d'un montant, délais et messages.
-- **Paiement et livraison** (`/Admin/Integrations`), en trois parties repliables avec leur état en clair :
+- **Paiement et livraison** (`/Admin/Integrations`), en parties repliables avec leur état en clair :
   - **PayPal** : activation, mode test (sandbox) ou réel, identifiant client, clé secrète, devise, nom affiché, test de connexion.
   - **Facturation** : identité du vendeur, SIRET, TVA (non applicable ou taux), préfixe de numérotation, conditions de paiement, message de bas de facture.
   - **Colissimo et points relais** : identifiants Colissimo avec test de connexion, carte de choix du point relais pendant la commande, lien de recherche de repli, adresse d'expédition, poids de l'emballage, poids maximum d'un colis, signature, assurance.
   - Les secrets (clé PayPal, mot de passe Colissimo) sont **chiffrés** (Data Protection) et jamais réaffichés.
+
+### Points relais en direct
+
+Dans **Admin → Boutique en ligne → Ajouter une livraison en point relais**, choisissez une offre via Boxtal ou une offre **contrat direct**. Le mode est ajouté inactif : renseignez son prix, son délai et, si souhaité, le seuil de livraison offerte avant de l’activer. Le widget Colissimo existant reste indépendant.
+
+Dans **Admin → Paiement, facturation et livraison**, renseignez les accès et lancez un test de recherche par offre et code postal avant d’activer les modes dans la boutique.
+
+- **Boxtal** (Mondial Relay, Chronopost et Colissimo) : saisissez la clé d’accès et la clé secrète de votre [application Boxtal API v3](https://developer.boxtal.com/fr/fr/apiv3/guide/auth-api-v3). Le test est disponible dans l’administration avec les clés de test ; les offres Boxtal en mode test ne s’affichent dans la boutique qu’en développement.
+- **Relais Colis** : demandez au [service professionnel Relais Colis](https://relaiscolis.com/offer) la clé Live Mapping et le code enseigne. Ce réseau n’utilise pas le compte Boxtal.
+- **Contrats directs** : ouvrez **Admin → Paiement, facturation et livraison → Contrats transporteur directs**. Pour [Mondial Relay](https://connect.mondialrelay.com/), utilisez le code enseigne et la clé privée du Web Service, pas le mot de passe de connexion au portail. Pour **Chronopost Relais 13** ou **Shop2Shop**, utilisez le numéro de compte, le mot de passe Web Services et le code produit correspondant (code service si fourni) ; l’offre doit être autorisée à rechercher les relais sur ce contrat. Pour **Colissimo Point Retrait**, utilisez une clé API Colissimo autorisée à accéder au Web Service Point Retrait. Testez chaque contrat direct avant de l’activer ; son tarif et son activation sont indépendants de Boxtal.
+- Les clés saisies dans le back-office sont chiffrées avec Data Protection, jamais réaffichées, et priment sur la configuration de l’hébergeur. Si vous les retirez, le site reprend les accès fournis par User Secrets ou variables d’environnement, s’ils existent (`Boxtal__AccessKey`, `Boxtal__SecretKey`, `Boxtal__UseSandbox`, `RelaisColis__MappingKey`, `RelaisColis__StoreCode`). Ne journalisez pas l’URL sortante Relais Colis : son API impose la clé dans la chaîne de requête.
+
+À la commande, le client lance une recherche par code postal français et choisit un point dans la liste. Le point est revérifié avant l’enregistrement ; le nom, l’adresse et la référence figurent dans la commande. Les tarifs sont ceux de la boutique : cette intégration ne compare pas les prix des transporteurs et ne crée ni envoi ni étiquette.
 
 ### À venir
 Branchement du paiement PayPal dans le tunnel de commande (les réglages sont prêts, la commande reste pour l'instant « en attente »), génération des factures et étiquettes Colissimo, e-mails de commande, journal d'actualités, SEO (sitemap, JSON-LD), bandeau cookies. Voir [`PLAN.md`](PLAN.md).

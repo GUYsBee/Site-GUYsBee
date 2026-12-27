@@ -16,6 +16,7 @@ public class PrestationsModel : PageModel
     public ContentPage PageData { get; private set; } = null!;
     public string IntroHtml => SiteText.Pick(PageData.BodyHtml, PageData.BodyHtmlEn);
     public List<Prestation> Cards { get; private set; } = new();
+    public ExperienceBanner Banner { get; private set; } = new();
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -23,6 +24,7 @@ public class PrestationsModel : PageModel
             .FirstOrDefaultAsync(p => p.Key == "prestations" && p.IsPublished);
         if (page is null) return NotFound();
         PageData = page;
+        Banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Prestations);
         Cards = await _db.Prestations.AsNoTracking().Include(p => p.Media)
             .Where(p => p.IsVisible).OrderBy(p => p.SortOrder).ThenBy(p => p.Id).ToListAsync();
         return Page();
