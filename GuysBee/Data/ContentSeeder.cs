@@ -38,7 +38,7 @@ public static class ContentSeeder
                 new ContentPage
                 {
                     Key = "cgv", Slug = "cgv", Title = "Conditions générales de vente", SortOrder = 2,
-                    BodyHtml = "<p><strong>Modèle à faire valider avant la mise en ligne.</strong></p><h2>Vendeur</h2><p>GUY's Bee, 69690 Saint-Julien-sur-Bibost. Téléphone : 06 50 51 12 36. E-mail : GUYsBee@hotmail.com.</p><h2>Produits et prix</h2><p>Les prix sont indiqués en euros, toutes taxes comprises. Ils peuvent évoluer ; le prix applicable est celui affiché au moment de la commande.</p><h2>Paiement</h2><p>Le paiement s'effectue en ligne via PayPal.</p><h2>Livraison</h2><p>Les modes, délais et frais de livraison sont indiqués avant la validation de la commande.</p><h2>Droit de rétractation</h2><p>À compléter selon la réglementation en vigueur.</p>"
+                    BodyHtml = LegalTexts.Cgv
                 },
                 new ContentPage
                 {
@@ -126,6 +126,12 @@ public static class ContentSeeder
             m.Label = m.Label == "Nos miels" ? "Nos produits" : "L'exploitation";
         foreach (var p in await db.ContentPages.Where(p => p.Key == "histoire" && p.Title == "Notre histoire").ToListAsync())
             p.Title = "L'exploitation";
+        // Complète les CGV d'une base existante, tant que l'ancien modèle inachevé est encore en place.
+        foreach (var p in await db.ContentPages.Where(p => p.Key == "cgv" && p.BodyHtml.Contains("À compléter selon la réglementation en vigueur.")).ToListAsync())
+        {
+            p.BodyHtml = LegalTexts.Cgv;
+            p.UpdatedUtc = DateTime.UtcNow;
+        }
         foreach (var h in await db.HomeSections.Where(h => h.Kind == "ProduitsDeSaison" && h.Title == "Nos miels").ToListAsync())
             h.Title = "Nos produits";
 

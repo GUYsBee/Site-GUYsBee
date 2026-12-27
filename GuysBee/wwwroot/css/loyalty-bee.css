@@ -1,0 +1,30 @@
+/* Abeille à compléter du programme de fidélité (panier, commande et essai dans l'administration). */
+.gb-bee { display: grid; grid-template-columns: 7rem 1fr; column-gap: .75rem; align-items: center; margin: 0 0 .75rem; }
+.gb-bee[hidden] { display: none; }
+.gb-bee-art { grid-row: span 2; width: 100%; height: auto; }
+.gb-bee .gb-bee-title { align-self: end; margin: 0; font-weight: 700; line-height: 1.3; }
+.gb-bee .gb-bee-progress { align-self: start; margin: 0; font-size: .85rem; }
+
+/* Pièce manquante : silhouette en pointillés. */
+.gb-bee-part * { fill: none; stroke: #8c6d3f; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.gb-bee-part-on * { stroke: #2b2118; stroke-dasharray: none; }
+.gb-bee-part-on .gb-bee-yellow { fill: #f5b700; }
+.gb-bee-part-on .gb-bee-dark { fill: #2b2118; }
+.gb-bee-part-on .gb-bee-wing { fill: #dcefff; fill-opacity: .9; }
+.gb-bee-part-on .gb-bee-line { stroke-width: 2.5; stroke-linecap: round; }
+.gb-bee-part-on { animation: gb-bee-pop .45s ease-out; transform-box: fill-box; transform-origin: center; }
+
+.gb-bee-sparkle { display: none; fill: #c8901a; }
+.gb-bee-complete .gb-bee-sparkle { display: inline; }
+/* Animations de moins de 5 secondes (WCAG 2.2.2). */
+.gb-bee-complete .gb-bee-flight { animation: gb-bee-hover 1.4s ease-in-out 3; }
+/* L'animation porte sur le groupe : transform-box sur l'ellipse déplacerait sa rotation. */
+.gb-bee-complete .gb-bee-flap { animation: gb-bee-flap .14s linear 28 alternate; transform-origin: center bottom; }
+
+@keyframes gb-bee-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes gb-bee-hover { 50% { transform: translateY(-6px); } }
+@keyframes gb-bee-flap { to { transform: scaleY(.75); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .gb-bee-part-on, .gb-bee-complete .gb-bee-flight, .gb-bee-complete .gb-bee-flap { animation: none; }
+}

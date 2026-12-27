@@ -4,6 +4,9 @@
 @{
     ViewData["Title"] = "Valider ma commande";
 }
+@section Styles {
+    <link rel="stylesheet" href="~/css/loyalty-bee.css" asp-append-version="true" />
+}
 <section class="gb-section">
     <div class="gb-container gb-prose gb-shop-page">
         <h1>Valider ma commande</h1>
@@ -22,9 +25,15 @@
             </ul>
             <p class="gb-summary-total"><span>Articles</span><strong>@Model.ItemsTotal.ToString("0.00") €</strong></p>
             <p class="gb-summary-note">@(Model.HasPhysicalItems ? "Frais de livraison ajoutés selon le mode choisi." : "Aucun frais de livraison.")</p>
-            @if (Model.Loyalty.NextText is { } nextGift)
+            @if (Model.Loyalty.Bee is not null)
             {
-                <p class="gb-loyalty gb-loyalty-next">@nextGift <a href="/Panier">Modifier mon panier</a></p>
+                <div class="gb-loyalty">
+                    <partial name="_LoyaltyBee" model="Model.Loyalty" />
+                    @if (Model.Loyalty.NextText is { } nextGift)
+                    {
+                        <p class="gb-loyalty-next">@nextGift <a href="/Panier">Modifier mon panier</a></p>
+                    }
+                </div>
             }
         </aside>
 

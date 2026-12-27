@@ -14,9 +14,32 @@ public static class LoyaltyKeys
 public record LoyaltyOffer(int Id, decimal MinAmount, int MinPreviousOrders, string Name,
     int? VariantId = null, int WeightGrams = 0, MediaAsset? Media = null);
 
+/// <summary>Abeille à compléter : elle gagne des pièces à mesure que le panier approche du premier cadeau.</summary>
+public record LoyaltyBee(int Step)
+{
+    public const int Parts = 6;
+    public bool Complete => Step == Parts;
+
+    public string Title => Complete
+        ? SiteText.Pick("Bzz ! Votre abeille est complète", "Buzz! Your bee is complete")
+        : SiteText.Pick("Complétez votre abeille", "Complete your bee");
+
+    public string Progress => SiteText.Pick($"{Step} pièce(s) sur {Parts}", $"{Step} of {Parts} pieces");
+
+    /// <summary>Complète seulement une fois le montant atteint ; au moins une pièce dès le premier euro.</summary>
+    public static LoyaltyBee Toward(decimal amount, decimal target) => new(
+        amount >= target ? Parts
+        : amount <= 0 ? 0
+        : Math.Clamp((int)(amount * Parts / target), 1, Parts - 1));
+}
+
 public record LoyaltyResult(bool SignedIn, LoyaltyOffer? Gift, LoyaltyOffer? Next, decimal Amount)
 {
     public static readonly LoyaltyResult None = new(false, null, null, 0m);
+
+    public LoyaltyBee? Bee => Gift is not null ? new LoyaltyBee(LoyaltyBee.Parts)
+        : Next is not null ? LoyaltyBee.Toward(Amount, Next.MinAmount)
+        : null;
 
     public string? GiftText => Gift is null
         ? null
@@ -25,10 +48,16 @@ public record LoyaltyResult(bool SignedIn, LoyaltyOffer? Gift, LoyaltyOffer? Nex
     public string? NextText => Next is null
         ? null
         : !SignedIn
-            ? SiteText.Pick($"Connectez-vous pour recevoir « {Next.Name} » offert dès {Next.MinAmount:0.00} € de produits.",
-                $"Sign in to get ‘{Next.Name}’ free from {Next.MinAmount:0.00} € of products.")
-            : SiteText.Pick($"Plus que {Next.MinAmount - Amount:0.00} € de produits pour recevoir : {Next.Name}.",
-                $"Spend {Next.MinAmount - Amount:0.00} € more on products to get: {Next.Name}.");
+            ? Amount >= Next.MinAmount
+                ? SiteText.Pick($"Connectez-vous pour recevoir « {Next.Name} » offert.",
+                    $"Sign in to get ‘{Next.Name}’ for free.")
+                : SiteText.Pick($"Connectez-vous pour recevoir « {Next.Name} » offert dès {Next.MinAmount:0.00} € de produits.",
+                    $"Sign in to get ‘{Next.Name}’ free from {Next.MinAmount:0.00} € of products.")
+            : Gift is null
+                ? SiteText.Pick($"Plus que {Next.MinAmount - Amount:0.00} € de produits pour recevoir : {Next.Name}.",
+                    $"Spend {Next.MinAmount - Amount:0.00} € more on products to get: {Next.Name}.")
+                : SiteText.Pick($"Envie de mieux ? Encore {Next.MinAmount - Amount:0.00} € de produits pour recevoir à la place : {Next.Name}.",
+                    $"Fancy more? Spend {Next.MinAmount - Amount:0.00} € more on products to get this instead: {Next.Name}.");
 }
 
 public static class LoyaltyRules

@@ -5,6 +5,9 @@
 @{
     ViewData["Title"] = SiteText.Pick("Mon panier", "My basket");
 }
+@section Styles {
+    <link rel="stylesheet" href="~/css/loyalty-bee.css" asp-append-version="true" />
+}
 <section class="gb-section">
     <div class="gb-container gb-prose gb-shop-page gb-cart-page">
         <header class="gb-cart-intro">
@@ -100,6 +103,7 @@
                         ? SiteText.Pick("Les frais de livraison sont calculés à l'étape suivante.", "Delivery costs are calculated at the next step.")
                         : SiteText.Pick("Aucun frais de livraison pour ce panier.", "No delivery costs for this basket."))</p>
                     <div class="gb-loyalty" data-cart-loyalty aria-live="polite" hidden="@(Model.Loyalty.GiftText is null && Model.Loyalty.NextText is null)">
+                        <partial name="_LoyaltyBee" model="Model.Loyalty" />
                         <div class="gb-loyalty-gift" data-loyalty-gift hidden="@(Model.Loyalty.GiftText is null)">
                             <img class="gb-loyalty-photo" data-loyalty-photo src="@Model.GiftPhoto" alt="" width="64" height="64" hidden="@(Model.GiftPhoto is null)" />
                             <p data-loyalty-gift-text>@Model.Loyalty.GiftText</p>

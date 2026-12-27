@@ -1,0 +1,41 @@
+@using GuysBee.Services.Shop
+@model LoyaltyResult
+@{
+    var bee = Model.Bee;
+    var step = bee?.Step ?? 0;
+    string Part(int number) => step >= number ? "gb-bee-part gb-bee-part-on" : "gb-bee-part";
+}
+<div class="gb-bee @(bee?.Complete == true ? "gb-bee-complete" : "")" data-bee hidden="@(bee is null)">
+    <svg class="gb-bee-art" viewBox="0 0 128 92" aria-hidden="true" focusable="false">
+        <g class="gb-bee-flight">
+            <g class="@Part(5) gb-bee-flap" data-bee-part="5">
+                <ellipse class="gb-bee-wing" cx="50" cy="26" rx="12" ry="20" transform="rotate(-28 50 26)" />
+            </g>
+            <g class="@Part(6) gb-bee-flap" data-bee-part="6">
+                <ellipse class="gb-bee-wing" cx="70" cy="24" rx="12" ry="20" transform="rotate(16 70 24)" />
+            </g>
+            <g class="@Part(1)" data-bee-part="1">
+                <ellipse class="gb-bee-yellow" cx="55" cy="57" rx="33" ry="24" />
+            </g>
+            <g class="@Part(2)" data-bee-part="2">
+                <path class="gb-bee-dark" d="M40 35.6 Q44 34 48 33.5 Q44 57 48 80.5 Q44 80 40 78.4 Q36 57 40 35.6 Z" />
+                <path class="gb-bee-dark" d="M58 33.1 Q62 33.3 66 34.4 Q62 57 66 79.6 Q62 80.7 58 80.9 Q54 57 58 33.1 Z" />
+                <path class="gb-bee-dark" d="M23 52 L11 57 L23 62 Z" />
+            </g>
+            <g class="@Part(3)" data-bee-part="3">
+                <circle class="gb-bee-yellow" cx="92" cy="51" r="18" />
+                <circle class="gb-bee-dark" cx="98" cy="46" r="3.5" />
+                <path class="gb-bee-line" d="M93 58 q5 5 11 0" />
+            </g>
+            <g class="@Part(4)" data-bee-part="4">
+                <path class="gb-bee-line" d="M93 34 Q94 20 104 15" />
+                <path class="gb-bee-line" d="M102 38 Q108 28 117 29" />
+                <circle class="gb-bee-dark" cx="105" cy="14" r="3" />
+                <circle class="gb-bee-dark" cx="118" cy="29" r="3" />
+            </g>
+        </g>
+        <path class="gb-bee-sparkle" d="M14 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z M112 66 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" />
+    </svg>
+    <p class="gb-bee-title" data-bee-title>@bee?.Title</p>
+    <p class="gb-bee-progress" data-bee-progress>@bee?.Progress</p>
+</div>

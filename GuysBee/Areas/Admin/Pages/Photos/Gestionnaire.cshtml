@@ -11,6 +11,7 @@
 }
 @section Scripts {
     <script src="~/js/admin-hero-preview.js" asp-append-version="true"></script>
+    <script src="~/js/admin-carousel-crop.js" asp-append-version="true" defer></script>
 }
 
 <header class="gb-admin-section-head">
@@ -50,6 +51,7 @@
         </div>
         <gb-edit-popup id="gb-carousel-add" label="@SiteText.Pick("Ajouter une photo", "Add a photo")" heading="@SiteText.Pick("Ajouter au carrousel", "Add to carousel")" form-id="gb-carousel-add-form" button-class="btn btn-warning">
             <form id="gb-carousel-add-form" method="post" asp-page-handler="CarouselAdd" asp-route-q="@Model.Q" asp-route-theme="@Model.Theme" asp-route-filter="@Model.Filter" enctype="multipart/form-data">
+                <input type="hidden" name="cropSourceId" />
                 <label class="form-label" for="gb-carousel-add-photo">@SiteText.Pick("Envoyer une nouvelle photo", "Upload a new photo")</label>
                 <input id="gb-carousel-add-photo" name="photo" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" data-crop-ratio="1.7778" />
                 <p class="gb-admin-help mt-1">@SiteText.Pick("La nouvelle photo est recadrée et prévisualisée avant l'envoi. JPG, PNG ou WebP, 15 Mo maximum.", "The new photo is cropped and previewed before upload. JPG, PNG or WebP, up to 15 MB.")</p>
@@ -72,11 +74,15 @@
                                     var photoLabel = PhotoUi.Caption(photo);
                                     if (string.IsNullOrWhiteSpace(photoLabel)) photoLabel = photo.SourceFileName;
                                     <label class="gb-carousel-choice" title="@photoLabel">
-                                        <input type="radio" name="mediaId" value="@photo.Id" />
+                                        <input type="radio" name="mediaId" value="@photo.Id" data-gb-carousel-crop-src="@MediaUrls.Src(photo, 1200)" data-gb-carousel-crop-name="@(photo.BaseName).webp" data-gb-carousel-crop-source="@photo.Id" />
                                         <img src="@MediaUrls.Src(photo, 480)" alt="@PhotoUi.Alt(photo)" loading="lazy" width="240" height="135" />
                                         <span>@photoLabel</span>
                                     </label>
                                 }
+                            </div>
+                            <div class="gb-carousel-crop-actions mt-3">
+                                <button type="button" class="btn btn-outline-dark btn-sm" data-gb-carousel-crop-choice disabled>@SiteText.Pick("Recadrer la photo choisie pour le carrousel", "Crop the selected photo for the carousel")</button>
+                                <p class="gb-admin-help mb-0" role="status" data-gb-carousel-crop-status></p>
                             </div>
                         }
                     </div>
@@ -153,7 +159,15 @@
                             <gb-edit-popup id="gb-carousel-replace-@hero.Id" label="@SiteText.Pick("Changer", "Replace")" heading="@SiteText.Pick($"Remplacer la photo {slideIndex + 1}", $"Replace photo {slideIndex + 1}")" form-id="gb-carousel-replace-form-@hero.Id" button-class="btn btn-outline-dark btn-sm">
                                 <form id="gb-carousel-replace-form-@hero.Id" method="post" asp-page-handler="CarouselReplace" asp-route-q="@Model.Q" asp-route-theme="@Model.Theme" asp-route-filter="@Model.Filter" enctype="multipart/form-data">
                                     <input type="hidden" name="id" value="@hero.Id" />
+                                    <input type="hidden" name="cropSourceId" />
                                     <img class="gb-carousel-current-image" src="@MediaUrls.Src(hero, 800)" alt="@PhotoUi.Alt(hero)" loading="lazy" />
+                                    <div class="gb-carousel-crop-actions mt-2">
+                                        <button type="button" class="btn btn-outline-dark btn-sm" data-gb-carousel-crop-current
+                                                data-gb-carousel-crop-src="@MediaUrls.Src(hero, 1200)" data-gb-carousel-crop-name="@(hero.BaseName).webp" data-gb-carousel-crop-source="@hero.Id">
+                                            @SiteText.Pick("Recadrer cette image pour le carrousel", "Crop this image for the carousel")
+                                        </button>
+                                        <p class="gb-admin-help mb-0" role="status" data-gb-carousel-crop-status></p>
+                                    </div>
                                     <label class="form-label mt-3" for="gb-carousel-replace-photo-@hero.Id">@SiteText.Pick("Envoyer la nouvelle photo", "Upload the replacement photo")</label>
                                     <input id="gb-carousel-replace-photo-@hero.Id" name="photo" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" data-crop-ratio="1.7778" />
                                     <p class="gb-admin-help mt-1">@SiteText.Pick("La photo envoyée remplace le choix fait ci-dessous.", "An uploaded photo takes priority over a choice below.")</p>
@@ -175,11 +189,15 @@
                                                         var choiceLabel = PhotoUi.Caption(choice);
                                                         if (string.IsNullOrWhiteSpace(choiceLabel)) choiceLabel = choice.SourceFileName;
                                                         <label class="gb-carousel-choice" title="@choiceLabel">
-                                                            <input type="radio" name="mediaId" value="@choice.Id" />
+                                                            <input type="radio" name="mediaId" value="@choice.Id" data-gb-carousel-crop-src="@MediaUrls.Src(choice, 1200)" data-gb-carousel-crop-name="@(choice.BaseName).webp" data-gb-carousel-crop-source="@choice.Id" />
                                                             <img src="@MediaUrls.Src(choice, 480)" alt="@PhotoUi.Alt(choice)" loading="lazy" width="240" height="135" />
                                                             <span>@choiceLabel</span>
                                                         </label>
                                                     }
+                                                </div>
+                                                <div class="gb-carousel-crop-actions mt-3">
+                                                    <button type="button" class="btn btn-outline-dark btn-sm" data-gb-carousel-crop-choice disabled>@SiteText.Pick("Recadrer la photo choisie pour le carrousel", "Crop the selected photo for the carousel")</button>
+                                                    <p class="gb-admin-help mb-0" role="status" data-gb-carousel-crop-status></p>
                                                 </div>
                                             }
                                         </div>

@@ -9,6 +9,7 @@
 ### Boutique
 - Les clients connectés reçoivent un cadeau selon le montant des produits de leur panier (hors livraison, animations et parrainages) : un seul cadeau, celui du palier le plus élevé atteint.
 - Le panier annonce le cadeau obtenu et le montant manquant pour le palier suivant ; la commande l'ajoute à 0 €.
+- Jeu de l'abeille : dans le panier et à la commande, une abeille se complète en 6 pièces (corps, rayures, tête, antennes, ailes) ; entière, elle s'envole et le cadeau est débloqué. L'essai de l'administration la montre aussi. Animations coupées si le visiteur a demandé moins de mouvement.
 
 ### Administration
 - Plus d'outils > Programme de fidélité : activation, paliers (montant, nombre de commandes déjà payées), produit de la boutique (le stock diminue) ou cadeau personnalisé avec photo, essai sur un panier test.

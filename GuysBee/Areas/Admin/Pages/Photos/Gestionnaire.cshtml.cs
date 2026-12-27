@@ -101,7 +101,7 @@ public class GestionnaireModel : PageModel
         return Back();
     }
 
-    public async Task<IActionResult> OnPostCarouselAddAsync(IFormFile? photo, int? mediaId)
+    public async Task<IActionResult> OnPostCarouselAddAsync(IFormFile? photo, int? mediaId, int? cropSourceId)
     {
         var (asset, error) = await ResolveCarouselPhotoAsync(photo, mediaId);
         if (error is not null)
@@ -114,6 +114,7 @@ public class GestionnaireModel : PageModel
             TempData["Error"] = SiteText.Pick("Cette photo est déjà dans le carrousel.", "This photo is already in the carousel.");
             return Back();
         }
+        await CopyCropMetadataAsync(asset, cropSourceId);
 
         asset.ShowInHero = true;
         asset.Status = MediaStatus.Published;
@@ -123,7 +124,7 @@ public class GestionnaireModel : PageModel
         return Back();
     }
 
-    public async Task<IActionResult> OnPostCarouselReplaceAsync(int id, IFormFile? photo, int? mediaId)
+    public async Task<IActionResult> OnPostCarouselReplaceAsync(int id, IFormFile? photo, int? mediaId, int? cropSourceId)
     {
         var current = await _db.MediaAssets.FindAsync(id);
         if (current is not { ShowInHero: true, Status: MediaStatus.Published, Kind: MediaKind.Image }) return NotFound();
@@ -144,6 +145,7 @@ public class GestionnaireModel : PageModel
             TempData["Error"] = SiteText.Pick("Cette photo est déjà dans une autre position du carrousel.", "This photo is already in another carousel position.");
             return Back();
         }
+        await CopyCropMetadataAsync(replacement, cropSourceId);
 
         var sortOrder = current.SortOrder;
         var replacementSortOrder = replacement.SortOrder;
@@ -193,6 +195,21 @@ public class GestionnaireModel : PageModel
         return asset is not { Kind: MediaKind.Image }
             ? (null, SiteText.Pick("Le fichier choisi n'est pas une photo.", "The selected file is not a photo."))
             : (asset, null);
+    }
+
+    private async Task CopyCropMetadataAsync(MediaAsset target, int? sourceId)
+    {
+        if (sourceId is not int id || id == target.Id) return;
+        var source = await _db.MediaAssets.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id && m.Kind == MediaKind.Image);
+        if (source is null) return;
+
+        target.Caption = source.Caption;
+        target.CaptionEn = source.CaptionEn;
+        target.AltText = source.AltText;
+        target.AltTextEn = source.AltTextEn;
+        target.Theme = source.Theme;
+        target.Season = source.Season;
+        target.TakenOn = source.TakenOn;
     }
 
     public async Task<IActionResult> OnPostHeroAsync(int id)

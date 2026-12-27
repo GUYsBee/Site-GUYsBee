@@ -86,7 +86,7 @@ public class PanierModel : PageModel
             quantity = line?.Quantity ?? 0,
             lineTotal = (line?.LineTotal ?? 0).ToString("0.00") + " €",
             total = Total.ToString("0.00") + " €",
-            loyalty = new { gift = Loyalty.GiftText, photo = GiftPhoto, next = Loyalty.NextText }
+            loyalty = new { gift = Loyalty.GiftText, photo = GiftPhoto, next = Loyalty.NextText, bee = Loyalty.Bee }
         });
     }
 }

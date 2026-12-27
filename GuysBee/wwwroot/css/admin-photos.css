@@ -70,6 +70,8 @@
 .gb-carousel-move-actions { display: flex; gap: .35rem; margin-right: auto !important; }
 
 .gb-carousel-current-image { display: block; width: min(100%, 42rem); max-height: 45vh; margin: auto; object-fit: contain; border-radius: 12px; background: #f6f0e4; }
+.gb-carousel-crop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.gb-carousel-crop-actions .gb-admin-help { flex: 1 1 14rem; }
 .gb-carousel-choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .65rem; }
 .gb-carousel-choice { position: relative; display: block; min-width: 0; padding: .35rem; border: 1px solid #ddd1b9; border-radius: 10px; cursor: pointer; }
 .gb-carousel-choice input { position: absolute; opacity: 0; }
