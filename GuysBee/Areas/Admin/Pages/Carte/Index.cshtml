@@ -1,0 +1,119 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Carte.IndexModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = Pick("Carte à partager", "Card to share");
+    var data = new
+    {
+        brand = Model.Brand,
+        logo = Model.Logo,
+        background = Model.Background,
+        titleFontFile = Model.TitleFontFile,
+        titleFontStack = Model.TitleFontStack,
+        products = Model.Products,
+        groups = Model.Groups,
+        labels = new
+        {
+            products = Pick("Nos produits", "Our products"),
+            offers = Pick("Vivez la ruche avec nous", "Join us at the hive"),
+            empty = Pick("Cochez au moins un produit ou une prestation.", "Tick at least one product or service."),
+            ready = Pick("Image prête à être partagée.", "Image ready to share."),
+            small = Pick("Image prête, mais il y a beaucoup de contenu : le texte est petit. Décochez quelques lignes pour le rendre plus lisible.", "Image ready, but there is a lot in it: the text is small. Untick a few lines to make it easier to read."),
+            failed = Pick("L’image n’a pas pu être créée. Rechargez la page.", "The image could not be created. Reload the page."),
+            shareFailed = Pick("Le partage n’a pas abouti. Utilisez « Télécharger l’image ».", "Sharing did not work. Use ‘Download image’.")
+        }
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-carte.css" asp-append-version="true" />
+}
+<header class="gb-admin-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Une belle image avec vos produits, vos prix et vos activités, à publier sur vos réseaux. Choisissez le format, vérifiez l’aperçu, puis téléchargez ou partagez.", "A picture of your products, prices and activities to post on social media. Pick a size, check the preview, then download or share.")</p>
+</header>
+
+<div class="gb-carte-layout" id="gbCarte">
+    <section class="gb-carte-preview gb-admin-card" aria-label="@Pick("Aperçu", "Preview")">
+        <canvas class="gb-carte-canvas" width="1080" height="1350" role="img" aria-label="@Pick("Aperçu de l’image", "Image preview")" data-gb-carte-canvas></canvas>
+        <p class="gb-admin-help gb-carte-status" role="status" data-gb-carte-status>@Pick("Préparation de l’image…", "Preparing the image…")</p>
+        <div class="gb-carte-actions">
+            <button type="button" class="btn btn-warning gb-carte-btn" data-gb-carte-download disabled>@Pick("Télécharger l’image", "Download image")</button>
+            <button type="button" class="btn btn-outline-dark gb-carte-btn" data-gb-carte-share hidden disabled>@Pick("Partager…", "Share…")</button>
+        </div>
+    </section>
+
+    <div class="gb-carte-options">
+        <fieldset class="gb-admin-card gb-carte-fieldset">
+            <legend>@Pick("Format", "Size")</legend>
+            <label class="form-check"><input class="form-check-input" type="radio" name="gbCarteFormat" value="1350" checked data-gb-carte-format /> <span class="form-check-label">@Pick("Publication Instagram et Facebook (portrait)", "Instagram and Facebook post (portrait)")</span></label>
+            <label class="form-check"><input class="form-check-input" type="radio" name="gbCarteFormat" value="1080" data-gb-carte-format /> <span class="form-check-label">@Pick("Publication carrée", "Square post")</span></label>
+            <label class="form-check"><input class="form-check-input" type="radio" name="gbCarteFormat" value="1920" data-gb-carte-format /> <span class="form-check-label">@Pick("Story, statut WhatsApp", "Story, WhatsApp status")</span></label>
+        </fieldset>
+
+        <div class="gb-admin-card">
+            <h2>@Pick("Textes de l’image", "Image wording")</h2>
+            <label class="form-label" for="gbCarteHeadline">@Pick("Titre", "Headline")</label>
+            <input id="gbCarteHeadline" class="form-control mb-2" maxlength="70" value="@Model.Headline" data-gb-carte-text="headline" />
+            <label class="form-label" for="gbCarteTagline">@Pick("Phrase d’accroche", "Tagline")</label>
+            <input id="gbCarteTagline" class="form-control mb-2" maxlength="70" value="@Model.Tagline" data-gb-carte-text="tagline" />
+            <label class="form-label" for="gbCarteInvitation">@Pick("Message du bas", "Closing message")</label>
+            <input id="gbCarteInvitation" class="form-control mb-2" maxlength="60" value="@Model.Invitation" data-gb-carte-text="invitation" />
+            <label class="form-label" for="gbCarteContact">@Pick("Pour vous contacter", "How to reach you")</label>
+            <input id="gbCarteContact" class="form-control mb-2" maxlength="90" value="@Model.ContactLine" data-gb-carte-text="contact" />
+            <label class="form-label" for="gbCarteSocial">@Pick("Vos réseaux", "Your social media")</label>
+            <input id="gbCarteSocial" class="form-control" maxlength="90" value="@Model.SocialLine" data-gb-carte-text="social" />
+            @if (Model.Background is not null)
+            {
+                <div class="form-check mt-3">
+                    <input id="gbCartePhoto" class="form-check-input" type="checkbox" checked data-gb-carte-background />
+                    <label class="form-check-label" for="gbCartePhoto">@Pick("Photo d’accueil en fond du titre", "Home page photo behind the headline")</label>
+                </div>
+            }
+        </div>
+
+        <div class="gb-admin-card">
+            <h2>@Pick("Produits et prix", "Products and prices")</h2>
+            @if (Model.Products.Count == 0)
+            {
+                <p class="gb-admin-help">@Pick("Aucun produit visible avec un prix.", "No visible product with a price.")</p>
+            }
+            @foreach (var product in Model.Products)
+            {
+                <fieldset class="gb-carte-fieldset gb-carte-product">
+                    <legend>@product.Name</legend>
+                    @if (product.NoneForSale)
+                    {
+                        <p class="gb-admin-help gb-carte-note">@Pick("Aucun format n’est proposé à la vente : vérifiez ces prix.", "No size is currently for sale: check these prices.")</p>
+                    }
+                    @foreach (var format in product.Formats)
+                    {
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" checked="@format.Selected" data-gb-carte-format-id="@format.Id" />
+                            <span class="form-check-label">@format.Label : @format.Price</span>
+                        </label>
+                    }
+                </fieldset>
+            }
+            <a asp-area="Admin" asp-page="/Miels/Index">@Pick("Modifier les prix", "Change prices")</a>
+        </div>
+
+        @foreach (var group in Model.Groups)
+        {
+            <fieldset class="gb-admin-card gb-carte-fieldset">
+                <legend>@group.Title</legend>
+                @foreach (var offer in group.Items)
+                {
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" checked data-gb-carte-offer="@offer.Key" />
+                        <span class="form-check-label">@offer.Name@(string.IsNullOrWhiteSpace(offer.Price) ? "" : " : " + offer.Price)</span>
+                    </label>
+                }
+            </fieldset>
+        }
+    </div>
+</div>
+
+<script type="application/json" id="gbCarteData">@Html.Raw(JsonSerializer.Serialize(data, JsonSerializerOptions.Web))</script>
+@section Scripts {
+    <script src="~/js/admin-carte.js" asp-append-version="true"></script>
+}

@@ -104,6 +104,8 @@
                 {
                     <a class="gb-sidebar-link @(IsCurrent(link.Page) ? "gb-active" : "")" aria-current="@(IsCurrent(link.Page) ? "page" : null)" asp-area="Admin" asp-page="@link.Page">@link.Label</a>
                 }
+                <p class="gb-sidebar-label">@Pick("Génération carte GUY’s Bee", "GUY’s Bee card maker")</p>
+                <a class="gb-sidebar-link @(IsCurrent("/Carte/Index") ? "gb-active" : "")" aria-current="@(IsCurrent("/Carte/Index") ? "page" : null)" asp-area="Admin" asp-page="/Carte/Index">@Pick("Carte à partager", "Card to share")</a>
                 <p class="gb-sidebar-label">@Pick("Rubriques", "Sections")</p>
                 @foreach (var group in groups)
                 {

@@ -191,8 +191,6 @@ body.theme-modern .gb-home-public .gb-hero-scene .gb-hero::before {
     border-radius: 0;
     background: none;
     filter: none;
-    backdrop-filter: blur(7px);
-    mask-image: radial-gradient(ellipse 66% 70% at center, transparent 64%, #000 100%);
 }
 body.theme-modern .gb-home-public .gb-hero-scene .gb-hero::after,
 body.theme-modern .gb-hero-landscape::after {
@@ -362,6 +360,8 @@ body.theme-modern .gb-featured .gb-card-text { padding-right: 1.8rem; }
         background: linear-gradient(90deg, var(--gb-paper), transparent 25%),
                     linear-gradient(0deg, var(--gb-paper), transparent 14%);
     }
+    /* Aucun flou hérité du bloc de texte sur la partie de la photo qu'il chevauche. */
+    body.theme-modern .gb-home-public .gb-hero-intro { backdrop-filter: none; }
     body.theme-modern .gb-hero-location { top: 1.3rem; }
     body.theme-modern .gb-home-values { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
     body.theme-modern .gb-home-value { justify-content: center; padding-inline: .8rem; }
