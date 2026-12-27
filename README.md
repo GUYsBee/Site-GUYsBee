@@ -112,29 +112,147 @@ git --version
 
 ## Installation locale
 
+Deux méthodes sont possibles. La méthode VS Code ci-dessous est recommandée pour une personne qui ne développe pas : elle guide toute l'installation, puis le site se lance avec une seule touche.
+
+### Méthode recommandée : VS Code, pas à pas
+
+#### 1. Installer les logiciels nécessaires
+
+Installez une seule fois :
+
+1. [Visual Studio Code](https://code.visualstudio.com/) ;
+2. le [SDK .NET 10](https://dotnet.microsoft.com/download), en choisissant **SDK** et non uniquement **Runtime** ;
+3. [Git pour Windows](https://git-scm.com/download/win).
+
+Utilisez les options proposées par défaut, puis redémarrez l'ordinateur. Ouvrez ensuite VS Code.
+
+#### 2. Vérifier les installations
+
+Dans VS Code, ouvrez **Terminal > Nouveau terminal**, puis lancez :
+
 ```powershell
-git clone https://github.com/GUYsBee/Site-GUYsBee.git
-cd Site-GUYsBee
-dotnet restore
-dotnet run --project GuysBee --launch-profile https
+dotnet --version
+git --version
 ```
 
-Les adresses par défaut du profil `https` sont :
+Chaque commande doit afficher un numéro de version. Si `dotnet` ou `git` n'est pas reconnu, fermez et rouvrez VS Code ; si le message persiste, réinstallez l'outil concerné puis redémarrez Windows.
 
-- site : <https://localhost:7160>
-- administration : <https://localhost:7160/Admin>
+#### 3. Récupérer le projet depuis GitHub
 
-Si le certificat HTTPS local n'est pas encore approuvé :
+Dans le terminal, choisissez le dossier qui accueillera le projet, par exemple `C:\Sites` :
+
+```powershell
+New-Item -ItemType Directory -Force C:\Sites
+Set-Location C:\Sites
+git clone https://github.com/GUYsBee/Site-GUYsBee.git
+```
+
+Une nouvelle fenêtre de connexion GitHub peut apparaître si le dépôt est privé. Connectez-vous avec un compte autorisé à consulter le dépôt.
+
+Dans VS Code, choisissez **Fichier > Ouvrir un dossier...**, puis ouvrez :
+
+```text
+C:\Sites\Site-GUYsBee
+```
+
+Cliquez sur **Oui, je fais confiance aux auteurs**. Le bon dossier est ouvert lorsque `GuysBee.slnx` et `README.md` apparaissent dans l'explorateur de gauche.
+
+#### 4. Installer les extensions C#
+
+En bas à droite, VS Code peut proposer d'installer les extensions recommandées. Cliquez sur **Installer**.
+
+Sinon :
+
+1. ouvrez l'onglet **Extensions** avec `Ctrl+Maj+X` ;
+2. installez **C# Dev Kit** ;
+3. installez **C#** s'il n'a pas été ajouté automatiquement ;
+4. attendez la fin de l'installation avant de continuer.
+
+#### 5. Autoriser le certificat HTTPS local
+
+Dans le terminal de VS Code, exécutez :
 
 ```powershell
 dotnet dev-certs https --trust
 ```
 
-La compilation et le démarrage se font aussi sans profil :
+Windows peut demander une confirmation : acceptez-la. Cette opération n'est nécessaire qu'une seule fois par ordinateur.
+
+#### 6. Démarrer le site
+
+1. Appuyez sur `F5`, ou ouvrez **Exécuter > Démarrer le débogage**.
+2. Si VS Code demande un profil, choisissez **GuysBee (https/http)**.
+3. Lors du tout premier démarrage, attendez 1 à 2 minutes : les dépendances et l'éditeur visuel sont préparés.
+4. Le navigateur s'ouvre automatiquement lorsque le site est prêt.
+
+Avec ce profil VS Code :
+
+- site : <https://localhost:7080>
+- administration : <https://localhost:7080/Admin>
+
+En développement, connectez-vous à l'administration avec :
+
+| Identifiant | Mot de passe |
+|---|---|
+| `admin@guysbee.local` | `guy` |
+
+Pour arrêter le site, cliquez sur le carré rouge dans VS Code ou appuyez sur `Maj+F5`. Pour le redémarrer, rouvrez le dossier du projet puis appuyez de nouveau sur `F5`.
+
+> La première compilation nécessite Internet pour restaurer TinyMCE. Les démarrages suivants n'en ont besoin que si une bibliothèque doit être téléchargée de nouveau.
+
+### Alternative : démarrage depuis le terminal
+
+Cette méthode est destinée aux personnes qui préfèrent la ligne de commande :
 
 ```powershell
-dotnet run --project GuysBee
+git clone https://github.com/GUYsBee/Site-GUYsBee.git
+Set-Location Site-GUYsBee
+dotnet restore
+dotnet dev-certs https --trust
+Set-Location GuysBee
+dotnet run --launch-profile https
 ```
+
+Le profil `https` défini dans le projet utilise :
+
+- site : <https://localhost:7160>
+- administration : <https://localhost:7160/Admin>
+
+Arrêtez le processus avec `Ctrl+C`.
+
+### Mettre à jour le projet
+
+Dans VS Code, avant de récupérer une mise à jour :
+
+1. arrêtez le site avec `Maj+F5` ;
+2. ouvrez **Contrôle de code source** avec `Ctrl+Maj+G` ;
+3. vérifiez que vos modifications locales ont été enregistrées ou mises de côté ;
+4. lancez **Récupérer**, puis **Extraire/Tirer** dans le contrôle de code source.
+
+Depuis le terminal :
+
+```powershell
+git status
+git branch --show-current
+git pull --ff-only
+```
+
+La commande `--ff-only` refuse une mise à jour qui nécessiterait une fusion. Dans ce cas, ne forcez pas la commande : vérifiez d'abord les modifications locales.
+
+### Un problème ?
+
+| Ce que vous voyez | Action recommandée |
+|---|---|
+| `dotnet` n'est pas reconnu | Installez le SDK .NET 10, puis redémarrez VS Code ou l'ordinateur. |
+| `git` n'est pas reconnu | Installez Git pour Windows, puis rouvrez VS Code. |
+| F5 propose d'installer C# Dev Kit | Installez l'extension et attendez la fin de son initialisation. |
+| Le navigateur affiche une alerte HTTPS | Lancez `dotnet dev-certs https --trust`, puis fermez et rouvrez le navigateur. |
+| `Address already in use` ou « port déjà utilisé » | Arrêtez l'autre instance avec `Maj+F5` ou `Ctrl+C`, puis relancez le site. |
+| L'éditeur de texte ne s'affiche pas | Vérifiez Internet, exécutez **Terminal > Exécuter la tâche > build**, puis relancez. |
+| Le terminal affiche une erreur de compilation | Copiez le premier bloc d'erreur et vérifiez le SDK avec `dotnet --version`. |
+| Les textes ou photos ont disparu | Vérifiez que le bon dossier est ouvert et que la base SQLite locale n'a pas été supprimée. Les données et médias locaux ne sont pas récupérés par Git. |
+
+Pour demander de l'aide, copiez le premier message d'erreur rouge du terminal et joignez une capture d'écran.
 
 ## Première initialisation
 
