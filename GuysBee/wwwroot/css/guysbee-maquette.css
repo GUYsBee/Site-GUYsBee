@@ -436,7 +436,7 @@ body.theme-modern .gb-featured .gb-card-text { padding-right: 1.8rem; }
         clip-path: inset(50%);
         white-space: nowrap;
     }
-    body.theme-modern .gb-header .gb-menu-chevron { display: inline-block; }
+    body.theme-modern .gb-header .gb-menu-chevron { display: none; }
     body.theme-modern .gb-home-public .gb-hero-split { grid-template-columns: 35% 12% 1fr; }
     body.theme-modern .gb-home-public .gb-hero-intro { grid-area: 1 / 1 / 2 / 3; align-self: center; padding-right: 1.25rem; }
     body.theme-modern .gb-hero-scene { grid-area: 1 / 2 / 2 / 4; min-height: clamp(20rem, 26vw, 26rem); }

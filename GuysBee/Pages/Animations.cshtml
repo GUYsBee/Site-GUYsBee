@@ -47,7 +47,7 @@
                         <div class="gb-workshop-body">
                             @if (workshop.IsFamilyFriendly)
                             {
-                                <p><span class="gb-family-badge">@(english ? "Family friendly" : "En famille")</span></p>
+                                <p class="gb-workshop-badge"><span class="gb-family-badge">@(english ? "Family friendly" : "En famille")</span></p>
                             }
                             <p class="gb-workshop-type">@(workshop.RequiresSuit ? (english ? "Protective suit required" : "Combinaison obligatoire") : (english ? "Group presentation" : "Présentation en groupe"))</p>
                             <h2>@SiteText.Pick(workshop.Name, workshop.NameEn)</h2>

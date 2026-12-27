@@ -56,3 +56,16 @@ body.theme-modern .gb-school-proposal-contact p { margin: .5rem 0 1rem; }
 body.theme-modern .gb-school-proposal-contact .gb-btn { width: 100%; text-align: center; }
 @media (max-width: 760px) { body.theme-modern .gb-workshops-grid { grid-template-columns: 1fr; } body.theme-modern .gb-session-card { grid-template-columns: 1fr; } body.theme-modern .gb-session-card form { align-items: stretch; flex-wrap: wrap; } }
 @media (max-width: 900px) { body.theme-modern .gb-school-proposal-card { grid-template-columns: 1fr; } }
+
+/* Les cartes voisines partagent les mêmes lignes : titres, textes, prix, « À savoir » et boutons restent alignés. */
+body.theme-modern .gb-workshops-grid { row-gap: 0; margin-bottom: -1.5rem; }
+body.theme-modern .gb-workshop-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 8; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 1.5rem; }
+body.theme-modern .gb-workshop-card > :is(img, .gb-photos) { grid-row: 1; }
+body.theme-modern .gb-workshop-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: 2 / span 7; grid-template-rows: subgrid; }
+body.theme-modern .gb-workshop-badge { grid-row: 1; }
+body.theme-modern .gb-workshop-type { grid-row: 2; }
+body.theme-modern .gb-workshop-body h2 { grid-row: 3; }
+body.theme-modern .gb-workshop-copy { grid-row: 4; }
+body.theme-modern .gb-workshop-price { grid-row: 5; margin-bottom: 0; }
+body.theme-modern .gb-workshop-conditions { grid-row: 6; }
+body.theme-modern .gb-workshop-body > .gb-btn { grid-row: 7; justify-self: start; align-self: start; }

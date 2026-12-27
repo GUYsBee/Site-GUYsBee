@@ -119,8 +119,7 @@
 
     .gb-sub-toggle:hover,
     .gb-sub-toggle:focus-visible { background: rgba(245, 183, 0, .2); }
-    .gb-sub-toggle .gb-menu-chevron { transition: transform .2s ease; }
-    .gb-sub-open > .gb-sub-toggle .gb-menu-chevron { transform: rotate(180deg); }
+    .gb-sub-toggle .gb-menu-chevron { display: none; }
 }
 
 @media (min-width: 861px) and (max-width: 1180px) {
