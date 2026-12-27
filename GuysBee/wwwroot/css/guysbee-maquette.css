@@ -421,6 +421,7 @@ body.theme-modern .gb-featured .gb-card-text { padding-right: 1.8rem; }
         white-space: normal;
         overflow-wrap: anywhere;
     }
+    body.theme-modern .gb-header .gb-menu-item-current > .gb-menu-link::after { transform: scaleX(1); }
     body.theme-modern .gb-header .gb-nav > .gb-menu:first-child > .gb-menu-item:last-child > .gb-submenu {
         inset-inline: auto 0;
     }

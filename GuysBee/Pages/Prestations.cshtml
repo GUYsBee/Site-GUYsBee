@@ -49,18 +49,24 @@
         <section class="gb-section gb-section-alt gb-presta-offers">
             <div class="gb-container">
                 <div class="gb-presta-grid">
-                    @for (var i = 0; i < Model.Cards.Count; i++)
+                    @foreach (var card in Model.Cards)
                     {
-                        var card = Model.Cards[i];
                         var price = SiteText.Pick(card.PriceInfo, card.PriceInfoEn);
                         var cardTitle = SiteText.Pick(card.Title, card.TitleEn);
                         var contact = SiteText.Pick("Nous contacter", "Contact us");
                         <article class="gb-presta-card">
-                            @if (Model.Photos[card.Id] is { Count: > 0 } photos)
-                            {
-                                <partial name="_Photos" model="@(new PhotoSet(photos, "(min-width: 900px) 33vw, 100vw", "gb-presta-card-media", SrcWidth: 480))" />
-                            }
-                            <span class="gb-presta-num" aria-hidden="true">@((i + 1).ToString("00"))</span>
+                            <div class="gb-presta-card-visual">
+                                @if (Model.Photos[card.Id] is { Count: > 0 } photos)
+                                {
+                                    <partial name="_Photos" model="@(new PhotoSet(photos, "auto, (min-width: 860px) 33vw, (min-width: 576px) 50vw, 100vw", "gb-presta-card-media", SrcWidth: 480))" />
+                                }
+                                else
+                                {
+                                    <div class="gb-presta-card-media gb-presta-card-placeholder" aria-hidden="true">
+                                        <partial name="_HomeIcon" model="@("bee")" />
+                                    </div>
+                                }
+                            </div>
                             <h2 class="gb-presta-card-title">@cardTitle</h2>
                             <div class="gb-presta-text">@RichText.Render(SiteText.Pick(card.Description, card.DescriptionEn))</div>
                             <div class="gb-presta-actions">

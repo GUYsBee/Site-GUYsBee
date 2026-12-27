@@ -1,8 +1,14 @@
 @model IEnumerable<GuysBee.Components.MenuEntry>
 @using GuysBee.Services
+@{
+    var menuIndex = 0;
+    var requestUrl = Context.Request.Path.Value + Context.Request.QueryString.Value;
+}
 <ul class="gb-menu">
     @foreach (var entry in Model)
     {
+        var submenuId = $"gb-submenu-{++menuIndex}";
+        var submenuButtonId = $"gb-submenu-toggle-{menuIndex}";
         var hasChildren = entry.Children.Count > 0;
         var hasProductRanges = entry.Children.Any(c => (c.Url ?? string.Empty).StartsWith("/Produits?gamme=", StringComparison.OrdinalIgnoreCase));
         var isProductsMenu = (entry.Item.Label ?? string.Empty).Contains("produit", StringComparison.OrdinalIgnoreCase)
@@ -13,20 +19,24 @@
             ? SiteText.Pick("Gammes de produits", "Product ranges")
             : SiteText.Pick($"Sous-menu {entry.Item.Label}", $"{entry.Item.Label} submenu");
         var current = string.Equals(topUrl, Context.Request.Path.Value, StringComparison.OrdinalIgnoreCase);
-        <li class="gb-menu-item @(hasChildren ? "gb-menu-item-parent" : "")">
-            <a class="gb-menu-link" href="@topUrl" aria-current="@(current ? "page" : null)" aria-haspopup="@(hasChildren ? "true" : "false")">
+        var hasCurrentChild = hasChildren && entry.Children.Any(c =>
+            string.Equals(c.Url, requestUrl, StringComparison.OrdinalIgnoreCase));
+        <li class="gb-menu-item @(hasChildren ? "gb-menu-item-parent" : "") @(hasCurrentChild ? "gb-menu-item-current" : "")">
+            <a class="gb-menu-link" href="@topUrl" aria-current="@(current ? "page" : null)">
                 @entry.Item.Label
-                @if (hasChildren)
-                {
-                    <svg class="gb-menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
-                }
             </a>
             @if (hasChildren)
             {
-                <ul class="gb-submenu" aria-label="@subMenuLabel">
+                <button type="button" id="@submenuButtonId" class="gb-sub-toggle"
+                        aria-expanded="false" aria-controls="@submenuId"
+                        aria-label="@SiteText.Pick($"Afficher ou masquer le sous-menu {entry.Item.Label}", $"Toggle submenu: {entry.Item.Label}")">
+                    <svg class="gb-menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+                </button>
+                <ul id="@submenuId" class="gb-submenu" aria-label="@subMenuLabel">
                     @foreach (var child in entry.Children)
                     {
-                        <li class="gb-submenu-item"><a class="gb-submenu-link" href="@child.Url">@child.Label</a></li>
+                        var childCurrent = string.Equals(child.Url, requestUrl, StringComparison.OrdinalIgnoreCase);
+                        <li class="gb-submenu-item"><a class="gb-submenu-link" href="@child.Url" aria-current="@(childCurrent ? "page" : null)">@child.Label</a></li>
                     }
                 </ul>
             }

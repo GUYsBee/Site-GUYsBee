@@ -53,31 +53,36 @@
         <ul class="gb-variants">
             @foreach (var v in Model.Product.Variants.Where(v => v.IsActive))
             {
-                <li>
-                    <span>@SiteText.Pick(v.Label, v.LabelEn)</span>
-                    <span>
+                <li class="gb-variant-row">
+                    <div class="gb-variant-info">
+                        <span class="gb-variant-label">@SiteText.Pick(v.Label, v.LabelEn)</span>
                         <partial name="_VariantPrice" model="v" />
-                        @if (v.Stock <= 0)
-                        {
-                            <span class="gb-tag gb-tag-out">@SiteText.Pick("Momentanément indisponible", "Temporarily unavailable")</span>
-                            <form method="post" asp-page-handler="Notify" class="gb-availability-form">
-                                <input type="hidden" name="slug" value="@Model.Product.Slug" />
-                                <label for="availability-email-@v.Id">@SiteText.Pick("M'informer par e-mail de sa disponibilité", "Email me when it's back in stock")</label>
-                                <div class="gb-availability-row">
-                                    <input id="availability-email-@v.Id" name="email" type="email" required autocomplete="email" placeholder="@SiteText.Pick("Votre adresse e-mail", "Your email address")" />
-                                    <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Me prévenir", "Notify me")</button>
-                                </div>
-                            </form>
-                        }
-                        else if (shopOn)
-                        {
-                            <form method="post" asp-page="/Panier" asp-page-handler="Add" class="gb-shop-inline">
-                                <input type="hidden" name="variantId" value="@v.Id" />
-                                <input type="hidden" name="quantity" value="1" />
-                                <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Ajouter au panier", "Add to basket")</button>
-                            </form>
-                        }
-                    </span>
+                    </div>
+                    @if (v.Stock <= 0)
+                    {
+                        <span class="gb-tag gb-tag-out">@SiteText.Pick("Momentanément indisponible", "Temporarily unavailable")</span>
+                        <form method="post" asp-page-handler="Notify" class="gb-availability-form">
+                            <input type="hidden" name="slug" value="@Model.Product.Slug" />
+                            <label for="availability-email-@v.Id">@SiteText.Pick("M'informer par e-mail de sa disponibilité", "Email me when it's back in stock")</label>
+                            <div class="gb-availability-row">
+                                <input id="availability-email-@v.Id" name="email" type="email" required autocomplete="email" placeholder="@SiteText.Pick("Votre adresse e-mail", "Your email address")" />
+                                <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Me prévenir", "Notify me")</button>
+                            </div>
+                        </form>
+                    }
+                    else if (shopOn)
+                    {
+                        <form method="post" asp-page="/Panier" asp-page-handler="Add" class="gb-shop-inline">
+                            <input type="hidden" name="variantId" value="@v.Id" />
+                            <label class="gb-visually-hidden" for="quantity-@v.Id">@SiteText.Pick("Quantité", "Quantity")</label>
+                            <div class="gb-qty">
+                                <button type="button" class="gb-qty-btn" data-gb-qty-step="-1" aria-label="@SiteText.Pick("Diminuer la quantité", "Decrease quantity")">−</button>
+                                <input id="quantity-@v.Id" type="number" name="quantity" value="1" min="1" max="@Math.Min(v.Stock, 99)" inputmode="numeric" />
+                                <button type="button" class="gb-qty-btn" data-gb-qty-step="1" aria-label="@SiteText.Pick("Augmenter la quantité", "Increase quantity")">+</button>
+                            </div>
+                            <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Ajouter au panier", "Add to basket")</button>
+                        </form>
+                    }
                 </li>
             }
         </ul>
@@ -96,7 +101,7 @@
             <div>@RichText.Render(tips)</div>
         }
 
-        <p><a class="gb-btn" href="/Contact">@SiteText.Pick("Commander ou poser une question", "Order or ask a question")</a></p>
+        <p><a class="gb-btn" href="/Contact">@SiteText.Pick("Poser une question", "Ask a question")</a></p>
         </div>
     </div>
 </article>

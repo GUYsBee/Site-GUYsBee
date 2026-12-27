@@ -8,8 +8,6 @@ body .gb-photos .gb-photos-thumb[aria-current="true"] { border-color: #956924; b
 body .gb-photos .gb-photos-thumb:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
 
 body.theme-modern .gb-detail-media .gb-photos > .gb-photos-main { aspect-ratio: 1; object-fit: contain; background: var(--gb-cream); }
-body.theme-modern .gb-presta-card .gb-photos { margin-bottom: 1rem; }
-body.theme-modern .gb-presta-card .gb-photos > .gb-presta-card-media { margin-bottom: 0; }
 body.theme-modern .gb-workshop-card .gb-photos > .gb-workshop-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: var(--gb-cream); }
 body.theme-modern .gb-workshop-card .gb-photos-thumbs,
 body.theme-modern .gb-sponsorship-card .gb-photos-thumbs { padding: 0 1rem; }
