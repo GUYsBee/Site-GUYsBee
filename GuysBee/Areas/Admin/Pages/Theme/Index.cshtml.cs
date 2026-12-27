@@ -1,4 +1,5 @@
 using GuysBee.Data;
+using GuysBee.Data.Entities;
 using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -25,10 +26,12 @@ public class IndexModel : PageModel
     public DateOnly End { get; private set; }
     public string Banner { get; private set; } = "";
     public bool ManualAnnouncement { get; private set; }
+    public string CurrentButtonColor { get; private set; } = ButtonColor.Default;
 
     public async Task OnGetAsync(string? fete = null)
     {
         var settings = await _db.SiteSettings.AsNoTracking().ToDictionaryAsync(s => s.Key, s => s.Value);
+        CurrentButtonColor = ButtonColor.Read(settings.GetValueOrDefault(ButtonColor.Key));
         Today = DateOnly.FromDateTime(DateTime.Now);
         var holidays = HolidayStore.All(settings.GetValueOrDefault(HolidayStore.CustomKey), Today.Year);
         var versions = HolidayStore.ReadVersions(settings.GetValueOrDefault(HolidayStore.VersionsKey));
@@ -71,6 +74,22 @@ public class IndexModel : PageModel
             new HolidayPublishRequest(id, start, end, banner, HolidayStore.Look(holiday, versions).Colors));
         TempData[result.Ok ? "Message" : "Error"] = result.Message;
         return RedirectToPage(new { fete = id });
+    }
+
+    public async Task<IActionResult> OnPostButtonColorAsync(string? color, string? custom)
+    {
+        var value = (color == "custom" ? custom : color)?.ToLowerInvariant();
+        if (!Holidays.IsColor(value))
+        {
+            TempData["Error"] = Pick("Choisissez une couleur.", "Pick a colour.");
+            return RedirectToPage();
+        }
+        var setting = await _db.SiteSettings.FirstOrDefaultAsync(s => s.Key == ButtonColor.Key);
+        if (setting is null) _db.SiteSettings.Add(new SiteSetting { Key = ButtonColor.Key, Value = value! });
+        else setting.Value = value!;
+        await _db.SaveChangesAsync();
+        TempData["Message"] = Pick("La nouvelle couleur des boutons est en ligne.", "The new button colour is now live.");
+        return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostRemoveAsync()

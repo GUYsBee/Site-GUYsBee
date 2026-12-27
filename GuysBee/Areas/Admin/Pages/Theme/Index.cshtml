@@ -15,6 +15,8 @@
         : Url.Page("/Index", new { area = "", apercuTheme = holiday.Id, apercuBandeau = Model.Banner });
     var suggestions = classic ? new List<string>() : (IsEnglish ? holiday.TextsEn : holiday.Texts).Select(t => t.Banner)
         .Prepend(Model.Banner).Where(b => b.Length > 0).Distinct().ToList();
+    var buttonColor = Model.CurrentButtonColor;
+    var isCustomColor = ButtonColor.Palette.All(c => c.Hex != buttonColor);
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/admin-theme.css" asp-append-version="true" />
@@ -54,6 +56,38 @@
         <a asp-area="Admin" asp-page="/Annonce/Index">@Pick("Gérer l’annonce", "Manage the announcement")</a>
     </div>
 }
+
+<section class="gb-admin-card" aria-labelledby="gbButtonColor">
+    <h2 id="gbButtonColor">@Pick("Couleur des boutons", "Button colour")</h2>
+    <p class="gb-admin-help">@Pick("Choisissez une couleur puis enregistrez. Le texte du bouton s’adapte tout seul pour rester lisible. Pendant une fête, les boutons prennent la couleur de la fête.", "Pick a colour, then save. The button text adapts by itself to stay readable. During a holiday, buttons take the holiday colour.")</p>
+    <form method="post" asp-page-handler="ButtonColor" data-gb-color-form>
+        <fieldset>
+            <legend class="visually-hidden">@Pick("Couleurs proposées", "Suggested colours")</legend>
+            <div class="gb-color-list">
+                @foreach (var option in ButtonColor.Palette)
+                {
+                    <label class="gb-color-choice">
+                        <input type="radio" name="color" value="@option.Hex" checked="@(option.Hex == buttonColor)" />
+                        <svg viewBox="0 0 2 2" aria-hidden="true" focusable="false"><circle cx="1" cy="1" r="1" fill="@option.Hex" /></svg>
+                        <span>@Pick(option.Name, option.NameEn)</span>
+                    </label>
+                }
+                <label class="gb-color-choice">
+                    <input type="radio" name="color" value="custom" checked="@isCustomColor" />
+                    <input type="color" name="custom" value="@buttonColor" aria-label="@Pick("Choisir ma propre couleur", "Pick my own colour")" />
+                    <span>@Pick("Ma couleur", "My colour")</span>
+                </label>
+            </div>
+        </fieldset>
+        <div class="gb-color-actions">
+            <svg class="gb-color-sample" viewBox="0 0 200 44" role="img" aria-label="@Pick("Aperçu du bouton", "Button preview")">
+                <rect width="200" height="44" rx="22" fill="@buttonColor" data-gb-color-sample />
+                <text x="100" y="28" text-anchor="middle" fill="@ButtonColor.TextOn(buttonColor)" data-gb-color-sample-text>@Pick("Ajouter au panier", "Add to basket")</text>
+            </svg>
+            <button type="submit" class="btn btn-warning">@Pick("Enregistrer la couleur", "Save colour")</button>
+        </div>
+    </form>
+</section>
 
 <section class="gb-admin-card" aria-labelledby="gbThemeChoose">
     <h2 id="gbThemeChoose">@Pick("1. Choisissez le thème", "1. Pick a theme")</h2>

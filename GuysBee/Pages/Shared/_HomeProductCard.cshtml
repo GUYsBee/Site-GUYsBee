@@ -37,7 +37,7 @@
         <p class="gb-card-text" @Live.Field($"product:{Model.Id}:description", name, SiteText.Pick("Description courte", "Short description"), description, "product.description", Model.Id, "multiline", max: 600)>@description</p>
         @if (minPrice is { } price)
         {
-            <p class="gb-price">@(SiteText.IsEnglish ? "From" : "À partir de") @Live.Wrap(Live.Min(pots.Select(keys => keys.ElementAtOrDefault(1)).ToArray()), price.ToString("0.00")) €</p>
+            <p class="gb-price"><span class="gb-price-from">@(SiteText.IsEnglish ? "From" : "À partir de")</span> @Live.Wrap(Live.Min(pots.Select(keys => keys.ElementAtOrDefault(1)).ToArray()), price.ToString("0.00")) €</p>
         }
         @if (onPromo)
         {

@@ -47,6 +47,7 @@
     var fontTitle = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TitleKey));
     var fontText = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TextKey));
     var fontBrand = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.BrandKey));
+    var buttonColor = GuysBee.Services.ButtonColor.Read(Setting(GuysBee.Services.ButtonColor.Key));
 }
 <!DOCTYPE html>
 <html lang="@(GuysBee.Services.SiteText.IsEnglish ? "en" : "fr")">
@@ -87,6 +88,12 @@
     <link rel="stylesheet" href="~/css/photos.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/alignment.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/buttons.css" asp-append-version="true" />
+    @if (buttonColor != GuysBee.Services.ButtonColor.Default)
+    {
+        <style>
+            body.theme-modern { @Html.Raw(GuysBee.Services.ButtonColor.CssVariables(buttonColor)) }
+        </style>
+    }
     @if (holiday is not null)
     {
         <style>

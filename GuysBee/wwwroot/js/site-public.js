@@ -349,21 +349,37 @@ function updateCartLoyalty(loyalty) {
 }
 var loyaltyCelebrations = new WeakMap();
 
-function updateLoyaltyCelebration(element, hero, filled, newTier) {
+function updateLoyaltyCelebration(element, hero, filled, newTier, newSlot) {
     var current = loyaltyCelebrations.get(element);
     if (current && (newTier !== undefined || !filled.has(current.tier))) {
+        if (current.landing) { current.landing.cancel(); }
         current.animation.cancel();
     }
     if (newTier === undefined || !hero.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
 
     element.classList.add('gb-bee-celebrating');
+    // Vol de joie en zigzag, puis l'abeille se pose : moins de 5 s (WCAG 2.2.2).
     var animation = hero.animate([
-        { transform: 'scale(.94)' },
-        { transform: 'translateY(-5px) scale(1.08)', offset: .28 },
-        { transform: 'translateY(-3px) scale(1.04)', offset: .72 },
+        { transform: 'scale(.9)' },
+        { transform: 'translateY(-8px) scale(1.12)', offset: .1 },
+        { transform: 'translate(-7px, -11px) rotate(-9deg) scale(1.1)', offset: .22 },
+        { transform: 'translate(7px, -13px) rotate(9deg) scale(1.1)', offset: .34 },
+        { transform: 'translate(-6px, -10px) rotate(-7deg) scale(1.08)', offset: .46 },
+        { transform: 'translate(6px, -11px) rotate(7deg) scale(1.08)', offset: .58 },
+        { transform: 'translateY(-9px) rotate(0deg) scale(1.07)', offset: .7 },
+        { transform: 'translateY(1px) scale(1.02, .97)', offset: .84 },
+        { transform: 'translateY(-2px) scale(1.02)', offset: .92 },
         { transform: 'none' }
-    ], { duration: 1050, easing: 'ease-out' });
-    var celebration = { animation: animation, tier: newTier };
+    ], { duration: 2600, easing: 'ease-in-out' });
+    var resident = newSlot && newSlot.querySelector('.gb-bee-hive-resident');
+    var landing = resident && resident.animate([
+        { transform: 'translate(-60%, -70%) rotate(-25deg) scale(.4)', opacity: 0 },
+        { transform: 'translate(-30%, -55%) rotate(15deg) scale(.8)', opacity: 1, offset: .45 },
+        { transform: 'translate(-10%, -20%) rotate(-10deg) scale(1.05)', offset: .7 },
+        { transform: 'translateY(4%) scale(1.08, .92)', offset: .85 },
+        { transform: 'none' }
+    ], { duration: 2200, delay: 400, easing: 'ease-out', fill: 'backwards' });
+    var celebration = { animation: animation, landing: landing, tier: newTier };
     loyaltyCelebrations.set(element, celebration);
     function finish() {
         if (loyaltyCelebrations.get(element) !== celebration) { return; }
@@ -399,6 +415,7 @@ function updateLoyaltyBee(element, bee) {
         previouslyFilled.add(slot.dataset.hiveTier);
     });
     var newTier;
+    var newSlot;
     var template = element.querySelector('[data-bee-hive-template]');
     bee.hives.forEach(function (hive, index) {
         var slot = hives.children[index];
@@ -410,7 +427,7 @@ function updateLoyaltyBee(element, bee) {
         slot.dataset.hiveTier = hive.tierKey;
         if (hive.state === 'filled') {
             filled.add(hive.tierKey);
-            if (!previouslyFilled.has(hive.tierKey)) { newTier = hive.tierKey; }
+            if (!previouslyFilled.has(hive.tierKey)) { newTier = hive.tierKey; newSlot = slot; }
         }
         updateLoyaltyParts(slot, hive.state === 'next' ? bee.step : 0);
         slot.querySelector('[data-hive-threshold]').textContent = hive.threshold;
@@ -418,6 +435,6 @@ function updateLoyaltyBee(element, bee) {
         slot.querySelector('[data-hive-status]').textContent = hive.status;
     });
     while (hives.children.length > bee.hives.length) { hives.lastElementChild.remove(); }
-    updateLoyaltyCelebration(element, hero, filled, newTier);
+    updateLoyaltyCelebration(element, hero, filled, newTier, newSlot);
 }
 (function(){var t=new WeakMap();function post(f){return fetch(f.action,{method:'POST',body:new FormData(f),headers:{'X-Requested-With':'fetch'},credentials:'same-origin'}).then(function(r){if(!r.ok){throw new Error(r.status);}return r.json();});}function badge(c){var l=document.querySelector('.gb-cart-link');if(!l){return;}var b=l.querySelector('.gb-cart-badge');if(!b&&c>0){b=document.createElement('span');b.className='gb-cart-badge';l.appendChild(b);}if(b){if(c>0){b.textContent=c;}else{b.remove();}}l.setAttribute('aria-label','Panier, '+c+' article(s)');}function apply(i,d){var T=document.querySelector('[data-cart-total]');if(T){T.textContent=d.total;}updateCartLoyalty(d.loyalty);badge(d.count);if(d.empty){location.reload();return;}if(d.quantity===0){i.remove();return;}var L=i.querySelector('[data-cart-line]');if(L){L.textContent=d.lineTotal;}i.classList.remove('gb-cart-busy');}function send(i,f){i.classList.add('gb-cart-busy');post(f).then(function(d){apply(i,d);}).catch(function(){f.submit();});}document.addEventListener('click',function(e){var b=e.target.closest('[data-cart-step]');if(!b){return;}var f=b.closest('form'),i=b.closest('[data-cart-item]'),n=f.querySelector('input[name=quantity]');var v=(parseInt(n.value,10)||1)+parseInt(b.getAttribute('data-cart-step'),10);if(v<1){return;}n.value=Math.min(99,v);clearTimeout(t.get(f));t.set(f,setTimeout(function(){send(i,f);},350));});document.addEventListener('change',function(e){var n=e.target;if(!n.matches||!n.matches('.gb-cart-form input[name=quantity]')){return;}var v=parseInt(n.value,10);n.value=isNaN(v)||v<1?1:Math.min(99,v);send(n.closest('[data-cart-item]'),n.closest('form'));});document.addEventListener('submit',function(e){var f=e.target;if(!f.matches||!f.matches('form.gb-cart-form')||!window.fetch){return;}e.preventDefault();send(f.closest('[data-cart-item]'),f);});})();

@@ -1,9 +1,18 @@
 /* Boutons épurés : aplats doux, filets fins, sans ombre ni dégradé. Chargé en dernier. */
 body.theme-modern {
     --gb-btn-radius: 999px;
-    --gb-btn-soft: color-mix(in srgb, var(--gb-amber) 22%, #e6dcc2);
-    --gb-btn-soft-hover: color-mix(in srgb, var(--gb-amber) 42%, #e6dcc2);
+    /* Couleur modifiable dans l'administration (« Thème du site »), voir ButtonColor.cs. */
+    --gb-btn-soft: #ffc531;
+    --gb-btn-text: #2b2118;
+    --gb-btn-tint: #fff;
+    --gb-btn-soft-hover: color-mix(in srgb, var(--gb-btn-soft) 82%, var(--gb-btn-tint));
     --gb-btn-line: color-mix(in srgb, var(--gb-brown) 32%, transparent);
+}
+
+body.theme-modern.gb-holiday {
+    --gb-btn-soft: var(--gb-sun, #ffc531);
+    --gb-btn-text: var(--gb-brown);
+    --gb-btn-tint: #fff;
 }
 
 /* ---------- Site public ---------- */
@@ -31,7 +40,7 @@ body.theme-modern .gb-btn:not(.gb-btn-secondary):not(.gb-btn-light),
 body.theme-modern .gb-hero-actions .gb-btn:not(.gb-btn-secondary):not(.gb-btn-light),
 body.theme-modern .gb-add-btn:not(.gb-btn-light) {
     background: var(--gb-btn-soft);
-    color: var(--gb-brown);
+    color: var(--gb-btn-text);
     box-shadow: none;
 }
 
@@ -52,7 +61,7 @@ body.theme-modern :is(.gb-btn, .gb-add-btn):not(:disabled):hover {
 body.theme-modern .gb-btn:not(.gb-btn-secondary):not(.gb-btn-light):not(:disabled):hover,
 body.theme-modern .gb-add-btn:not(.gb-btn-light):not(:disabled):hover {
     background: var(--gb-btn-soft-hover);
-    color: var(--gb-brown);
+    color: var(--gb-btn-text);
 }
 
 body.theme-modern .gb-btn.gb-btn-secondary:hover,
@@ -92,10 +101,12 @@ body.theme-modern .gb-footer .gb-newsletter-row .gb-btn {
 /* Encart de l'offre : fond jaune vif, bouton clair pour rester visible. */
 body.theme-modern .gb-main .gb-offer-box .gb-btn:not(.gb-btn-secondary):not(.gb-btn-light) {
     background: #fffdf8;
+    color: var(--gb-brown);
 }
 
 body.theme-modern .gb-highlight-link {
     background: var(--gb-btn-soft);
+    color: var(--gb-btn-text);
     font-weight: 500;
 }
 
@@ -162,7 +173,7 @@ body.theme-modern .gb-qty-btn:is([data-gb-qty-step="1"], [data-cart-step="1"])::
 }
 
 body.theme-modern .gb-qty-btn:hover {
-    background: color-mix(in srgb, var(--gb-amber) 18%, #fff);
+    background: color-mix(in srgb, var(--gb-btn-soft) 22%, #fff);
 }
 
 body.theme-modern .gb-qty-btn:active {
@@ -201,13 +212,42 @@ body.theme-modern .gb-variant-label {
     font-weight: 400;
 }
 
-body.theme-modern .gb-variant-info .gb-price:not(.gb-price-promo) {
+/* Prix mis en avant : grands, gras, miel foncé (contraste AA sur fond clair). */
+body.theme-modern {
+    --gb-price-color: #8a5600;
+}
+
+body.theme-modern :is(.gb-variant-info, .gb-featured) .gb-price:not(.gb-price-promo),
+body.theme-modern .gb-cart-page .gb-cart-line strong,
+body.theme-modern .gb-cart-page .gb-summary p > strong {
+    color: var(--gb-price-color);
+    font-variant-numeric: tabular-nums;
+}
+
+body.theme-modern .gb-variant-info .gb-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+body.theme-modern .gb-variant-info .gb-price-old {
+    font-size: .95rem;
+}
+
+body.theme-modern .gb-featured .gb-price {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+body.theme-modern .gb-price-from {
     color: var(--gb-brown);
+    font-size: .8rem;
     font-weight: 400;
 }
 
-body.theme-modern .gb-variant-info .gb-price-promo {
-    font-weight: 500;
+body.theme-modern .gb-cart-page .gb-cart-line strong {
+    font-size: 1.5rem;
 }
 
 /* Menu mobile et fenêtres de confirmation */
@@ -231,7 +271,7 @@ body.theme-modern .gb-notice-dialog :is(.gb-notice-dialog-ok-btn, .gb-notice-dia
 
 body.theme-modern .gb-notice-dialog .gb-notice-dialog-ok-btn:not(.gb-notice-dialog-danger-btn) {
     background: var(--gb-btn-soft);
-    color: #2b2118;
+    color: var(--gb-btn-text);
 }
 
 body.theme-modern .gb-notice-dialog .gb-notice-dialog-danger-btn {
@@ -310,7 +350,7 @@ body.gb-admin.theme-modern :is(.gb-invoice-button, .gb-carte-btn, .gb-menu-move-
 .gb-invoice-page .gb-invoice-button {
     border: 0;
     border-radius: 999px;
-    background: #e9d497;
+    background: #ffc531;
     font-weight: 500;
 }
 
