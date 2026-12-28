@@ -9,6 +9,7 @@
     <a class="gb-admin-back" asp-page="Index">&larr; @Pick("Textes du site", "Website text")</a>
     <h1 class="h3 mb-3">@ViewData["Title"] : @Pick(Model.Input.Title, Model.Input.TitleEn)</h1>
     <p class="gb-admin-help">@Pick("Modifiez chaque version séparément. La photo et la publication sont communes aux deux langues.", "Edit each version separately. Both languages share the same photo and publication setting.")</p>
+    <p class="gb-admin-help">@Pick("Posez le curseur à l’endroit voulu puis utilisez « Bloc photos ». Cliquez ensuite dans le bloc pour le monter, le descendre, le compléter ou le retirer.", "Put the cursor where you want the photos and use ‘Photo block’. Click inside the block to move, add to or remove it.")</p>
     <nav class="gb-admin-jump" aria-label="@Pick("Sections de la page", "Page sections")">
         <a href="#edit-french" lang="fr">Français</a>
         <a href="#edit-english" lang="en">English</a>

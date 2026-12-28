@@ -81,7 +81,12 @@ public class EditModel : PageModel
             var baseName = await media.SavePhotoAsync(file);
             return baseName is null
                 ? BadRequest(new { error = SiteText.Pick("Photo illisible.", "The photo could not be read.") })
-                : new JsonResult(new { location = MediaUrls.Src(baseName, 1200) });
+                : new JsonResult(new
+                {
+                    location = MediaUrls.Src(baseName, 1200),
+                    srcset = MediaUrls.SrcSet(baseName),
+                    alt = file.FileName
+                });
         }
         catch (Exception ex)
         {

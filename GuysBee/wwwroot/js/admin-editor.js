@@ -2,6 +2,7 @@
 // TinyMCE est servi localement (aucun appel à un service tiers).
 document.addEventListener('DOMContentLoaded', function () {
     var english = document.documentElement.lang === 'en';
+    var photoBlockMax = 12;
     if (typeof tinymce === 'undefined') {
         var firstArea = document.querySelector('textarea.gb-richtext, textarea.gb-richtext-compact');
         if (firstArea) {
@@ -21,8 +22,186 @@ document.addEventListener('DOMContentLoaded', function () {
     // Reprend les polices choisies pour le site : ce qui est vu dans l'éditeur est ce qui s'affichera.
     var fonts = window.gbEditorFonts || {};
     function fontFor(el) { return (el.dataset.font === 'brand' ? fonts.brand : null) || fonts.text || 'sans-serif'; }
-    var IMG_CSS = 'img { max-width: 100%; height: auto; display: block; margin: 1rem 0; border-radius: 8px; }';
+    var IMG_CSS = 'img { max-width: 100%; height: auto; display: block; margin: 1rem 0; border-radius: 8px; }'
+        + '.gb-content-photo-block { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; clear: both; margin: 1.25rem 0; padding: 8px; border: 2px dashed #c98a00; border-radius: 12px; background: #fff8e8; }'
+        + '.gb-content-photo-block img { width: 100%; margin: 0; aspect-ratio: 4 / 3; object-fit: cover; }';
+
+    function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, function (character) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+        });
+    }
+
+    function uploadPhoto(file, uploadUrl) {
+        var data = new FormData();
+        var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+        data.append('file', file);
+        if (tokenInput) { data.append('__RequestVerificationToken', tokenInput.value); }
+        return fetch(uploadUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+            .then(function (response) {
+                return response.json().then(function (json) { return { ok: response.ok, json: json }; });
+            })
+            .then(function (result) {
+                if (!result.ok || !result.json.location) {
+                    throw new Error(result.json.error || (english ? 'Upload failed.' : 'Envoi impossible.'));
+                }
+                return result.json;
+            });
+    }
+
+    function selectedPhotoBlock(editor) {
+        var node = editor.selection.getNode();
+        var block = node && node.closest ? node.closest('[data-gb-photo-block]') : null;
+        return block && editor.getBody().contains(block) ? block : null;
+    }
+
+    function movePhotoBlock(editor, direction) {
+        var block = selectedPhotoBlock(editor);
+        if (!block) { return; }
+        editor.undoManager.transact(function () {
+            if (direction < 0 && block.previousElementSibling) {
+                block.parentNode.insertBefore(block, block.previousElementSibling);
+            } else if (direction > 0 && block.nextElementSibling) {
+                block.parentNode.insertBefore(block, block.nextElementSibling.nextSibling);
+            }
+            editor.selection.select(block.querySelector('img') || block);
+            editor.nodeChanged();
+        });
+    }
+
+    function removePhotoBlock(editor) {
+        var block = selectedPhotoBlock(editor);
+        if (!block) { return; }
+        editor.undoManager.transact(function () {
+            var after = block.nextSibling;
+            editor.dom.remove(block);
+            if (after) editor.selection.select(after, true);
+            editor.nodeChanged();
+        });
+    }
+
+    function addPhotoBlock(editor) {
+        var uploadUrl = editor.getElement().dataset.uploadUrl;
+        if (!uploadUrl) {
+            editor.notificationManager.open({
+                text: english ? 'Photo upload is unavailable in this editor.' : 'L’ajout de photos est indisponible dans cet éditeur.',
+                type: 'warning'
+            });
+            return;
+        }
+        var targetBlock = selectedPhotoBlock(editor);
+        var available = photoBlockMax - (targetBlock ? targetBlock.querySelectorAll('img').length : 0);
+        if (available <= 0) {
+            editor.notificationManager.open({
+                text: english ? 'This photo block already contains 12 photos.' : 'Ce bloc contient déjà 12 photos.',
+                type: 'warning'
+            });
+            return;
+        }
+        var picker = document.createElement('input');
+        picker.type = 'file';
+        picker.accept = 'image/jpeg,image/png,image/webp';
+        picker.multiple = true;
+        picker.dataset.gbNoCrop = '';
+        picker.hidden = true;
+        document.body.appendChild(picker);
+        picker.addEventListener('change', function (event) {
+            event.stopPropagation();
+            var bookmark = editor.selection.getBookmark(2, true);
+            var files = Array.from(picker.files || []);
+            picker.remove();
+            if (!files.length) { return; }
+            if (files.length > available) {
+                editor.notificationManager.open({
+                    text: english
+                        ? 'A photo block can contain at most 12 photos. Only the first available photos will be added.'
+                        : 'Un bloc peut contenir 12 photos au maximum. Seules les premières photos disponibles seront ajoutées.',
+                    type: 'warning'
+                });
+                files = files.slice(0, available);
+            }
+            editor.setProgressState(true);
+            Promise.allSettled(files.map(function (file) { return uploadPhoto(file, uploadUrl); }))
+                .then(function (results) {
+                    var photos = results.filter(function (result) { return result.status === 'fulfilled'; })
+                        .map(function (result) { return result.value; });
+                    var errors = results.filter(function (result) { return result.status === 'rejected'; })
+                        .map(function (result) { return result.reason && result.reason.message; })
+                        .filter(Boolean);
+                    editor.selection.moveToBookmark(bookmark);
+                    if (photos.length) {
+                        var images = photos.map(function (photo) {
+                            return '<img src="' + escapeHtml(photo.location)
+                                + '" srcset="' + escapeHtml(photo.srcset || '')
+                                + '" sizes="(min-width: 800px) 48rem, calc(100vw - 2rem)" alt="'
+                                + escapeHtml(photo.alt || '') + '" loading="lazy" decoding="async">';
+                        }).join('');
+                        editor.undoManager.transact(function () {
+                            if (targetBlock && editor.getBody().contains(targetBlock)) {
+                                targetBlock.insertAdjacentHTML('beforeend', images);
+                                editor.selection.select(targetBlock.querySelector('img') || targetBlock);
+                            } else {
+                                editor.insertContent('<div class="gb-content-photo-block" data-gb-photo-block="true">' + images + '</div><p><br></p>');
+                            }
+                        });
+                    }
+                    if (errors.length) {
+                        editor.notificationManager.open({ text: errors.join(' '), type: 'warning' });
+                    }
+                })
+                .finally(function () { editor.setProgressState(false); });
+        }, { once: true });
+        picker.addEventListener('cancel', function () { picker.remove(); }, { once: true });
+        picker.click();
+    }
+
+    function addPhotoBlockControls(editor) {
+        editor.ui.registry.addButton('gbphotoblock', {
+            icon: 'image',
+            text: english ? 'Photo block' : 'Bloc photos',
+            onAction: function () { addPhotoBlock(editor); }
+        });
+        editor.ui.registry.addButton('gbphotoblockup', {
+            text: english ? 'Move up' : 'Monter',
+            onAction: function () { movePhotoBlock(editor, -1); },
+            onSetup: function (button) {
+                var update = function () {
+                    var block = selectedPhotoBlock(editor);
+                    button.setEnabled(!!block && !!block.previousElementSibling);
+                };
+                editor.on('NodeChange', update);
+                update();
+                return function () { editor.off('NodeChange', update); };
+            }
+        });
+        editor.ui.registry.addButton('gbphotoblockdown', {
+            text: english ? 'Move down' : 'Descendre',
+            onAction: function () { movePhotoBlock(editor, 1); },
+            onSetup: function (button) {
+                var update = function () {
+                    var block = selectedPhotoBlock(editor);
+                    button.setEnabled(!!block && !!block.nextElementSibling);
+                };
+                editor.on('NodeChange', update);
+                update();
+                return function () { editor.off('NodeChange', update); };
+            }
+        });
+        editor.ui.registry.addButton('gbphotoblockremove', {
+            icon: 'remove',
+            text: english ? 'Remove block' : 'Retirer le bloc',
+            onAction: function () { removePhotoBlock(editor); },
+            onSetup: function (button) {
+                var update = function () { button.setEnabled(!!selectedPhotoBlock(editor)); };
+                editor.on('NodeChange', update);
+                update();
+                return function () { editor.off('NodeChange', update); };
+            }
+        });
+    }
+
     function setupEditor(editor) {
+        addPhotoBlockControls(editor);
         editor.on('init', function () {
             var el = editor.getElement();
             var css = (fonts.css || '') + IMG_CSS + (fonts.title ? ' h1, h2, h3 { font-family: ' + fonts.title + '; }' : '');
@@ -51,7 +230,9 @@ document.addEventListener('DOMContentLoaded', function () {
         promotion: false,
         elementpath: false,
         plugins: 'lists link image table charmap wordcount',
-        toolbar: 'undo redo | blocks fontsize | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link ' + (canUpload ? 'image ' : '') + 'table charmap | removeformat',
+        toolbar: 'undo redo | ' + (canUpload ? 'gbphotoblock | ' : '') + 'blocks fontsize | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link '
+            + (canUpload ? 'image gbphotoblockup gbphotoblockdown gbphotoblockremove ' : '')
+            + 'table charmap | removeformat',
         font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px 40px 48px',
         block_formats: english ? 'Paragraph=p; Heading 2=h2; Heading 3=h3; Quote=blockquote' : 'Paragraphe=p; Titre 2=h2; Titre 3=h3; Citation=blockquote',
         link_default_target: '_blank',

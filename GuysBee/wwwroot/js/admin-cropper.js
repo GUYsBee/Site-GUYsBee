@@ -8,7 +8,7 @@
     function pick(french, translation) { return english ? translation : french; }
 
     function isImageInput(input) {
-        if (input.type !== 'file') { return false; }
+        if (input.type !== 'file' || input.hasAttribute('data-gb-no-crop')) { return false; }
         var accept = (input.getAttribute('accept') || '').toLowerCase();
         return accept.indexOf('image/') >= 0 || /\.(jpe?g|png|webp)/.test(accept);
     }

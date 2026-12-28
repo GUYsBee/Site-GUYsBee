@@ -19,14 +19,19 @@ public class HtmlCleaner : IHtmlCleaner
         foreach (var tag in new[]
                  {
                      "p", "br", "h2", "h3", "strong", "b", "em", "i", "u", "ul", "ol", "li",
-                     "a", "img", "blockquote", "table", "thead", "tbody", "tr", "th", "td", "hr", "span", "s", "strike"
+                     "a", "img", "blockquote", "table", "thead", "tbody", "tr", "th", "td", "hr", "span", "s", "strike",
+                     "div", "figure", "figcaption"
                  })
         {
             _sanitizer.AllowedTags.Add(tag);
         }
 
         _sanitizer.AllowedAttributes.Clear();
-        foreach (var attr in new[] { "href", "target", "rel", "src", "alt", "title", "width", "height", "colspan", "rowspan", "style" })
+        foreach (var attr in new[]
+                 {
+                     "href", "target", "rel", "src", "srcset", "sizes", "alt", "title", "width", "height", "loading", "decoding",
+                     "colspan", "rowspan", "style", "class", "data-gb-photo-block"
+                 })
         {
             _sanitizer.AllowedAttributes.Add(attr);
         }
