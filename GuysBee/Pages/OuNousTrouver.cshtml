@@ -59,7 +59,7 @@
                                     {
                                         <a class="gb-agenda-map" href="@e.MapUrl" target="_blank" rel="noopener">Itinéraire sur Google Maps</a>
                                     }
-                                    @if (!string.IsNullOrWhiteSpace(e.Details)) { <span class="gb-agenda-details">@e.Details</span> }
+                                    @if (!string.IsNullOrWhiteSpace(e.Details)) { <div class="gb-agenda-details">@RichText.Render(e.Details)</div> }
                                 </div>
                             </li>
                         }
@@ -90,7 +90,7 @@
                                     @if (!string.IsNullOrWhiteSpace(sp.MapUrl)) { <a class="gb-agenda-map" href="@sp.MapUrl" target="_blank" rel="noopener">Itinéraire vers @sp.City</a> }
                                 }
                                 @if (!string.IsNullOrWhiteSpace(group.Phone)) { <a class="gb-agenda-map" href="tel:@group.Phone.Replace(" ", "")">@group.Phone</a> }
-                                @if (!string.IsNullOrWhiteSpace(group.Details)) { <span class="gb-agenda-details">@group.Details</span> }
+                                @if (!string.IsNullOrWhiteSpace(group.Details)) { <div class="gb-agenda-details">@RichText.Render(group.Details)</div> }
                             </div>
                         </li>
                     }

@@ -10,7 +10,8 @@ namespace GuysBee.Areas.Admin.Pages.Annonce;
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
-    public IndexModel(AppDbContext db) => _db = db;
+    private readonly IHtmlCleaner _cleaner;
+    public IndexModel(AppDbContext db, IHtmlCleaner cleaner) { _db = db; _cleaner = cleaner; }
 
     public Dictionary<string, string> Values { get; private set; } = new();
     public List<SeasonalMessage> Seasons { get; private set; } = new();
@@ -84,6 +85,8 @@ public class IndexModel : PageModel
     public async Task<IActionResult> OnPostAsync(Dictionary<string, string> values, bool enabled, bool closable, bool resetCookie)
     {
         string G(string k) => values.TryGetValue(k, out var v) ? v?.Trim() ?? "" : "";
+        var message = _cleaner.Clean(G(AnnouncementKeys.Message));
+        values[AnnouncementKeys.Message] = string.IsNullOrWhiteSpace(RichText.PlainText(message)) ? "" : message;
 
         var link = G(AnnouncementKeys.LinkUrl);
         if (link.Length > 0) link = values[AnnouncementKeys.LinkUrl] = TextTools.LocalPath(link);

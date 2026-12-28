@@ -5,14 +5,14 @@
     var title = SiteText.Pick(Model.Texts.Title, Model.Texts.TitleEn);
     var intro = SiteText.Pick(Model.Texts.Intro, Model.Texts.IntroEn);
     ViewData["Title"] = title;
-    ViewData["Description"] = intro;
+    ViewData["Description"] = RichText.PlainText(intro);
 }
 @if (TempData["Message"] is string message) { <p class="gb-shop-notice" role="status">@message</p> }
 @if (TempData["Error"] is string error) { <p class="gb-form-errors" role="alert">@error</p> }
 <section class="gb-section">
     <div class="gb-container">
         <h1 class="gb-section-title">@title</h1>
-        <p class="gb-promo-intro">@intro</p>
+        <div class="gb-promo-intro">@RichText.Render(intro)</div>
         @if (Model.Products.Count == 0)
         {
             <p>@SiteText.Pick("Pas d'offre en ce moment. Revenez bientôt !", "No offers right now. Check back soon!")</p>

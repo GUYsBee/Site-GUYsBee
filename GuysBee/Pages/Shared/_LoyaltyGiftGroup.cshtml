@@ -15,7 +15,7 @@
             <h3>@title</h3>
             @if (!string.IsNullOrWhiteSpace(text))
             {
-                <p>@text</p>
+                <div class="gb-loyalty-page-group-copy">@RichText.Render(text)</div>
             }
         </div>
         <div class="gb-loyalty-page-gifts">

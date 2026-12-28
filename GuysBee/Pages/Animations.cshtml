@@ -13,7 +13,7 @@
             <h1>@SiteText.Pick(Model.Banner.Title, Model.Banner.TitleEn)</h1>
             @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.Banner.Lead, Model.Banner.LeadEn)))
             {
-                <p class="gb-workshops-lead">@SiteText.Pick(Model.Banner.Lead, Model.Banner.LeadEn)</p>
+                <div class="gb-workshops-lead">@RichText.Render(SiteText.Pick(Model.Banner.Lead, Model.Banner.LeadEn))</div>
             }
             @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.Banner.ButtonLabel, Model.Banner.ButtonLabelEn)))
             {
@@ -53,7 +53,7 @@
                             <h2>@SiteText.Pick(workshop.Name, workshop.NameEn)</h2>
                             <div class="gb-workshop-copy">@Html.Raw(SiteText.Pick(workshop.Description, workshop.DescriptionEn))</div>
                             <p class="gb-workshop-price"><strong>@workshop.Price.ToString("0.00") €</strong> / @(english ? "person" : "personne")</p>
-                            <div class="gb-workshop-conditions"><strong>@(english ? "Practical details" : "À savoir")</strong><p>@SiteText.Pick(workshop.Conditions, workshop.ConditionsEn)</p></div>
+                            <div class="gb-workshop-conditions"><strong>@(english ? "Practical details" : "À savoir")</strong><div class="gb-workshop-conditions-copy">@RichText.Render(SiteText.Pick(workshop.Conditions, workshop.ConditionsEn))</div></div>
                             <button class="gb-btn gb-btn-secondary" type="button" data-gb-session-open="sessions-@workshop.Id">@(english ? "See dates" : "Voir les dates")</button>
                         </div>
                     </article>
@@ -76,7 +76,7 @@
                         <h2>@SiteText.Pick(proposal.Title, proposal.TitleEn)</h2>
                         @if (!string.IsNullOrWhiteSpace(SiteText.Pick(proposal.Lead, proposal.LeadEn)))
                         {
-                            <p>@SiteText.Pick(proposal.Lead, proposal.LeadEn)</p>
+                            <div class="gb-school-proposal-lead">@RichText.Render(SiteText.Pick(proposal.Lead, proposal.LeadEn))</div>
                         }
                         @if (points.Count > 0)
                         {
@@ -92,7 +92,7 @@
                         <strong>@SiteText.Pick(proposal.ContactTitle, proposal.ContactTitleEn)</strong>
                         @if (!string.IsNullOrWhiteSpace(SiteText.Pick(proposal.ContactText, proposal.ContactTextEn)))
                         {
-                            <p>@SiteText.Pick(proposal.ContactText, proposal.ContactTextEn)</p>
+                            <div class="gb-school-proposal-contact-copy">@RichText.Render(SiteText.Pick(proposal.ContactText, proposal.ContactTextEn))</div>
                         }
                         @if (!string.IsNullOrWhiteSpace(SiteText.Pick(proposal.ButtonLabel, proposal.ButtonLabelEn)) && !string.IsNullOrWhiteSpace(proposal.ButtonUrl))
                         {

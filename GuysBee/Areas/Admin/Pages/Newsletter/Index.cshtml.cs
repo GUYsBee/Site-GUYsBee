@@ -11,7 +11,8 @@ namespace GuysBee.Areas.Admin.Pages.Newsletter;
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
-    public IndexModel(AppDbContext db) => _db = db;
+    private readonly IHtmlCleaner _cleaner;
+    public IndexModel(AppDbContext db, IHtmlCleaner cleaner) { _db = db; _cleaner = cleaner; }
 
     public NewsletterConfig Config { get; private set; } = null!;
     public List<NewsletterSubscriber> Active { get; private set; } = new();
@@ -32,8 +33,8 @@ public class IndexModel : PageModel
             [NewsletterKeys.Enabled] = enabled ? "1" : "0",
             [NewsletterKeys.Title] = title?.Trim() ?? "",
             [NewsletterKeys.TitleEn] = titleEn?.Trim() ?? "",
-            [NewsletterKeys.Text] = text?.Trim() ?? "",
-            [NewsletterKeys.TextEn] = textEn?.Trim() ?? ""
+            [NewsletterKeys.Text] = _cleaner.Clean(text),
+            [NewsletterKeys.TextEn] = _cleaner.Clean(textEn)
         };
         var existing = await _db.SiteSettings.Where(s => s.Key.StartsWith("newsletter.")).ToListAsync();
         foreach (var (key, value) in values)

@@ -50,6 +50,40 @@ body.theme-modern .gb-grid > .gb-card > .gb-card-media.gb-card-placeholder { asp
 body.theme-modern .gb-grid + .gb-section-title { margin-top: 3.5rem; }
 body.theme-modern .gb-section-title + .gb-category-intro { text-align: center; }
 
+/* Collections publiques : quatre colonnes maximum, sans forcer des cartes étroites sur mobile. */
+body.theme-modern .gb-main { --gb-public-grid-columns: 4; }
+
+body.theme-modern .gb-main :is(
+    .gb-grid,
+    .gb-gallery,
+    .gb-calendar,
+    .gb-steps,
+    .gb-team-grid,
+    .gb-highlight-grid,
+    .gb-week-list,
+    .gb-review-grid,
+    .gb-news-grid,
+    .gb-loyalty-page-gifts,
+    .gb-marketing-idea-grid,
+    .gb-presta-grid,
+    .gb-bee-hives,
+    .gb-find-cartes .gb-agenda-list
+) {
+    grid-template-columns: repeat(var(--gb-public-grid-columns), minmax(0, 1fr));
+}
+
+@media (max-width: 63.99rem) {
+    body.theme-modern .gb-main { --gb-public-grid-columns: 3; }
+}
+
+@media (max-width: 47.99rem) {
+    body.theme-modern .gb-main { --gb-public-grid-columns: 2; }
+}
+
+@media (max-width: 29.99rem) {
+    body.theme-modern .gb-main { --gb-public-grid-columns: 1; }
+}
+
 /* Cartes produits de l'accueil : prix aligné en bas. */
 body.theme-modern .gb-featured .gb-card-product .gb-featured-details { display: flex; flex: 1; flex-direction: column; }
 body.theme-modern .gb-featured .gb-card-product .gb-price { margin-top: auto; padding-top: .3rem; }

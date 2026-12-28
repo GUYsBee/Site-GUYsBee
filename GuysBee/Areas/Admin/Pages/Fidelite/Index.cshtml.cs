@@ -18,13 +18,15 @@ public class IndexModel : PageModel
     private readonly LoyaltyService _loyalty;
     private readonly ShopSettings _shop;
     private readonly MediaService _media;
+    private readonly IHtmlCleaner _cleaner;
 
-    public IndexModel(AppDbContext db, LoyaltyService loyalty, ShopSettings shop, MediaService media)
+    public IndexModel(AppDbContext db, LoyaltyService loyalty, ShopSettings shop, MediaService media, IHtmlCleaner cleaner)
     {
         _db = db;
         _loyalty = loyalty;
         _shop = shop;
         _media = media;
+        _cleaner = cleaner;
     }
 
     public bool Enabled { get; private set; }
@@ -65,11 +67,27 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostSavePageAsync()
     {
+        if (!PageSettings.HasValidBlockOrder())
+            ModelState.AddModelError("PageSettings", SiteText.Pick(
+                "Donnez à chaque bloc une position différente, de 1 à 4.",
+                "Give each block a different position from 1 to 4."));
         if (!ModelState.IsValid)
         {
             await LoadAsync();
             return Page();
         }
+        PageSettings.OrderGroupText = _cleaner.Clean(PageSettings.OrderGroupText);
+        PageSettings.OrderGroupTextEn = _cleaner.Clean(PageSettings.OrderGroupTextEn);
+        PageSettings.TotalGroupText = _cleaner.Clean(PageSettings.TotalGroupText);
+        PageSettings.TotalGroupTextEn = _cleaner.Clean(PageSettings.TotalGroupTextEn);
+        PageSettings.GameIntro = _cleaner.Clean(PageSettings.GameIntro);
+        PageSettings.GameIntroEn = _cleaner.Clean(PageSettings.GameIntroEn);
+        PageSettings.Step1Text = _cleaner.Clean(PageSettings.Step1Text);
+        PageSettings.Step1TextEn = _cleaner.Clean(PageSettings.Step1TextEn);
+        PageSettings.Step2Text = _cleaner.Clean(PageSettings.Step2Text);
+        PageSettings.Step2TextEn = _cleaner.Clean(PageSettings.Step2TextEn);
+        PageSettings.Step3Text = _cleaner.Clean(PageSettings.Step3Text);
+        PageSettings.Step3TextEn = _cleaner.Clean(PageSettings.Step3TextEn);
         await LoyaltyPageSettings.SaveAsync(_db, PageSettings);
         TempData["Message"] = SiteText.Pick("Présentation de la page enregistrée.", "Page presentation saved.");
         return RedirectToPage();

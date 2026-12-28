@@ -13,7 +13,8 @@ public class IndexModel : PageModel
     private readonly AppDbContext _db;
     private readonly MediaService _media;
     private readonly GalleryService _gallery;
-    public IndexModel(AppDbContext db, MediaService media, GalleryService gallery) { _db = db; _media = media; _gallery = gallery; }
+    private readonly IHtmlCleaner _cleaner;
+    public IndexModel(AppDbContext db, MediaService media, GalleryService gallery, IHtmlCleaner cleaner) { _db = db; _media = media; _gallery = gallery; _cleaner = cleaner; }
 
     public List<MarketEvent> Events { get; private set; } = new();
     public Dictionary<int, List<MediaAsset>> Extras { get; private set; } = new();
@@ -64,7 +65,7 @@ public class IndexModel : PageModel
             try { e.PhotoBaseName = await _media.SavePhotoAsync(photo) ?? e.PhotoBaseName; }
             catch (Exception ex) { TempData["Error"] = SiteText.Pick(ex.Message, "Could not upload the photo. Use a JPG, PNG or WebP up to 15 MB."); return RedirectToPage(); }
         }
-        e.Details = details?.Trim();
+        e.Details = string.IsNullOrWhiteSpace(details) ? null : _cleaner.Clean(details);
         e.IsVisible = isVisible;
         await _db.SaveChangesAsync();
         var photos = await _gallery.SaveAsync(GalleryOwner.MarketEvent, e.Id, gallery, previousMain, e.PhotoBaseName);

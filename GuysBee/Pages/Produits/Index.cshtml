@@ -8,7 +8,7 @@
     ViewData["Title"] = title;
     ViewData["Description"] = string.IsNullOrWhiteSpace(description)
         ? SiteText.Pick("Les produits de GUY's Bee, récoltés et préparés à Saint-Julien-sur-Bibost.", "GUY's Bee products, harvested and prepared in Saint-Julien-sur-Bibost.")
-        : description;
+        : RichText.PlainText(description);
     var grouped = Model.Current is null && Model.Categories.Count > 0;
 }
 <section class="gb-section">
@@ -29,7 +29,7 @@
         }
         @if (!string.IsNullOrWhiteSpace(description))
         {
-            <p class="gb-category-intro">@description</p>
+            <div class="gb-category-intro">@RichText.Render(description)</div>
         }
 
         @if (grouped)

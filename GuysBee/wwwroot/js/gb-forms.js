@@ -77,7 +77,7 @@
         var form = e.target;
         if (e.defaultPrevented || !(form instanceof HTMLFormElement)) return;
         if (form.method.toLowerCase() !== 'post') return;
-        if (form.hasAttribute('data-gb-noajax') || form.querySelector('input[type=file]') || form.querySelector('textarea.gb-richtext')) return;
+        if (form.hasAttribute('data-gb-noajax') || form.querySelector('input[type=file]') || form.querySelector('textarea.gb-richtext, textarea.gb-richtext-compact')) return;
         if (!window.fetch || !window.DOMParser || !window.FormData) return;
         if (form.hasAttribute('data-gb-submitting')) {
             e.preventDefault();

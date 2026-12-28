@@ -30,7 +30,7 @@
                     </div>
                     <div class="gb-highlight-body">
                         <h3 class="gb-highlight-title" @Live.Field($"highlight:{card.Id}:title", title, SiteText.Pick("Titre", "Title"), title, "highlight.title", card.Id)>@title</h3>
-                        <p @Live.Field($"highlight:{card.Id}:text", title, SiteText.Pick("Texte", "Text"), text, "highlight.text", card.Id, "multiline", max: 600)>@text</p>
+                        <div @Live.Field($"highlight:{card.Id}:text", title, SiteText.Pick("Texte", "Text"), RichText.PlainText(text), "highlight.text", card.Id, "multiline", max: 600)>@RichText.Render(text)</div>
                         @if (!string.IsNullOrWhiteSpace(card.Url))
                         {
                             <a class="gb-highlight-link" href="@card.Url">

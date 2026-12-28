@@ -222,6 +222,8 @@ html:not(.gb-nav-ready) .gb-menu-item-parent:focus-within > .gb-submenu,
 .gb-agenda-date { flex: 0 0 6.5rem; font-weight: 700; text-transform: capitalize; }
 .gb-agenda-body { display: flex; flex-direction: column; }
 .gb-agenda-hours, .gb-agenda-place, .gb-agenda-details { color: var(--gb-muted); font-size: .95rem; }
+.gb-agenda-details p:first-child { margin-top: 0; }
+.gb-agenda-details p:last-child { margin-bottom: 0; }
 .gb-agenda-photo, .gb-find-photo { display: block; max-width: 100%; height: auto; border-radius: 8px; margin-bottom: .5rem; }
 .gb-find-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .gb-admin-thumb { display: block; max-width: 120px; height: auto; border-radius: 6px; margin-bottom: .5rem; }

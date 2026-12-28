@@ -44,7 +44,7 @@
                 <label class="form-label" for="team-r-@m.Id">@Pick("Rôle", "Role")</label>
                 <input id="team-r-@m.Id" name="role" class="form-control mb-2" value="@m.Role" lang="fr" maxlength="100" placeholder="@Pick("Ex. Apiculteur", "E.g. Beekeeper")" />
                 <label class="form-label" for="team-b-@m.Id">@Pick("Quelques mots (facultatif)", "A few words (optional)")</label>
-                <textarea id="team-b-@m.Id" name="bio" class="form-control mb-2" lang="fr" rows="4" maxlength="600">@m.Bio</textarea>
+                <textarea id="team-b-@m.Id" name="bio" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="4">@m.Bio</textarea>
                 @if (m.Media is not null)
                 {
                     <div class="form-check mb-2">
@@ -60,8 +60,10 @@
                         <label class="form-label" for="team-re-@m.Id">@Pick("Rôle", "Role")</label>
                         <input id="team-re-@m.Id" name="roleEn" class="form-control mb-2" value="@m.RoleEn" lang="en-GB" maxlength="100" />
                         <label class="form-label" for="team-be-@m.Id">@Pick("Quelques mots", "A few words")</label>
-                        <textarea id="team-be-@m.Id" name="bioEn" class="form-control" lang="en-GB" rows="4" maxlength="600">@m.BioEn</textarea>
+                        <textarea id="team-be-@m.Id" name="bioEn" class="form-control gb-richtext-compact" lang="en-GB" rows="4">@m.BioEn</textarea>
                     </div>
+
+
                 </details>
             </form>
         </gb-edit-popup>
@@ -77,3 +79,7 @@
     </div>
 }
 </div>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

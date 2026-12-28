@@ -13,7 +13,8 @@ public class IndexModel : PageModel
     private readonly AppDbContext _db;
     private readonly GuysBee.Services.MediaService _media;
     private readonly GuysBee.Services.GalleryService _gallery;
-    public IndexModel(AppDbContext db, GuysBee.Services.MediaService media, GuysBee.Services.GalleryService gallery) { _db = db; _media = media; _gallery = gallery; }
+    private readonly IHtmlCleaner _cleaner;
+    public IndexModel(AppDbContext db, GuysBee.Services.MediaService media, GuysBee.Services.GalleryService gallery, IHtmlCleaner cleaner) { _db = db; _media = media; _gallery = gallery; _cleaner = cleaner; }
 
     public List<SalePoint> Points { get; private set; } = new();
     public Dictionary<int, List<MediaAsset>> Extras { get; private set; } = new();
@@ -53,9 +54,10 @@ public class IndexModel : PageModel
         s.City = city?.Trim() ?? "";
         s.Schedule = schedule?.Trim();
         s.Phone = phone?.Trim();
-        s.Details = details?.Trim();
+        s.Details = string.IsNullOrWhiteSpace(details) ? null : _cleaner.Clean(details);
         if (Request.HasFormContentType && Request.Form.ContainsKey(nameof(scheduleEn))) s.ScheduleEn = scheduleEn?.Trim();
-        if (Request.HasFormContentType && Request.Form.ContainsKey(nameof(detailsEn))) s.DetailsEn = detailsEn?.Trim();
+        if (Request.HasFormContentType && Request.Form.ContainsKey(nameof(detailsEn)))
+            s.DetailsEn = string.IsNullOrWhiteSpace(detailsEn) ? null : _cleaner.Clean(detailsEn);
         s.MapUrl = GuysBee.Services.MapLinks.Clean(mapUrl);
         var spot = await geo.LocateAsync(s.MapUrl, $"{s.Address}, {s.PostalCode} {s.City}");
         s.Latitude = spot?.Lat;

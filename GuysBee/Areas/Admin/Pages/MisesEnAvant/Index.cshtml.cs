@@ -11,11 +11,13 @@ public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly MediaService _media;
+    private readonly IHtmlCleaner _cleaner;
 
-    public IndexModel(AppDbContext db, MediaService media)
+    public IndexModel(AppDbContext db, MediaService media, IHtmlCleaner cleaner)
     {
         _db = db;
         _media = media;
+        _cleaner = cleaner;
     }
 
     public List<HomeHighlight> Cards { get; private set; } = new();
@@ -62,8 +64,8 @@ public class IndexModel : PageModel
         }
         card.Title = title.Trim();
         card.TitleEn = NullIfWhite(titleEn);
-        card.Text = text?.Trim() ?? "";
-        card.TextEn = NullIfWhite(textEn);
+        card.Text = _cleaner.Clean(text);
+        card.TextEn = string.IsNullOrWhiteSpace(textEn) ? null : _cleaner.Clean(textEn);
         card.ButtonLabel = string.IsNullOrWhiteSpace(buttonLabel) ? "En savoir plus" : buttonLabel.Trim();
         card.ButtonLabelEn = NullIfWhite(buttonLabelEn);
         card.Url = TextTools.LocalPath(url!);

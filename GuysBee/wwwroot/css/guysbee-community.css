@@ -14,6 +14,8 @@ body.theme-modern .gb-workshop-card.gb-workshop-family { border: 3px solid #3d7a
 .gb-team-name { margin: .75rem 0 .15rem; }
 .gb-team-role { margin: 0; font-weight: 700; color: #7a5200; }
 .gb-team-bio { margin: .5rem auto 0; max-width: 32ch; white-space: pre-line; }
+.gb-team-bio p:first-child,
+.gb-team-bio p:last-child { margin-block: 0; }
 
 /* Newsletter */
 .gb-newsletter-form { display: grid; gap: .6rem; max-width: 34rem; }
@@ -56,11 +58,13 @@ body.theme-modern .gb-footer .gb-newsletter .gb-footer-title {
     font-size: clamp(1.25rem, 2.4vw, 1.8rem);
     line-height: 1.15;
 }
-body.theme-modern .gb-footer-newsletter-intro p {
+body.theme-modern .gb-footer-newsletter-intro p,
+body.theme-modern .gb-footer-newsletter-copy {
     max-width: 44ch;
     color: #594128;
     text-wrap: pretty;
 }
+body.theme-modern .gb-footer-newsletter-copy p { margin: 0; }
 
 body.theme-modern .gb-footer .gb-newsletter-form { gap: .35rem; max-width: none; }
 body.theme-modern .gb-footer .gb-newsletter-form > label { font-size: .85rem; font-weight: 700; }

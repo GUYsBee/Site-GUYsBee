@@ -155,7 +155,7 @@
                     </span>
                     <div>
                         <h2 id="gb-newsletter-title" class="gb-footer-title">@SiteText.Pick(newsletter.Title, newsletter.TitleEn)</h2>
-                        <p>@SiteText.Pick(newsletter.Text, newsletter.TextEn)</p>
+                        <div class="gb-footer-newsletter-copy">@RichText.Render(SiteText.Pick(newsletter.Text, newsletter.TextEn))</div>
                     </div>
                 </div>
                 <partial name="_NewsletterForm" model="newsletter"

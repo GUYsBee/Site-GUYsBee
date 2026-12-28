@@ -52,6 +52,8 @@ public class IndexModel : PageModel
             return RedirectToPage();
         }
 
+        banner.Lead = _cleaner.Clean(banner.Lead);
+        banner.LeadEn = string.IsNullOrWhiteSpace(banner.LeadEn) ? "" : _cleaner.Clean(banner.LeadEn);
         banner.ButtonUrl = string.IsNullOrWhiteSpace(banner.ButtonUrl) ? "" : TextTools.LocalPath(banner.ButtonUrl);
         await ExperienceBanners.SaveAsync(_db, ExperienceBanners.Parrainage, banner);
         TempData["Message"] = SiteText.Pick("Bandeau du parrainage enregistré.", "Sponsorship banner saved.");

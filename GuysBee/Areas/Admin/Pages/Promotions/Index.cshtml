@@ -106,14 +106,14 @@ else
             <label class="form-label" for="promo-title">@Pick("Titre", "Title")</label>
             <input id="promo-title" name="title" class="form-control mb-2" lang="fr" maxlength="100" value="@Model.Texts.Title" />
             <label class="form-label" for="promo-intro">@Pick("Phrase d’introduction", "Introduction")</label>
-            <input id="promo-intro" name="intro" class="form-control mb-2" lang="fr" maxlength="300" value="@Model.Texts.Intro" />
+            <textarea id="promo-intro" name="intro" class="form-control mb-2 gb-richtext-compact" rows="3" lang="fr">@Model.Texts.Intro</textarea>
             <details class="gb-admin-module mb-3" id="gb-promo-texts-english">
                 <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
                 <div class="gb-admin-module-content">
                     <label class="form-label" for="promo-title-en">@Pick("Titre", "Title")</label>
                     <input id="promo-title-en" name="titleEn" class="form-control mb-2" lang="en-GB" maxlength="100" value="@Model.Texts.TitleEn" />
                     <label class="form-label" for="promo-intro-en">@Pick("Phrase d’introduction", "Introduction")</label>
-                    <input id="promo-intro-en" name="introEn" class="form-control" lang="en-GB" maxlength="300" value="@Model.Texts.IntroEn" />
+                    <textarea id="promo-intro-en" name="introEn" class="form-control gb-richtext-compact" rows="3" lang="en-GB">@Model.Texts.IntroEn</textarea>
                 </div>
             </details>
             <partial name="_PreviewButton" model='"/Promotions"' />
@@ -121,3 +121,7 @@ else
         </form>
     </div>
 </details>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

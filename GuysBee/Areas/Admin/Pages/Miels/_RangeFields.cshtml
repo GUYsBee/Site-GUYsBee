@@ -13,7 +13,7 @@
         </div>
         <div>
             <label class="form-label" for="@FieldId("description")">@SiteText.Pick("Introduction", "Introduction")</label>
-            <input id="@FieldId("description")" name="description" class="form-control" value="@Model.Description" maxlength="250" lang="fr" />
+            <textarea id="@FieldId("description")" name="description" class="form-control gb-richtext-compact" rows="3" lang="fr">@Model.Description</textarea>
         </div>
         <div>
             <label class="form-label" for="@FieldId("menu")">@SiteText.Pick("Libellé du menu", "Menu label")</label>
@@ -35,7 +35,7 @@
             </div>
             <div>
                 <label class="form-label" for="@FieldId("description-en")">@SiteText.Pick("Introduction", "Introduction")</label>
-                <input id="@FieldId("description-en")" name="descriptionEn" class="form-control" value="@Model.DescriptionEn" maxlength="250" lang="en-GB" />
+                <textarea id="@FieldId("description-en")" name="descriptionEn" class="form-control gb-richtext-compact" rows="3" lang="en-GB">@Model.DescriptionEn</textarea>
             </div>
         </fieldset>
     </details>

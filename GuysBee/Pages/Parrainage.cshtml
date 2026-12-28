@@ -20,7 +20,7 @@
             <h1 id="sponsorship-title">@SiteText.Pick(Model.Banner.Title, Model.Banner.TitleEn)</h1>
             @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.Banner.Lead, Model.Banner.LeadEn)))
             {
-                <p class="gb-sponsorship-lead">@SiteText.Pick(Model.Banner.Lead, Model.Banner.LeadEn)</p>
+                <div class="gb-sponsorship-lead">@RichText.Render(SiteText.Pick(Model.Banner.Lead, Model.Banner.LeadEn))</div>
             }
             @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.Banner.ButtonLabel, Model.Banner.ButtonLabelEn)))
             {

@@ -27,7 +27,7 @@
             {
                 <img class="gb-card-preview" src="@MediaUrls.Src(m, 480)" alt="" />
             }
-            <p class="gb-admin-help">@card.Text</p>
+            <p class="gb-admin-help">@RichText.PlainText(card.Text)</p>
             <gb-edit-popup id="gb-highlight-@card.Id" preview="/" label="@Pick("Modifier la carte", "Edit card")" heading="@card.Title" form-id="gb-highlight-form-@card.Id">
                 <form id="gb-highlight-form-@card.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                     <input type="hidden" name="id" value="@card.Id" />
@@ -39,7 +39,7 @@
                     <label class="form-label" for="ht-@card.Id">@Pick("Titre", "Title")</label>
                     <input id="ht-@card.Id" name="title" class="form-control mb-2" value="@card.Title" maxlength="80" required lang="fr" />
                     <label class="form-label" for="hx-@card.Id">@Pick("Une ou deux phrases", "One or two sentences")</label>
-                    <textarea id="hx-@card.Id" name="text" class="form-control mb-2" rows="3" maxlength="220" lang="fr">@card.Text</textarea>
+                    <textarea id="hx-@card.Id" name="text" class="form-control mb-2 gb-richtext-compact" rows="3" lang="fr">@card.Text</textarea>
                     <label class="form-label" for="hb-@card.Id">@Pick("Texte du bouton", "Button text")</label>
                     <input id="hb-@card.Id" name="buttonLabel" class="form-control mb-2" value="@card.ButtonLabel" maxlength="40" lang="fr" />
                     <label class="form-label" for="hu-@card.Id">@Pick("Page ouverte", "Page it opens")</label>
@@ -65,10 +65,12 @@
                             <label class="form-label" for="hte-@card.Id">@Pick("Titre", "Title")</label>
                             <input id="hte-@card.Id" name="titleEn" class="form-control mb-2" value="@card.TitleEn" maxlength="80" lang="en-GB" />
                             <label class="form-label" for="hxe-@card.Id">@Pick("Texte", "Text")</label>
-                            <textarea id="hxe-@card.Id" name="textEn" class="form-control mb-2" rows="3" maxlength="220" lang="en-GB">@card.TextEn</textarea>
+                            <textarea id="hxe-@card.Id" name="textEn" class="form-control mb-2 gb-richtext-compact" rows="3" lang="en-GB">@card.TextEn</textarea>
                             <label class="form-label" for="hbe-@card.Id">@Pick("Texte du bouton", "Button text")</label>
                             <input id="hbe-@card.Id" name="buttonLabelEn" class="form-control" value="@card.ButtonLabelEn" maxlength="40" lang="en-GB" />
                         </div>
+
+
                     </details>
                 </form>
             </gb-edit-popup>
@@ -83,4 +85,9 @@
             </div>
         </div>
     }
+
 </div>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

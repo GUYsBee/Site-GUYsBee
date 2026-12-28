@@ -27,8 +27,8 @@ public sealed class MarketingIdeaContent
     public bool Enabled { get; set; }
     [StringLength(100)] public string? Title { get; set; }
     [StringLength(100)] public string? TitleEn { get; set; }
-    [StringLength(1500)] public string? Body { get; set; }
-    [StringLength(1500)] public string? BodyEn { get; set; }
+    [StringLength(4000)] public string? Body { get; set; }
+    [StringLength(4000)] public string? BodyEn { get; set; }
     public int? ProductId { get; set; }
     public int? MediaId { get; set; }
     [StringLength(7)] public string? HarvestMonth { get; set; }

@@ -1,0 +1,12 @@
+@using GuysBee.Pages
+@using GuysBee.Services
+@model FideliteModel
+@if (Model.Journey is { } journey)
+{
+    <section class="gb-section gb-loyalty-page-journey" aria-labelledby="loyalty-my-progress">
+        <div class="gb-container">
+            <h2 id="loyalty-my-progress" class="gb-section-title">@SiteText.Pick(Model.PageSettings.ProgressTitle, Model.PageSettings.ProgressTitleEn)</h2>
+            <partial name="_LoyaltyCard" model="new[] { journey }" />
+        </div>
+    </section>
+}

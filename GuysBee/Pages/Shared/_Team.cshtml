@@ -32,7 +32,7 @@
                     }
                     @if (!string.IsNullOrWhiteSpace(bio))
                     {
-                        <p class="gb-team-bio" @Live.Field($"member:{m.Id}:bio", m.Name, bioLabel, bio, "member.bio", m.Id, "multiline", required: false, max: 1000)>@bio</p>
+                        <div class="gb-team-bio" @Live.Field($"member:{m.Id}:bio", m.Name, bioLabel, RichText.PlainText(bio), "member.bio", m.Id, "multiline", required: false, max: 1000)>@RichText.Render(bio)</div>
                     }
                 </li>
             }

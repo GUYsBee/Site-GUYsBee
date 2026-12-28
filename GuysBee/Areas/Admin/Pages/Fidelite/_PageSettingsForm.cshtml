@@ -7,6 +7,52 @@
         <div asp-validation-summary="All" class="text-danger" role="alert"></div>
 
         <details class="gb-admin-module mb-3" open>
+            <summary>@Pick("Ordre des blocs sur la page", "Block order on the page")</summary>
+            <div class="gb-admin-module-content">
+                <p class="gb-admin-help">@Pick("Choisissez une position différente pour chaque bloc. Le bloc de progression n’apparaît que lorsqu’un client connecté consulte la page.", "Choose a different position for each block. Progress appears only for a signed-in customer.")</p>
+                <div class="row g-2">
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="loyalty-hero-position">@Pick("Bandeau d’introduction", "Introduction banner")</label>
+                        <select class="form-select" id="loyalty-hero-position" name="PageSettings.HeroPosition" aria-describedby="loyalty-order-help">
+                            @for (var i = 1; i <= 4; i++)
+                            {
+                                <option value="@i" selected="@(Model.HeroPosition == i.ToString())">@Pick($"Position {i}", $"Position {i}")</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="loyalty-progress-position">@Pick("Progression du client", "Customer progress")</label>
+                        <select class="form-select" id="loyalty-progress-position" name="PageSettings.ProgressPosition">
+                            @for (var i = 1; i <= 4; i++)
+                            {
+                                <option value="@i" selected="@(Model.ProgressPosition == i.ToString())">@Pick($"Position {i}", $"Position {i}")</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="loyalty-gifts-position">@Pick("Cadeaux du programme", "Programme gifts")</label>
+                        <select class="form-select" id="loyalty-gifts-position" name="PageSettings.GiftsPosition">
+                            @for (var i = 1; i <= 4; i++)
+                            {
+                                <option value="@i" selected="@(Model.GiftsPosition == i.ToString())">@Pick($"Position {i}", $"Position {i}")</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="loyalty-game-position">@Pick("Jeu des trois missions", "Three-mission game")</label>
+                        <select class="form-select" id="loyalty-game-position" name="PageSettings.GamePosition">
+                            @for (var i = 1; i <= 4; i++)
+                            {
+                                <option value="@i" selected="@(Model.GamePosition == i.ToString())">@Pick($"Position {i}", $"Position {i}")</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <p class="visually-hidden" id="loyalty-order-help">@Pick("Chaque bloc doit avoir un numéro unique.", "Each block must have a unique number.")</p>
+            </div>
+        </details>
+
+        <details class="gb-admin-module mb-3" open>
             <summary>@Pick("1. Bandeau en haut de la page", "1. Page header banner")</summary>
             <div class="gb-admin-module-content">
                 <label class="form-label" for="loyalty-kicker">@Pick("Petit titre", "Eyebrow")</label>
@@ -55,13 +101,13 @@
                         <label class="form-label" for="loyalty-order-title">@Pick("Titre « sur une commande »", "Single-order title")</label>
                         <input class="form-control mb-2" id="loyalty-order-title" name="PageSettings.OrderGroupTitle" value="@Model.OrderGroupTitle" maxlength="120" lang="fr" />
                         <label class="form-label" for="loyalty-order-text">@Pick("Explication", "Explanation")</label>
-                        <textarea class="form-control" id="loyalty-order-text" name="PageSettings.OrderGroupText" rows="3" maxlength="400" lang="fr">@Model.OrderGroupText</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="loyalty-order-text" name="PageSettings.OrderGroupText" rows="3" lang="fr">@Model.OrderGroupText</textarea>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="loyalty-total-title">@Pick("Titre « au fil des commandes »", "Cumulative title")</label>
                         <input class="form-control mb-2" id="loyalty-total-title" name="PageSettings.TotalGroupTitle" value="@Model.TotalGroupTitle" maxlength="120" lang="fr" />
                         <label class="form-label" for="loyalty-total-text">@Pick("Explication", "Explanation")</label>
-                        <textarea class="form-control" id="loyalty-total-text" name="PageSettings.TotalGroupText" rows="3" maxlength="400" lang="fr">@Model.TotalGroupText</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="loyalty-total-text" name="PageSettings.TotalGroupText" rows="3" lang="fr">@Model.TotalGroupText</textarea>
                     </div>
                 </div>
             </div>
@@ -81,7 +127,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label" for="loyalty-game-intro">@Pick("Phrase d’introduction", "Introduction")</label>
-                        <textarea class="form-control" id="loyalty-game-intro" name="PageSettings.GameIntro" rows="2" maxlength="500" lang="fr">@Model.GameIntro</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="loyalty-game-intro" name="PageSettings.GameIntro" rows="2" lang="fr">@Model.GameIntro</textarea>
                     </div>
                 </div>
                 @for (var i = 1; i <= 3; i++)
@@ -102,7 +148,7 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label" for="loyalty-step-@(i)-text">@Pick("Explication", "Explanation")</label>
-                                <textarea class="form-control" id="loyalty-step-@(i)-text" name="PageSettings.Step@(i)Text" rows="2" maxlength="400" lang="fr">@stepText</textarea>
+                                <textarea class="form-control gb-richtext-compact" id="loyalty-step-@(i)-text" name="PageSettings.Step@(i)Text" rows="2" lang="fr">@stepText</textarea>
                             </div>
                         </div>
                     </fieldset>
@@ -147,13 +193,13 @@
                         <label class="form-label" for="loyalty-order-title-en">@Pick("Titre sur une commande", "Single-order title")</label>
                         <input class="form-control mb-2" id="loyalty-order-title-en" name="PageSettings.OrderGroupTitleEn" value="@Model.OrderGroupTitleEn" maxlength="120" lang="en-GB" />
                         <label class="form-label" for="loyalty-order-text-en">@Pick("Explication", "Explanation")</label>
-                        <textarea class="form-control" id="loyalty-order-text-en" name="PageSettings.OrderGroupTextEn" rows="3" maxlength="400" lang="en-GB">@Model.OrderGroupTextEn</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="loyalty-order-text-en" name="PageSettings.OrderGroupTextEn" rows="3" lang="en-GB">@Model.OrderGroupTextEn</textarea>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="loyalty-total-title-en">@Pick("Titre au fil des commandes", "Cumulative title")</label>
                         <input class="form-control mb-2" id="loyalty-total-title-en" name="PageSettings.TotalGroupTitleEn" value="@Model.TotalGroupTitleEn" maxlength="120" lang="en-GB" />
                         <label class="form-label" for="loyalty-total-text-en">@Pick("Explication", "Explanation")</label>
-                        <textarea class="form-control" id="loyalty-total-text-en" name="PageSettings.TotalGroupTextEn" rows="3" maxlength="400" lang="en-GB">@Model.TotalGroupTextEn</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="loyalty-total-text-en" name="PageSettings.TotalGroupTextEn" rows="3" lang="en-GB">@Model.TotalGroupTextEn</textarea>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="loyalty-game-kicker-en">@Pick("Petit titre du jeu", "Game eyebrow")</label>
@@ -165,7 +211,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label" for="loyalty-game-intro-en">@Pick("Phrase d’introduction", "Introduction")</label>
-                        <textarea class="form-control" id="loyalty-game-intro-en" name="PageSettings.GameIntroEn" rows="2" maxlength="500" lang="en-GB">@Model.GameIntroEn</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="loyalty-game-intro-en" name="PageSettings.GameIntroEn" rows="2" lang="en-GB">@Model.GameIntroEn</textarea>
                     </div>
                 </div>
                 @for (var i = 1; i <= 3; i++)
@@ -180,7 +226,7 @@
                         <label class="form-label" for="loyalty-step-@(i)-title-en">@Pick("Titre", "Title")</label>
                         <input class="form-control mb-2" id="loyalty-step-@(i)-title-en" name="PageSettings.Step@(i)TitleEn" value="@stepTitle" maxlength="120" lang="en-GB" />
                         <label class="form-label" for="loyalty-step-@(i)-text-en">@Pick("Explication", "Explanation")</label>
-                        <textarea class="form-control" id="loyalty-step-@(i)-text-en" name="PageSettings.Step@(i)TextEn" rows="2" maxlength="400" lang="en-GB">@stepText</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="loyalty-step-@(i)-text-en" name="PageSettings.Step@(i)TextEn" rows="2" lang="en-GB">@stepText</textarea>
                     </fieldset>
                 }
             </div>

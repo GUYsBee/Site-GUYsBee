@@ -68,7 +68,7 @@
         <input id="new-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
         <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor("gb-market-gallery-new", [], Model.Photos))" />
         <label class="form-label" for="new-details">@SiteText.Pick("Précisions", "Additional details")</label>
-        <textarea id="new-details" name="details" class="form-control mb-2" rows="2"></textarea>
+        <textarea id="new-details" name="details" class="form-control mb-2 gb-richtext-compact" rows="2"></textarea>
         <partial name="_PreviewButton" model='"/OuNousTrouver"' />
         <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Ajouter", "Add")</button>
     </form>
@@ -109,7 +109,7 @@
             <input id="ph-@e.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
             <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor($"gb-market-gallery-{e.Id}", Model.Extras.GetValueOrDefault(e.Id) ?? [], Model.Photos))" />
             <label class="form-label" for="x-@e.Id">@SiteText.Pick("Précisions", "Additional details")</label>
-            <textarea id="x-@e.Id" name="details" class="form-control mb-2" rows="2">@e.Details</textarea>
+            <textarea id="x-@e.Id" name="details" class="form-control mb-2 gb-richtext-compact" rows="2">@e.Details</textarea>
             <div class="form-check mb-2">
                 <input id="v-@e.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@e.IsVisible" />
                 <input type="hidden" name="isVisible" value="false" />
@@ -135,3 +135,7 @@
         });
     });
 </script>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

@@ -5,6 +5,7 @@
 }
 @section Scripts {
     <script src="~/js/admin-idea-impact.js" asp-append-version="true" defer></script>
+    <partial name="_RichTextEditor" />
 }
 @{
     ViewData["Title"] = Pick("Idée nouvelle", "New idea");
@@ -130,7 +131,7 @@
                 </div>
                 <div class="mb-3">
                     <label asp-for="Input.Body" class="form-label">@Pick("Texte de présentation", "Introductory text")</label>
-                    <textarea asp-for="Input.Body" class="form-control" rows="4" aria-describedby="idea-body-help"></textarea>
+                    <textarea asp-for="Input.Body" class="form-control gb-richtext-compact" rows="4" aria-describedby="idea-body-help"></textarea>
                     <p class="form-text" id="idea-body-help">@bodyHint</p>
                 </div>
                 <details class="gb-idea-fold mb-3" open="@(ViewData.ModelState["Input.TitleEn"]?.Errors.Count > 0 || ViewData.ModelState["Input.BodyEn"]?.Errors.Count > 0 ? "open" : null)">
@@ -138,7 +139,7 @@
                     <label asp-for="Input.TitleEn" class="form-label mt-2">@Pick("Titre en anglais", "English title")</label>
                     <input asp-for="Input.TitleEn" class="form-control" placeholder="@Model.Current.TitleEn" />
                     <label asp-for="Input.BodyEn" class="form-label mt-2">@Pick("Texte en anglais", "English text")</label>
-                    <textarea asp-for="Input.BodyEn" class="form-control" rows="3"></textarea>
+                    <textarea asp-for="Input.BodyEn" class="form-control gb-richtext-compact" rows="3"></textarea>
                 </details>
             }
 

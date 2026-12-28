@@ -7,6 +7,15 @@ namespace GuysBee.Services.Shop;
 
 public sealed class LoyaltyPageSettings
 {
+    public const string HeroBlock = "hero";
+    public const string ProgressBlock = "progress";
+    public const string GiftsBlock = "gifts";
+    public const string GameBlock = "game";
+
+    [StringLength(1)] public string HeroPosition { get; set; } = "1";
+    [StringLength(1)] public string ProgressPosition { get; set; } = "2";
+    [StringLength(1)] public string GiftsPosition { get; set; } = "3";
+    [StringLength(1)] public string GamePosition { get; set; } = "4";
     [StringLength(150)] public string Kicker { get; set; } = "Merci de revenir au rucher";
     [StringLength(150)] public string KickerEn { get; set; } = "Thank you for returning to the apiary";
     [StringLength(80)] public string ProductsButton { get; set; } = "Découvrir les produits";
@@ -24,36 +33,59 @@ public sealed class LoyaltyPageSettings
     [StringLength(180)] public string GiftsTitleEn { get; set; } = "A little gift at each tier";
     [StringLength(120)] public string OrderGroupTitle { get; set; } = "Sur une commande";
     [StringLength(120)] public string OrderGroupTitleEn { get; set; } = "On a single order";
-    [StringLength(400)] public string OrderGroupText { get; set; } = "Chaque cadeau du panier en cours est offert lorsque son montant est atteint.";
-    [StringLength(400)] public string OrderGroupTextEn { get; set; } = "Each gift for the current basket is awarded when its amount is reached.";
+    [StringLength(2000)] public string OrderGroupText { get; set; } = "Chaque cadeau du panier en cours est offert lorsque son montant est atteint.";
+    [StringLength(2000)] public string OrderGroupTextEn { get; set; } = "Each gift for the current basket is awarded when its amount is reached.";
     [StringLength(120)] public string TotalGroupTitle { get; set; } = "Au fil de vos commandes";
     [StringLength(120)] public string TotalGroupTitleEn { get; set; } = "Across your orders";
-    [StringLength(400)] public string TotalGroupText { get; set; } = "Vos achats payés et le panier en cours se cumulent. Chaque cadeau est remis une fois par cycle.";
-    [StringLength(400)] public string TotalGroupTextEn { get; set; } = "Your paid purchases and current basket add up. Each gift is awarded once per cycle.";
+    [StringLength(2000)] public string TotalGroupText { get; set; } = "Vos achats payés et le panier en cours se cumulent. Chaque cadeau est remis une fois par cycle.";
+    [StringLength(2000)] public string TotalGroupTextEn { get; set; } = "Your paid purchases and current basket add up. Each gift is awarded once per cycle.";
     [StringLength(120)] public string GameKicker { get; set; } = "La mission du rucher";
     [StringLength(120)] public string GameKickerEn { get; set; } = "The apiary mission";
     [StringLength(180)] public string GameTitle { get; set; } = "Faites avancer votre abeille";
     [StringLength(180)] public string GameTitleEn { get; set; } = "Help your bee move forward";
-    [StringLength(500)] public string GameIntro { get; set; } = "À chaque commande, votre abeille butine, rejoint une nouvelle ruche et s’approche du prochain cadeau.";
-    [StringLength(500)] public string GameIntroEn { get; set; } = "With every order, your bee forages, reaches a new hive and gets closer to the next gift.";
+    [StringLength(2000)] public string GameIntro { get; set; } = "À chaque commande, votre abeille butine, rejoint une nouvelle ruche et s’approche du prochain cadeau.";
+    [StringLength(2000)] public string GameIntroEn { get; set; } = "With every order, your bee forages, reaches a new hive and gets closer to the next gift.";
     [StringLength(80)] public string Step1Badge { get; set; } = "Mission 1";
     [StringLength(80)] public string Step1BadgeEn { get; set; } = "Mission 1";
     [StringLength(120)] public string Step1Title { get; set; } = "Rejoignez l’essaim";
     [StringLength(120)] public string Step1TitleEn { get; set; } = "Join the swarm";
-    [StringLength(400)] public string Step1Text { get; set; } = "Créez votre compte : vos commandes payées sont rattachées à votre profil.";
-    [StringLength(400)] public string Step1TextEn { get; set; } = "Create your account so your paid orders are linked to your profile.";
+    [StringLength(2000)] public string Step1Text { get; set; } = "Créez votre compte : vos commandes payées sont rattachées à votre profil.";
+    [StringLength(2000)] public string Step1TextEn { get; set; } = "Create your account so your paid orders are linked to your profile.";
     [StringLength(80)] public string Step2Badge { get; set; } = "Mission 2";
     [StringLength(80)] public string Step2BadgeEn { get; set; } = "Mission 2";
     [StringLength(120)] public string Step2Title { get; set; } = "Butinez et progressez";
     [StringLength(120)] public string Step2TitleEn { get; set; } = "Forage and progress";
-    [StringLength(400)] public string Step2Text { get; set; } = "Ajoutez vos produits au panier : le rucher montre les paliers déjà atteints.";
-    [StringLength(400)] public string Step2TextEn { get; set; } = "Add your products to the basket: the apiary shows the tiers already reached.";
+    [StringLength(2000)] public string Step2Text { get; set; } = "Ajoutez vos produits au panier : le rucher montre les paliers déjà atteints.";
+    [StringLength(2000)] public string Step2TextEn { get; set; } = "Add your products to the basket: the apiary shows the tiers already reached.";
     [StringLength(80)] public string Step3Badge { get; set; } = "Mission 3";
     [StringLength(80)] public string Step3BadgeEn { get; set; } = "Mission 3";
     [StringLength(120)] public string Step3Title { get; set; } = "Ouvrez le cadeau";
     [StringLength(120)] public string Step3TitleEn { get; set; } = "Open the gift";
-    [StringLength(400)] public string Step3Text { get; set; } = "Validez votre commande : les récompenses débloquées sont ajoutées sans frais supplémentaires.";
-    [StringLength(400)] public string Step3TextEn { get; set; } = "Place your order: unlocked rewards are added at no extra cost.";
+    [StringLength(2000)] public string Step3Text { get; set; } = "Validez votre commande : les récompenses débloquées sont ajoutées sans frais supplémentaires.";
+    [StringLength(2000)] public string Step3TextEn { get; set; } = "Place your order: unlocked rewards are added at no extra cost.";
+
+    public IReadOnlyList<string> OrderedBlocks()
+    {
+        var blocks = new[]
+        {
+            (HeroBlock, Position(HeroPosition, 1), 1),
+            (ProgressBlock, Position(ProgressPosition, 2), 2),
+            (GiftsBlock, Position(GiftsPosition, 3), 3),
+            (GameBlock, Position(GamePosition, 4), 4)
+        };
+        return blocks.OrderBy(item => item.Item2).ThenBy(item => item.Item3)
+            .Select(item => item.Item1).ToArray();
+    }
+
+    public bool HasValidBlockOrder()
+    {
+        var positions = new[] { HeroPosition, ProgressPosition, GiftsPosition, GamePosition };
+        return positions.All(value => Position(value, 0) is >= 1 and <= 4)
+            && positions.Distinct(StringComparer.Ordinal).Count() == 4;
+    }
+
+    private static int Position(string? value, int fallback) =>
+        int.TryParse(value, out var position) ? position : fallback;
 
     public static async Task<LoyaltyPageSettings> LoadAsync(AppDbContext db)
     {

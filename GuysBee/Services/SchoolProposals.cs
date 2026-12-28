@@ -102,21 +102,21 @@ public static class SchoolProposals
         : value.Replace("\r\n", "\n", StringComparison.Ordinal)
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    public static void Clean(SchoolProposal proposal)
+    public static void Clean(SchoolProposal proposal, IHtmlCleaner? cleaner = null)
     {
         static string Text(string? value) => value?.Trim() ?? "";
         proposal.Kicker = Text(proposal.Kicker);
         proposal.KickerEn = Text(proposal.KickerEn);
         proposal.Title = Text(proposal.Title);
         proposal.TitleEn = Text(proposal.TitleEn);
-        proposal.Lead = Text(proposal.Lead);
-        proposal.LeadEn = Text(proposal.LeadEn);
+        proposal.Lead = cleaner?.Clean(proposal.Lead) ?? Text(proposal.Lead);
+        proposal.LeadEn = cleaner?.Clean(proposal.LeadEn) ?? Text(proposal.LeadEn);
         proposal.Points = CleanLines(proposal.Points);
         proposal.PointsEn = CleanLines(proposal.PointsEn);
         proposal.ContactTitle = Text(proposal.ContactTitle);
         proposal.ContactTitleEn = Text(proposal.ContactTitleEn);
-        proposal.ContactText = Text(proposal.ContactText);
-        proposal.ContactTextEn = Text(proposal.ContactTextEn);
+        proposal.ContactText = cleaner?.Clean(proposal.ContactText) ?? Text(proposal.ContactText);
+        proposal.ContactTextEn = cleaner?.Clean(proposal.ContactTextEn) ?? Text(proposal.ContactTextEn);
         proposal.ButtonLabel = Text(proposal.ButtonLabel);
         proposal.ButtonLabelEn = Text(proposal.ButtonLabelEn);
         proposal.ButtonUrl = Text(proposal.ButtonUrl);

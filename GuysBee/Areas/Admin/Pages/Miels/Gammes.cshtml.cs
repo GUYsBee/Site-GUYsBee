@@ -10,7 +10,8 @@ namespace GuysBee.Areas.Admin.Pages.Miels;
 public class GammesModel : PageModel
 {
     private readonly AppDbContext _db;
-    public GammesModel(AppDbContext db) => _db = db;
+    private readonly IHtmlCleaner _cleaner;
+    public GammesModel(AppDbContext db, IHtmlCleaner cleaner) { _db = db; _cleaner = cleaner; }
 
     public List<Category> Categories { get; private set; } = new();
     public Category? GiftCategory { get; private set; }
@@ -45,9 +46,9 @@ public class GammesModel : PageModel
             return RedirectToPage();
         }
         c.Name = name.Trim();
-        c.Description = description?.Trim();
+        c.Description = string.IsNullOrWhiteSpace(description) ? null : _cleaner.Clean(description);
         c.NameEn = nameEn?.Trim();
-        c.DescriptionEn = descriptionEn?.Trim();
+        c.DescriptionEn = string.IsNullOrWhiteSpace(descriptionEn) ? null : _cleaner.Clean(descriptionEn);
         c.MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim();
         c.MenuLabelEn = string.IsNullOrWhiteSpace(menuLabelEn) ? null : menuLabelEn.Trim();
         await _db.SaveChangesAsync();
@@ -68,8 +69,8 @@ public class GammesModel : PageModel
         }
         category.Name = name.Trim();
         category.NameEn = string.IsNullOrWhiteSpace(nameEn) ? null : nameEn.Trim();
-        category.Description = description?.Trim();
-        category.DescriptionEn = descriptionEn?.Trim();
+        category.Description = string.IsNullOrWhiteSpace(description) ? null : _cleaner.Clean(description);
+        category.DescriptionEn = string.IsNullOrWhiteSpace(descriptionEn) ? null : _cleaner.Clean(descriptionEn);
         category.MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? category.Name : menuLabel.Trim();
         category.MenuLabelEn = string.IsNullOrWhiteSpace(menuLabelEn) ? category.NameEn : menuLabelEn.Trim();
         await _db.SaveChangesAsync();
@@ -162,8 +163,8 @@ public class GammesModel : PageModel
         {
             Name = name,
             NameEn = nameEn?.Trim(),
-            Description = description?.Trim(),
-            DescriptionEn = descriptionEn?.Trim(),
+            Description = string.IsNullOrWhiteSpace(description) ? null : _cleaner.Clean(description),
+            DescriptionEn = string.IsNullOrWhiteSpace(descriptionEn) ? null : _cleaner.Clean(descriptionEn),
             Slug = slug,
             SortOrder = max + 1,
             MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim(),

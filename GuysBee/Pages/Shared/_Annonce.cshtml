@@ -1,3 +1,4 @@
+@using GuysBee.Services
 @model GuysBee.Services.AnnouncementView
 @{
     var isModal = Model.Display == "fenetre";
@@ -20,7 +21,7 @@
                     <strong class="gb-annonce-titre" data-gb-annonce-title>@Model.Title</strong>
                 </div>
             }
-            <span class="gb-annonce-message">@Model.Message</span>
+            <div class="gb-annonce-message">@RichText.Render(Model.Message)</div>
             @if (!string.IsNullOrWhiteSpace(Model.LinkUrl))
             {
                 <a class="gb-annonce-lien" href="@Model.LinkUrl">@Model.LinkLabel <partial name="_HomeIcon" model="@("arrow")" /></a>

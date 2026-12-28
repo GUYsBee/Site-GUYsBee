@@ -39,7 +39,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label" for="gift-page-description">@SiteText.Pick("Phrase sous le titre", "Sentence below the title")</label>
-                        <textarea class="form-control" id="gift-page-description" name="description" rows="3" maxlength="250" lang="fr">@gifts.Description</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="gift-page-description" name="description" rows="3" lang="fr">@gifts.Description</textarea>
                     </div>
                 </div>
                 <details class="gb-admin-module mt-2">
@@ -50,7 +50,7 @@
                         <label class="form-label" for="gift-page-menu-en">@SiteText.Pick("Texte dans le menu", "Menu text")</label>
                         <input class="form-control mb-2" id="gift-page-menu-en" name="menuLabelEn" value="@gifts.MenuLabelEn" maxlength="60" lang="en-GB" />
                         <label class="form-label" for="gift-page-description-en">@SiteText.Pick("Phrase sous le titre", "Sentence below the title")</label>
-                        <textarea class="form-control" id="gift-page-description-en" name="descriptionEn" rows="3" maxlength="250" lang="en-GB">@gifts.DescriptionEn</textarea>
+                        <textarea class="form-control gb-richtext-compact" id="gift-page-description-en" name="descriptionEn" rows="3" lang="en-GB">@gifts.DescriptionEn</textarea>
                     </div>
                 </details>
                 <div class="d-flex flex-wrap gap-2 mt-3">
@@ -133,3 +133,7 @@
         </article>
     }
 </section>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

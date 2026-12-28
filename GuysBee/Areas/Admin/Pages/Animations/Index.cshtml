@@ -48,7 +48,7 @@
                     <label class="form-label" for="proposal-title-@key">@SiteText.Pick("Grand titre", "Main title")</label>
                     <input id="proposal-title-@key" class="form-control mb-2" name="proposal.Title" value="@proposal.Title" lang="fr" maxlength="180" required />
                     <label class="form-label" for="proposal-lead-@key">@SiteText.Pick("Texte de présentation", "Introduction")</label>
-                    <textarea id="proposal-lead-@key" class="form-control mb-2" name="proposal.Lead" lang="fr" rows="3" maxlength="600">@proposal.Lead</textarea>
+                    <textarea id="proposal-lead-@key" class="form-control mb-2 gb-richtext-compact" name="proposal.Lead" lang="fr" rows="3">@proposal.Lead</textarea>
                     <label class="form-label" for="proposal-points-@key">@SiteText.Pick("Points abordés", "Topics covered")</label>
                     <textarea id="proposal-points-@key" class="form-control mb-1" name="proposal.Points" lang="fr" rows="4" maxlength="1500">@proposal.Points</textarea>
                     <div class="gb-admin-help mb-3">@SiteText.Pick("Écrivez un point par ligne.", "Enter one topic per line.")</div>
@@ -64,7 +64,7 @@
                         </div>
                     </div>
                     <label class="form-label" for="proposal-contact-text-@key">@SiteText.Pick("Texte sous le titre de contact", "Text below the contact title")</label>
-                    <textarea id="proposal-contact-text-@key" class="form-control mb-2" name="proposal.ContactText" lang="fr" rows="3" maxlength="600">@proposal.ContactText</textarea>
+                    <textarea id="proposal-contact-text-@key" class="form-control mb-2 gb-richtext-compact" name="proposal.ContactText" lang="fr" rows="3">@proposal.ContactText</textarea>
                     <label class="form-label" for="proposal-url-@key">@SiteText.Pick("Lien du bouton", "Button link")</label>
                     <input id="proposal-url-@key" class="form-control mb-1" name="proposal.ButtonUrl" value="@proposal.ButtonUrl" placeholder="/Contact" />
                     <div class="gb-admin-help mb-3">@SiteText.Pick("Laissez le lien ou le texte du bouton vide pour ne pas l’afficher.", "Leave the button link or label empty to hide it.")</div>
@@ -77,13 +77,13 @@
                             <label class="form-label" for="proposal-title-en-@key">@SiteText.Pick("Grand titre", "Main title")</label>
                             <input id="proposal-title-en-@key" class="form-control mb-2" name="proposal.TitleEn" value="@proposal.TitleEn" lang="en-GB" maxlength="180" />
                             <label class="form-label" for="proposal-lead-en-@key">@SiteText.Pick("Texte de présentation", "Introduction")</label>
-                            <textarea id="proposal-lead-en-@key" class="form-control mb-2" name="proposal.LeadEn" lang="en-GB" rows="3" maxlength="600">@proposal.LeadEn</textarea>
+                            <textarea id="proposal-lead-en-@key" class="form-control mb-2 gb-richtext-compact" name="proposal.LeadEn" lang="en-GB" rows="3">@proposal.LeadEn</textarea>
                             <label class="form-label" for="proposal-points-en-@key">@SiteText.Pick("Points abordés", "Topics covered")</label>
                             <textarea id="proposal-points-en-@key" class="form-control mb-3" name="proposal.PointsEn" lang="en-GB" rows="4" maxlength="1500">@proposal.PointsEn</textarea>
                             <label class="form-label" for="proposal-contact-title-en-@key">@SiteText.Pick("Titre de l’encadré de contact", "Contact box title")</label>
                             <input id="proposal-contact-title-en-@key" class="form-control mb-2" name="proposal.ContactTitleEn" value="@proposal.ContactTitleEn" lang="en-GB" maxlength="100" />
                             <label class="form-label" for="proposal-contact-text-en-@key">@SiteText.Pick("Texte sous le titre de contact", "Text below the contact title")</label>
-                            <textarea id="proposal-contact-text-en-@key" class="form-control mb-2" name="proposal.ContactTextEn" lang="en-GB" rows="3" maxlength="600">@proposal.ContactTextEn</textarea>
+                            <textarea id="proposal-contact-text-en-@key" class="form-control mb-2 gb-richtext-compact" name="proposal.ContactTextEn" lang="en-GB" rows="3">@proposal.ContactTextEn</textarea>
                             <label class="form-label" for="proposal-button-en-@key">@SiteText.Pick("Texte du bouton", "Button text")</label>
                             <input id="proposal-button-en-@key" class="form-control" name="proposal.ButtonLabelEn" value="@proposal.ButtonLabelEn" lang="en-GB" maxlength="100" />
                         </div>
@@ -134,14 +134,14 @@
                     <legend class="h6">@SiteText.Pick("L’animation", "The workshop")</legend>
                     <label class="form-label" for="name-@workshop.Id">@SiteText.Pick("Nom", "Name")</label><input id="name-@workshop.Id" class="form-control mb-2" name="name" value="@workshop.Name" lang="fr" required />
                     <label class="form-label" for="desc-@workshop.Id">@SiteText.Pick("Description", "Description")</label><textarea id="desc-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="description" lang="fr" rows="5">@workshop.Description</textarea>
-                    <label class="form-label" for="cond-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-@workshop.Id" class="form-control mb-2" name="conditions" lang="fr" rows="3">@workshop.Conditions</textarea>
+                    <label class="form-label" for="cond-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="conditions" lang="fr" rows="3">@workshop.Conditions</textarea>
                 </fieldset>
                 <details class="gb-admin-module mb-3" id="gb-workshop-english-@workshop.Id">
                     <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
                     <div class="gb-admin-module-content">
                         <label class="form-label" for="name-en-@workshop.Id">@SiteText.Pick("Nom", "Name")</label><input id="name-en-@workshop.Id" class="form-control mb-2" name="nameEn" value="@workshop.NameEn" lang="en-GB" />
                         <label class="form-label" for="desc-en-@workshop.Id">@SiteText.Pick("Description", "Description")</label><textarea id="desc-en-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="descriptionEn" lang="en-GB" rows="5">@workshop.DescriptionEn</textarea>
-                        <label class="form-label" for="cond-en-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-en-@workshop.Id" class="form-control" name="conditionsEn" lang="en-GB" rows="3">@workshop.ConditionsEn</textarea>
+                        <label class="form-label" for="cond-en-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-en-@workshop.Id" class="form-control gb-richtext-compact" name="conditionsEn" lang="en-GB" rows="3">@workshop.ConditionsEn</textarea>
                     </div>
                 </details>
                 <div class="form-check mb-2"><input id="family-@workshop.Id" class="form-check-input" type="checkbox" name="isFamilyFriendly" value="true" checked="@workshop.IsFamilyFriendly" /><input type="hidden" name="isFamilyFriendly" value="false" /><label class="form-check-label" for="family-@workshop.Id">@SiteText.Pick("À faire en famille (mise en avant sur le site)", "Family friendly (highlighted on the site)")</label></div>

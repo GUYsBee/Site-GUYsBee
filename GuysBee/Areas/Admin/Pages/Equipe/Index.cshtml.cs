@@ -11,11 +11,13 @@ public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly MediaService _media;
+    private readonly IHtmlCleaner _cleaner;
 
-    public IndexModel(AppDbContext db, MediaService media)
+    public IndexModel(AppDbContext db, MediaService media, IHtmlCleaner cleaner)
     {
         _db = db;
         _media = media;
+        _cleaner = cleaner;
     }
 
     public List<TeamMember> Members { get; private set; } = new();
@@ -46,8 +48,8 @@ public class IndexModel : PageModel
         member.Name = name.Trim();
         member.Role = role?.Trim() ?? "";
         member.RoleEn = NullIfWhite(roleEn);
-        member.Bio = bio?.Trim() ?? "";
-        member.BioEn = NullIfWhite(bioEn);
+        member.Bio = _cleaner.Clean(bio);
+        member.BioEn = string.IsNullOrWhiteSpace(bioEn) ? null : _cleaner.Clean(bioEn);
         member.IsVisible = isVisible;
         if (removePhoto) member.MediaId = null;
         if (photo is { Length: > 0 })

@@ -18,7 +18,7 @@
         <strong>@SiteText.Pick("Affiché aujourd’hui sur le site :", "Shown on the site today:")</strong>
         @if (manual is not null)
         {
-            <span>@SiteText.Pick("votre annonce", "your announcement") « @manual.Message »</span>
+            <span>@SiteText.Pick("votre annonce", "your announcement") « @RichText.PlainText(manual.Message) »</span>
         }
         else if (holiday is not null)
         {
@@ -47,7 +47,7 @@
         </div>
         <div class="mb-0">
             <label class="form-label" for="a-message">@SiteText.Pick("Message", "Message")</label>
-            <textarea id="a-message" name="values[@AnnouncementKeys.Message]" class="form-control" rows="3" maxlength="600">@Model.V(AnnouncementKeys.Message)</textarea>
+            <textarea id="a-message" name="values[@AnnouncementKeys.Message]" class="form-control gb-richtext-compact" rows="3">@Model.V(AnnouncementKeys.Message)</textarea>
             <div class="gb-admin-help">@SiteText.Pick("Ex. « Récolte de printemps disponible dès le 15 mai ! »", "E.g. ‘Spring honey available from 15 May!’")</div>
         </div>
     </section>
@@ -167,3 +167,7 @@
         </div>
     </details>
 </section>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

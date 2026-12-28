@@ -72,14 +72,14 @@
             <label class="form-label" for="nl-title">@Pick("Titre", "Title")</label>
             <input id="nl-title" name="title" class="form-control mb-2" value="@Model.Config.Title" lang="fr" maxlength="100" />
             <label class="form-label" for="nl-text">@Pick("Phrase d’invitation", "Invitation text")</label>
-            <input id="nl-text" name="text" class="form-control mb-2" value="@Model.Config.Text" lang="fr" maxlength="300" />
+            <textarea id="nl-text" name="text" class="form-control mb-2 gb-richtext-compact" rows="3" lang="fr">@Model.Config.Text</textarea>
             <details class="gb-admin-module mb-3" id="gb-newsletter-english">
                 <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
                 <div class="gb-admin-module-content">
                     <label class="form-label" for="nl-title-en">@Pick("Titre", "Title")</label>
                     <input id="nl-title-en" name="titleEn" class="form-control mb-2" value="@Model.Config.TitleEn" lang="en-GB" maxlength="100" />
                     <label class="form-label" for="nl-text-en">@Pick("Phrase d’invitation", "Invitation text")</label>
-                    <input id="nl-text-en" name="textEn" class="form-control" value="@Model.Config.TextEn" lang="en-GB" maxlength="300" />
+                    <textarea id="nl-text-en" name="textEn" class="form-control gb-richtext-compact" rows="3" lang="en-GB">@Model.Config.TextEn</textarea>
                 </div>
             </details>
             <partial name="_PreviewButton" model='"/Newsletter"' />
@@ -87,3 +87,7 @@
         </form>
     </div>
 </details>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

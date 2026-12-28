@@ -1,0 +1,35 @@
+@using GuysBee.Pages
+@using GuysBee.Services
+@model FideliteModel
+<section class="gb-section gb-section-alt gb-loyalty-page-game" aria-labelledby="loyalty-game-title">
+    <div class="gb-container">
+        <div class="gb-loyalty-page-game-head">
+            @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.GameKicker, Model.PageSettings.GameKickerEn)))
+            {
+                <p class="gb-loyalty-page-eyebrow">@SiteText.Pick(Model.PageSettings.GameKicker, Model.PageSettings.GameKickerEn)</p>
+            }
+            <h2 id="loyalty-game-title">@SiteText.Pick(Model.PageSettings.GameTitle, Model.PageSettings.GameTitleEn)</h2>
+            @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.GameIntro, Model.PageSettings.GameIntroEn)))
+            {
+                <div class="gb-loyalty-page-game-intro">@RichText.Render(SiteText.Pick(Model.PageSettings.GameIntro, Model.PageSettings.GameIntroEn))</div>
+            }
+        </div>
+        <ol class="gb-loyalty-page-missions">
+            <li>
+                <span class="gb-loyalty-page-mission-badge">@SiteText.Pick(Model.PageSettings.Step1Badge, Model.PageSettings.Step1BadgeEn)</span>
+                <strong>@SiteText.Pick(Model.PageSettings.Step1Title, Model.PageSettings.Step1TitleEn)</strong>
+                <div class="gb-loyalty-page-mission-text">@RichText.Render(SiteText.Pick(Model.PageSettings.Step1Text, Model.PageSettings.Step1TextEn))</div>
+            </li>
+            <li>
+                <span class="gb-loyalty-page-mission-badge">@SiteText.Pick(Model.PageSettings.Step2Badge, Model.PageSettings.Step2BadgeEn)</span>
+                <strong>@SiteText.Pick(Model.PageSettings.Step2Title, Model.PageSettings.Step2TitleEn)</strong>
+                <div class="gb-loyalty-page-mission-text">@RichText.Render(SiteText.Pick(Model.PageSettings.Step2Text, Model.PageSettings.Step2TextEn))</div>
+            </li>
+            <li>
+                <span class="gb-loyalty-page-mission-badge">@SiteText.Pick(Model.PageSettings.Step3Badge, Model.PageSettings.Step3BadgeEn)</span>
+                <strong>@SiteText.Pick(Model.PageSettings.Step3Title, Model.PageSettings.Step3TitleEn)</strong>
+                <div class="gb-loyalty-page-mission-text">@RichText.Render(SiteText.Pick(Model.PageSettings.Step3Text, Model.PageSettings.Step3TextEn))</div>
+            </li>
+        </ol>
+    </div>
+</section>

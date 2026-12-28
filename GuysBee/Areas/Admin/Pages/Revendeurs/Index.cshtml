@@ -37,14 +37,14 @@
         <input id="new-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
         <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor("gb-stockist-gallery-new", [], Model.Photos))" />
         <label class="form-label" for="new-details">@SiteText.Pick("Précisions", "Additional details")</label>
-        <textarea id="new-details" name="details" class="form-control mb-2" lang="fr" rows="2"></textarea>
+        <textarea id="new-details" name="details" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="2"></textarea>
         <details class="gb-admin-module mb-2" id="gb-stockist-english-new">
             <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
             <div class="gb-admin-module-content">
                 <label class="form-label" for="new-schedule-en">@SiteText.Pick("Horaires", "Opening hours")</label>
                 <input id="new-schedule-en" name="scheduleEn" class="form-control mb-2" maxlength="200" lang="en-GB" />
                 <label class="form-label" for="new-details-en">@SiteText.Pick("Précisions", "Additional details")</label>
-                <textarea id="new-details-en" name="detailsEn" class="form-control" lang="en-GB" rows="2"></textarea>
+                <textarea id="new-details-en" name="detailsEn" class="form-control gb-richtext-compact" lang="en-GB" rows="2"></textarea>
             </div>
         </details>
         <partial name="_PreviewButton" model='"/OuNousTrouver"' />
@@ -92,14 +92,14 @@
             <input id="ph-@s.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
             <partial name="_GalleryFields" model="@(new GuysBee.Areas.Admin.Pages.GalleryEditor($"gb-stockist-gallery-{s.Id}", Model.Extras.GetValueOrDefault(s.Id) ?? [], Model.Photos))" />
             <label class="form-label" for="x-@s.Id">@SiteText.Pick("Précisions", "Additional details")</label>
-            <textarea id="x-@s.Id" name="details" class="form-control mb-2" lang="fr" rows="2">@s.Details</textarea>
+            <textarea id="x-@s.Id" name="details" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="2">@s.Details</textarea>
             <details class="gb-admin-module mb-2" id="gb-stockist-english-@s.Id">
                 <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
                 <div class="gb-admin-module-content">
                     <label class="form-label" for="s-en-@s.Id">@SiteText.Pick("Horaires", "Opening hours")</label>
                     <input id="s-en-@s.Id" name="scheduleEn" class="form-control mb-2" value="@s.ScheduleEn" maxlength="200" lang="en-GB" />
                     <label class="form-label" for="x-en-@s.Id">@SiteText.Pick("Précisions", "Additional details")</label>
-                    <textarea id="x-en-@s.Id" name="detailsEn" class="form-control" lang="en-GB" rows="2">@s.DetailsEn</textarea>
+                    <textarea id="x-en-@s.Id" name="detailsEn" class="form-control gb-richtext-compact" lang="en-GB" rows="2">@s.DetailsEn</textarea>
                 </div>
             </details>
             <div class="form-check mb-2">
@@ -116,3 +116,7 @@
     </div>
 }
 </div>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

@@ -5,7 +5,7 @@
     var title = SiteText.Pick(Model.Config.Title, Model.Config.TitleEn);
     var text = SiteText.Pick(Model.Config.Text, Model.Config.TextEn);
     ViewData["Title"] = title;
-    ViewData["Description"] = text;
+    ViewData["Description"] = RichText.PlainText(text);
     ViewData["HideFooterNewsletter"] = true;
 }
 <section class="gb-section">
@@ -16,7 +16,7 @@
 
         @if (Model.Config.Enabled)
         {
-            <p>@text</p>
+            <div class="gb-newsletter-page-copy">@RichText.Render(text)</div>
             <partial name="_NewsletterForm" model="Model.Config" />
         }
     </div>

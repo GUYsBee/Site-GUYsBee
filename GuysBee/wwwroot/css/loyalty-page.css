@@ -58,7 +58,14 @@ body.theme-modern .gb-loyalty-page-group {
 
 body.theme-modern .gb-loyalty-page-group-head { max-width: 48rem; margin-bottom: 1.5rem; }
 body.theme-modern .gb-loyalty-page-group-head h3 { margin-bottom: .35rem; }
-body.theme-modern .gb-loyalty-page-group-head p { margin: 0; color: var(--gb-muted); }
+body.theme-modern .gb-loyalty-page-group-head p,
+body.theme-modern .gb-loyalty-page-group-copy { margin: 0; color: var(--gb-muted); }
+body.theme-modern .gb-loyalty-page-group-copy p:first-child,
+body.theme-modern .gb-loyalty-page-game-intro p:first-child,
+body.theme-modern .gb-loyalty-page-mission-text p:first-child { margin-top: 0; }
+body.theme-modern .gb-loyalty-page-group-copy p:last-child,
+body.theme-modern .gb-loyalty-page-game-intro p:last-child,
+body.theme-modern .gb-loyalty-page-mission-text p:last-child { margin-bottom: 0; }
 body.theme-modern .gb-loyalty-page-gifts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -84,7 +91,8 @@ body.theme-modern .gb-loyalty-page-journey .gb-section-title { margin-bottom: 1.
 body.theme-modern .gb-loyalty-page-journey .gb-path { margin: 0 auto; max-width: 58rem; }
 body.theme-modern .gb-loyalty-page-game-head { max-width: 48rem; margin: 0 auto 1.75rem; text-align: center; }
 body.theme-modern .gb-loyalty-page-game-head h2 { margin-bottom: .6rem; }
-body.theme-modern .gb-loyalty-page-game-head p:last-child { margin: 0; color: var(--gb-muted); font-size: 1.05rem; }
+body.theme-modern .gb-loyalty-page-game-head p:last-child,
+body.theme-modern .gb-loyalty-page-game-intro { color: var(--gb-muted); font-size: 1.05rem; }
 body.theme-modern .gb-loyalty-page-missions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -136,7 +144,8 @@ body.theme-modern .gb-loyalty-page-mission-badge {
 }
 
 body.theme-modern .gb-loyalty-page-missions strong { font-family: var(--gb-font-title, Georgia, serif); font-size: 1.25rem; }
-body.theme-modern .gb-loyalty-page-missions li > span:last-child { color: var(--gb-muted); line-height: 1.5; }
+body.theme-modern .gb-loyalty-page-missions li > span:last-child,
+body.theme-modern .gb-loyalty-page-mission-text { color: var(--gb-muted); line-height: 1.5; }
 
 @media (max-width: 800px) {
     body.theme-modern .gb-loyalty-page-hero-grid { grid-template-columns: 1fr; }

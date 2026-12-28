@@ -5,6 +5,8 @@
 
 .gb-annonce-box { display: flex; align-items: center; justify-content: center; gap: 1rem; }
 .gb-annonce-texte { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.gb-annonce-message p { display: inline; margin: 0; }
+.gb-annonce-message p + p::before { content: " "; }
 .gb-annonce-lien { color: inherit; font-weight: 700; text-decoration: underline; }
 .gb-annonce-fermer { background: transparent; border: 0; color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; padding: .25rem .5rem; }
 

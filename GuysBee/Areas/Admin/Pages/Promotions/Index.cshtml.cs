@@ -11,7 +11,8 @@ namespace GuysBee.Areas.Admin.Pages.Promotions;
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
-    public IndexModel(AppDbContext db) => _db = db;
+    private readonly IHtmlCleaner _cleaner;
+    public IndexModel(AppDbContext db, IHtmlCleaner cleaner) { _db = db; _cleaner = cleaner; }
 
     public PromotionPageTexts Texts { get; private set; } = null!;
     public List<ProductVariant> Offers { get; private set; } = new();
@@ -94,8 +95,8 @@ public class IndexModel : PageModel
         {
             [PromotionKeys.Title] = title?.Trim() ?? "",
             [PromotionKeys.TitleEn] = titleEn?.Trim() ?? "",
-            [PromotionKeys.Intro] = intro?.Trim() ?? "",
-            [PromotionKeys.IntroEn] = introEn?.Trim() ?? ""
+            [PromotionKeys.Intro] = _cleaner.Clean(intro),
+            [PromotionKeys.IntroEn] = _cleaner.Clean(introEn)
         };
         var existing = await _db.SiteSettings.Where(s => s.Key.StartsWith("promo.")).ToListAsync();
         foreach (var (key, value) in values)

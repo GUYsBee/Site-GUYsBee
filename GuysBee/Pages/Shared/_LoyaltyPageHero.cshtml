@@ -1,0 +1,49 @@
+@using GuysBee.Services
+@using GuysBee.Pages
+@model FideliteModel
+@{
+    var title = SiteText.Pick(Model.PageData.Title, Model.PageData.TitleEn);
+    var body = SiteText.Pick(Model.PageData.BodyHtml, Model.PageData.BodyHtmlEn);
+}
+<section class="gb-loyalty-page-hero" aria-labelledby="loyalty-page-title">
+    <div class="gb-container gb-loyalty-page-hero-grid">
+        <div class="gb-loyalty-page-intro">
+            @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.Kicker, Model.PageSettings.KickerEn)))
+            {
+                <p class="gb-loyalty-page-eyebrow gb-experience-kicker"><partial name="_HomeIcon" model="@("bee")" /> @SiteText.Pick(Model.PageSettings.Kicker, Model.PageSettings.KickerEn)</p>
+            }
+            <h1 id="loyalty-page-title">@title</h1>
+            <div class="gb-loyalty-page-copy">@Html.Raw(body)</div>
+            <div class="gb-loyalty-page-actions">
+                @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.ProductsButton, Model.PageSettings.ProductsButtonEn)))
+                {
+                    <a class="gb-btn" href="@Model.PageSettings.ProductsUrl">@SiteText.Pick(Model.PageSettings.ProductsButton, Model.PageSettings.ProductsButtonEn)</a>
+                }
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.AccountButton, Model.PageSettings.AccountButtonEn)))
+                    {
+                        <a class="gb-btn gb-btn-secondary" href="/Compte">@SiteText.Pick(Model.PageSettings.AccountButton, Model.PageSettings.AccountButtonEn)</a>
+                    }
+                }
+                else if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.SignInButton, Model.PageSettings.SignInButtonEn)))
+                {
+                    <a class="gb-btn gb-btn-secondary" href="/Compte/Connexion">@SiteText.Pick(Model.PageSettings.SignInButton, Model.PageSettings.SignInButtonEn)</a>
+                }
+            </div>
+        </div>
+        @if (Model.PageData.HeroMedia is { } hero)
+        {
+            <partial name="_Picture" model="hero"
+                     view-data='@new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) {
+                         ["PictureClass"] = "gb-loyalty-page-hero-image",
+                         ["PictureSizes"] = "(min-width: 800px) 34rem, calc(100vw - 2rem)"
+                     }' />
+        }
+        else
+        {
+            <img class="gb-loyalty-page-mascot" src="~/media/loyalty-bee-complete-480.webp"
+                 alt="" width="480" height="389" />
+        }
+    </div>
+</section>

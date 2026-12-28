@@ -19,7 +19,7 @@
                 }
                 @if (!string.IsNullOrWhiteSpace(Model.Body))
                 {
-                    <p class="gb-marketing-idea-copy" @Live.Field($"idea:{(int)idea}:body", Model.Title, SiteText.Pick("Texte", "Text"), Model.Body, "idea.body", (int)idea, "multiline", required: false, max: 1500)>@Model.Body</p>
+                    <div class="gb-marketing-idea-copy" @Live.Field($"idea:{(int)idea}:body", Model.Title, SiteText.Pick("Texte", "Text"), RichText.PlainText(Model.Body), "idea.body", (int)idea, "multiline", required: false, max: 1500)>@RichText.Render(Model.Body)</div>
                 }
                 @switch (idea)
                 {

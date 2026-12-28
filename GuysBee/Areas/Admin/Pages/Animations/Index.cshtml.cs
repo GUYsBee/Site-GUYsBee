@@ -54,6 +54,8 @@ public class IndexModel : PageModel
             return RedirectToPage();
         }
 
+        banner.Lead = _cleaner.Clean(banner.Lead);
+        banner.LeadEn = string.IsNullOrWhiteSpace(banner.LeadEn) ? "" : _cleaner.Clean(banner.LeadEn);
         banner.ButtonUrl = string.IsNullOrWhiteSpace(banner.ButtonUrl) ? "" : TextTools.LocalPath(banner.ButtonUrl);
         await ExperienceBanners.SaveAsync(_db, ExperienceBanners.Animations, banner);
         TempData["Message"] = SiteText.Pick("Bandeau des animations enregistré.", "Workshop banner saved.");
@@ -74,7 +76,7 @@ public class IndexModel : PageModel
         }
 
         proposal.ButtonUrl = string.IsNullOrWhiteSpace(proposal.ButtonUrl) ? "" : TextTools.LocalPath(proposal.ButtonUrl);
-        SchoolProposals.Clean(proposal);
+        SchoolProposals.Clean(proposal, _cleaner);
         var proposals = await SchoolProposals.LoadAsync(_db);
         var index = proposals.FindIndex(p => p.Id == proposal.Id);
         if (index < 0) return NotFound();
@@ -132,8 +134,8 @@ public class IndexModel : PageModel
         workshop.NameEn = NullIfWhite(nameEn);
         workshop.Description = _cleaner.Clean(description);
         workshop.DescriptionEn = NullIfWhite(descriptionEn) is { } den ? _cleaner.Clean(den) : null;
-        workshop.Conditions = conditions?.Trim() ?? "";
-        workshop.ConditionsEn = NullIfWhite(conditionsEn);
+        workshop.Conditions = _cleaner.Clean(conditions);
+        workshop.ConditionsEn = NullIfWhite(conditionsEn) is { } en ? _cleaner.Clean(en) : null;
         workshop.Price = price;
         workshop.RequiresSuit = requiresSuit;
         workshop.IsFamilyFriendly = isFamilyFriendly;

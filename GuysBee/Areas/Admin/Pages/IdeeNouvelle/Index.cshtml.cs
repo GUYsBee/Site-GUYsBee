@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.IdeeNouvelle;
 
-public class IndexModel(AppDbContext db) : PageModel
+public class IndexModel(AppDbContext db, IHtmlCleaner cleaner) : PageModel
 {
     [BindProperty] public MarketingIdeaContent Input { get; set; } = new();
     public MarketingIdeaDefinition Current { get; private set; } = null!;
@@ -35,6 +35,7 @@ public class IndexModel(AppDbContext db) : PageModel
     public async Task<IActionResult> OnPostApercuAsync(MarketingIdea? idea, string? vue, CancellationToken ct)
     {
         if (!SelectIdea(idea) || idea is null) return BadRequest();
+        CleanRichText();
         var saved = await LoadSavedIdeasAsync(ct);
         await BuildImpactAsync(saved, vue, ct);
         return Partial("_IdeaImpact", Impact);
@@ -46,6 +47,7 @@ public class IndexModel(AppDbContext db) : PageModel
     public async Task<IActionResult> OnPostAsync(MarketingIdea? idea, CancellationToken ct)
     {
         if (!SelectIdea(idea) || idea is null) return BadRequest();
+        CleanRichText();
         if (Input.Rows.Count > MarketingIdeas.RowCount(Idea))
             ModelState.AddModelError("", SiteText.Pick("Trop de lignes ont été envoyées.", "Too many rows were submitted."));
         await PrepareFormAsync(ct);
@@ -195,4 +197,15 @@ public class IndexModel(AppDbContext db) : PageModel
     }
 
     private static bool Has(IReadOnlyList<SelectListItem> choices, int id) => choices.Any(p => p.Value == id.ToString());
+
+    private void CleanRichText()
+    {
+        Input.Body = Clean(Input.Body);
+        Input.BodyEn = Clean(Input.BodyEn);
+        string? Clean(string? value)
+        {
+            var clean = cleaner.Clean(value);
+            return string.IsNullOrWhiteSpace(RichText.PlainText(clean)) ? null : clean;
+        }
+    }
 }

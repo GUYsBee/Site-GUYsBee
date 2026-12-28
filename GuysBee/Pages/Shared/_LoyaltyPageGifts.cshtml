@@ -1,0 +1,31 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Pages
+@using GuysBee.Services
+@model FideliteModel
+<section class="gb-section" aria-labelledby="loyalty-gifts-title">
+    <div class="gb-container">
+        <div class="gb-loyalty-page-heading">
+            @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.GiftsKicker, Model.PageSettings.GiftsKickerEn)))
+            {
+                <p class="gb-loyalty-page-eyebrow">@SiteText.Pick(Model.PageSettings.GiftsKicker, Model.PageSettings.GiftsKickerEn)</p>
+            }
+            <h2 id="loyalty-gifts-title" class="gb-section-title">@SiteText.Pick(Model.PageSettings.GiftsTitle, Model.PageSettings.GiftsTitleEn)</h2>
+        </div>
+        <div class="gb-loyalty-page-groups">
+            @await Html.PartialAsync("_LoyaltyGiftGroup", Model.OrderGifts,
+                new ViewDataDictionary(ViewData)
+                {
+                    ["LoyaltyGroupTitle"] = SiteText.Pick(Model.PageSettings.OrderGroupTitle, Model.PageSettings.OrderGroupTitleEn),
+                    ["LoyaltyGroupText"] = SiteText.Pick(Model.PageSettings.OrderGroupText, Model.PageSettings.OrderGroupTextEn),
+                    ["LoyaltyGroupScope"] = LoyaltyScope.SingleOrder
+                })
+            @await Html.PartialAsync("_LoyaltyGiftGroup", Model.TotalGifts,
+                new ViewDataDictionary(ViewData)
+                {
+                    ["LoyaltyGroupTitle"] = SiteText.Pick(Model.PageSettings.TotalGroupTitle, Model.PageSettings.TotalGroupTitleEn),
+                    ["LoyaltyGroupText"] = SiteText.Pick(Model.PageSettings.TotalGroupText, Model.PageSettings.TotalGroupTextEn),
+                    ["LoyaltyGroupScope"] = LoyaltyScope.AllOrders
+                })
+        </div>
+    </div>
+</section>
