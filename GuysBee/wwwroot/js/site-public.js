@@ -325,7 +325,11 @@ function showCartToast(message) {
     toast._timer = setTimeout(function () { toast.classList.remove('gb-toast-show'); }, 2500);
 }
 function updateCartLoyalty(parts) {
-    (parts || []).forEach(updateCartLoyaltyBox);
+    (parts || []).forEach(function (part) {
+        document.querySelectorAll('[data-cart-loyalty="' + part.scope + '"]').forEach(function (row) {
+            updateCartLoyaltyBox(row, part);
+        });
+    });
     var total = (parts || []).find(function (part) { return part.scope === 'total'; });
     var nextGift = document.querySelector('[data-cart-next-gift]');
     if (!total || !nextGift) { return; }
@@ -350,17 +354,12 @@ function updateCartGifts(gifts) {
         list.insertBefore(row, template);
     });
 }
-function updateCartLoyaltyBox(loyalty) {
-    var row = document.querySelector('[data-cart-loyalty="' + loyalty.scope + '"]');
-    if (!row) { return; }
+function updateCartLoyaltyBox(row, loyalty) {
     // Pas « [data-bee] » : le chemin de la carte s'en sert aussi pour placer son abeille.
     var rucher = row.querySelector('.gb-bee');
     if (rucher) {
-        // Récapitulatif : le rucher du panier, son abeille à compléter et le prochain cadeau.
+        // Récapitulatif : l'abeille reflète l'avancement cumulé du programme.
         row.hidden = !loyalty.bee;
-        row.querySelector('[data-loyalty-next]').hidden = !loyalty.summary.nextName;
-        row.querySelector('[data-loyalty-next-name]').textContent = loyalty.summary.nextName || '';
-        row.querySelector('[data-loyalty-next-amount]').textContent = loyalty.summary.nextAmount || '';
         updateLoyaltyBee(rucher, loyalty.bee);
         return;
     }
@@ -451,7 +450,7 @@ function updateLoyaltyBee(element, bee) {
             filled.add(hive.tierKey);
             if (!previouslyFilled.has(hive.tierKey)) { newTier = hive.tierKey; newSlot = slot; }
         }
-        updateLoyaltyParts(slot, hive.state === 'next' ? bee.step : 0);
+        updateLoyaltyParts(slot, hive.step);
         slot.querySelector('[data-hive-threshold]').textContent = hive.threshold;
         slot.querySelector('[data-hive-name]').textContent = hive.name;
         slot.querySelector('[data-hive-status]').textContent = hive.status;

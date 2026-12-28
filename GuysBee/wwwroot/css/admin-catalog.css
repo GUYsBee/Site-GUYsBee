@@ -98,3 +98,45 @@
     .gb-admin.theme-modern .gb-catalog-fold summary::after { transition: transform .18s ease; }
     .gb-admin.theme-modern .gb-catalog-fold[open] > .gb-catalog-fold-content { animation: gb-fold-reveal .23s ease-out; }
 }
+/* Réglage simple de la page Idées cadeaux, regroupé avec les gammes. */
+body.gb-admin .gb-catalog-gifts {
+    margin-bottom: 1.25rem;
+    border-color: rgba(185, 120, 12, .34);
+    background: linear-gradient(180deg, #fffaf0, #fff);
+}
+
+body.gb-admin .gb-catalog-gift-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: .55rem 1rem;
+    margin-top: .75rem;
+}
+
+body.gb-admin .gb-catalog-gift-products .form-check {
+    margin: 0;
+    padding: .65rem .75rem .65rem 2.25rem;
+    border: 1px solid rgba(43, 33, 24, .12);
+    border-radius: .65rem;
+    background: #fff;
+}
+
+body.gb-admin .gb-catalog-gift-products .form-check-label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem .45rem;
+    align-items: center;
+}
+
+body.gb-admin .gb-catalog-gift-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(43, 33, 24, .12);
+}
+
+body.gb-admin .gb-catalog-gift-next > div {
+    flex: 1 1 18rem;
+    margin-right: auto;
+}

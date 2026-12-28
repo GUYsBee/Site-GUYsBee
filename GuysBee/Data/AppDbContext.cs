@@ -12,6 +12,7 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+    public DbSet<ProductBundleItem> ProductBundleItems => Set<ProductBundleItem>();
     public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
     public DbSet<GalleryPhoto> GalleryPhotos => Set<GalleryPhoto>();
     public DbSet<Post> Posts => Set<Post>();
@@ -106,6 +107,11 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
         b.Entity<GalleryPhoto>().HasIndex(x => new { x.Owner, x.OwnerId, x.MediaId }).IsUnique();
         b.Entity<Product>().HasOne(x => x.MainMedia).WithMany().HasForeignKey(x => x.MainMediaId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<Product>().HasOne(x => x.Category).WithMany(c => c.Products).HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.SetNull);
+        b.Entity<ProductBundleItem>().HasOne(x => x.BundleVariant).WithMany(v => v.BundleItems)
+            .HasForeignKey(x => x.BundleVariantId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<ProductBundleItem>().HasOne(x => x.ComponentVariant).WithMany(v => v.IncludedInBundles)
+            .HasForeignKey(x => x.ComponentVariantId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<ProductBundleItem>().HasIndex(x => new { x.BundleVariantId, x.ComponentVariantId }).IsUnique();
         b.Entity<Post>().HasOne(x => x.CoverMedia).WithMany().HasForeignKey(x => x.CoverMediaId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<Order>().HasOne(x => x.ShippingMethod).WithMany().HasForeignKey(x => x.ShippingMethodId).OnDelete(DeleteBehavior.SetNull);
         b.Entity<OrderLine>().HasOne(x => x.WorkshopSession).WithMany().HasForeignKey(x => x.WorkshopSessionId).OnDelete(DeleteBehavior.SetNull);

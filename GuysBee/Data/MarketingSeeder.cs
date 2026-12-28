@@ -10,11 +10,13 @@ namespace GuysBee.Data;
 public static class MarketingSeeder
 {
     public const string GiftRangeSlug = "idees-cadeaux";
+    public const string BundleRangeSlug = "coffrets";
 
     public static async Task SeedAsync(AppDbContext db)
     {
         await SeedHighlightsAsync(db);
         await SeedGiftRangeAsync(db);
+        await SeedBundleRangeAsync(db);
         await db.SaveChangesAsync();
         await SeedHomeBlocksAsync(db);
         await SeedSeasonalMessagesAsync(db);
@@ -68,6 +70,27 @@ public static class MarketingSeeder
             Description = "Coffrets, trios découverte et petites attentions à offrir.",
             DescriptionEn = "Gift sets, tasting trios and little treats.", SortOrder = order
         });
+    }
+
+    public static async Task SeedBundleRangeAsync(AppDbContext db)
+    {
+        var category = await db.Categories.FirstOrDefaultAsync(c => c.Slug == BundleRangeSlug);
+        if (category is null)
+        {
+            var order = (await db.Categories.MaxAsync(c => (int?)c.SortOrder) ?? 0) + 1;
+            category = new Category
+            {
+                Name = "Coffrets", NameEn = "Gift boxes", Slug = BundleRangeSlug,
+                MenuLabel = "Coffrets", MenuLabelEn = "Gift boxes",
+                Description = "Des associations prêtes à offrir ou à partager, composées avec les produits de la ruche.",
+                DescriptionEn = "Ready-to-give assortments, composed with products from the hive.",
+                SortOrder = order
+            };
+            db.Categories.Add(category);
+        }
+
+        foreach (var product in await db.Products.Where(p => p.IsBundle && p.CategoryId != category.Id).ToListAsync())
+            product.Category = category;
     }
 
     private static async Task SeedHomeBlocksAsync(AppDbContext db)

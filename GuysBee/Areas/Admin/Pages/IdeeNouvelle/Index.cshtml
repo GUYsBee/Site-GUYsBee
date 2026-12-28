@@ -238,7 +238,12 @@
                     @if (idea is MarketingIdea.Tasting or MarketingIdea.Gifts)
                     {
                         <label asp-for="Input.Rows[i].Description" class="form-label">@(idea == MarketingIdea.Tasting ? Pick("Idée de dégustation", "Pairing idea") : Pick("Mot de présentation (facultatif)", "Short description (optional)"))</label>
-                        <input asp-for="Input.Rows[i].Description" class="form-control" />
+                        <input asp-for="Input.Rows[i].Description" class="form-control mb-2" lang="fr" />
+                        @if (idea == MarketingIdea.Gifts)
+                        {
+                            <label asp-for="Input.Rows[i].DescriptionEn" class="form-label">@Pick("Mot de présentation en anglais (facultatif)", "English short description (optional)")</label>
+                            <input asp-for="Input.Rows[i].DescriptionEn" class="form-control" lang="en-GB" />
+                        }
                     }
                 </fieldset>
                 </details>

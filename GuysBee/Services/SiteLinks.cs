@@ -8,6 +8,9 @@ public record SiteLink(string Group, string Label, string Url);
 /// <summary>Pages du site proposées dans les listes déroulantes du back-office.</summary>
 public static class SiteLinks
 {
+    public static string PublicUrl(string slug) =>
+        string.Equals(slug, "fidelite", StringComparison.OrdinalIgnoreCase) ? "/Fidelite" : "/p/" + slug;
+
     public static async Task<List<SiteLink>> LoadAsync(AppDbContext db)
     {
         var pages = SiteText.Pick("Pages du site", "Site pages");
@@ -15,6 +18,7 @@ public static class SiteLinks
         {
             new(pages, SiteText.Pick("Accueil", "Home"), "/"),
             new(pages, SiteText.Pick("Boutique (toutes les gammes)", "Shop (all ranges)"), "/Produits"),
+            new(pages, SiteText.Pick("Programme de fidélité", "Loyalty programme"), "/Fidelite"),
             new(pages, SiteText.Pick("Parrainer une ruche", "Sponsor a hive"), "/Parrainage"),
             new(pages, SiteText.Pick("Animations", "Workshops"), "/Animations"),
             new(pages, SiteText.Pick("Mariages et événements", "Weddings and events"), "/Prestations"),
@@ -31,8 +35,9 @@ public static class SiteLinks
         foreach (var c in await db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.Id).ToListAsync())
             links.Add(new(ranges, SiteText.Pick(c.Name, c.NameEn), "/Produits?gamme=" + c.Slug));
         var content = SiteText.Pick("Pages de contenu", "Content pages");
-        foreach (var p in await db.ContentPages.AsNoTracking().Where(p => p.Slug != "prestations").OrderBy(p => p.Title).ToListAsync())
-            links.Add(new(content, SiteText.Pick(p.Title, p.TitleEn), "/p/" + p.Slug));
+        foreach (var p in await db.ContentPages.AsNoTracking()
+                     .Where(p => p.Slug != "prestations" && p.Slug != "fidelite").OrderBy(p => p.Title).ToListAsync())
+            links.Add(new(content, SiteText.Pick(p.Title, p.TitleEn), PublicUrl(p.Slug)));
         return links;
     }
 }

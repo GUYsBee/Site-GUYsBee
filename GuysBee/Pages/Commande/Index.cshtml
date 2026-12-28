@@ -39,7 +39,7 @@
                 </div>
             }
             <p class="gb-summary-note">@(Model.HasPhysicalItems ? "Frais de livraison ajoutés selon le mode choisi." : "Aucun frais de livraison.")</p>
-            <partial name="_LoyaltyRucher" model="Model.Loyalty.Order" />
+            <partial name="_LoyaltyRucher" model="Model.Loyalty.Rucher" />
         </aside>
 
         <form method="post" class="gb-form" novalidate>

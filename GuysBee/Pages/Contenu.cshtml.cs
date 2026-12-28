@@ -20,6 +20,8 @@ public class ContenuModel : PageModel
     {
         if (string.Equals(slug, "prestations", StringComparison.OrdinalIgnoreCase))
             return RedirectToPagePermanent("/Prestations");
+        if (string.Equals(slug, "fidelite", StringComparison.OrdinalIgnoreCase))
+            return RedirectToPagePermanent("/Fidelite");
         var page = await _db.ContentPages.AsNoTracking()
             .Include(p => p.HeroMedia)
             .FirstOrDefaultAsync(p => p.Slug == slug);

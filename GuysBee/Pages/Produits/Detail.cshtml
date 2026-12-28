@@ -45,7 +45,7 @@
             <div>@RichText.Render(description)</div>
         }
 
-        <h2>@SiteText.Pick("Conditionnements", "Jar sizes")</h2>
+        <h2>@(Model.Product.IsBundle ? SiteText.Pick("Formats du coffret", "Gift box options") : SiteText.Pick("Conditionnements", "Jar sizes"))</h2>
         @if (!hasSizes)
         {
             <p>@SiteText.Pick("Les formats et les prix arrivent bientôt. En attendant, écrivez-nous ou venez nous voir au marché.", "Sizes and prices are coming soon. In the meantime, write to us or visit us at the market.")</p>
@@ -53,11 +53,38 @@
         <ul class="gb-variants">
             @foreach (var v in Model.Product.Variants.Where(v => v.IsActive))
             {
+                var components = v.BundleItems
+                    .Where(item => item.ComponentVariant?.Product is not null)
+                    .OrderBy(item => item.SortOrder)
+                    .ThenBy(item => item.Id)
+                    .ToList();
                 <li class="gb-variant-row">
                     <div class="gb-variant-info">
                         <span class="gb-variant-label">@SiteText.Pick(v.Label, v.LabelEn)</span>
                         <partial name="_VariantPrice" model="v" />
                     </div>
+                    @if (Model.Product.IsBundle)
+                    {
+                        <div class="gb-bundle-contents">
+                            <strong>@SiteText.Pick("Dans ce coffret", "Inside this box")</strong>
+                            @if (components.Count == 0)
+                            {
+                                <p>@SiteText.Pick("La composition sera précisée prochainement.", "The contents will be confirmed soon.")</p>
+                            }
+                            else
+                            {
+                                <ul>
+                                    @foreach (var item in components)
+                                    {
+                                        var componentProduct = item.ComponentVariant!.Product!;
+                                        var componentName = SiteText.Pick(componentProduct.Name, componentProduct.NameEn);
+                                        var componentLabel = SiteText.Pick(item.ComponentVariant.Label, item.ComponentVariant.LabelEn);
+                                        <li>@item.Quantity × @componentName — @componentLabel</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
                     @if (v.Stock <= 0)
                     {
                         <span class="gb-tag gb-tag-out">@SiteText.Pick("Momentanément indisponible", "Temporarily unavailable")</span>

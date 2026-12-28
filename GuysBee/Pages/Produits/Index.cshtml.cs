@@ -20,7 +20,11 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        Categories = await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync();
+        Categories = await _db.Categories.AsNoTracking()
+            .Where(c => c.Products.Any(p => p.IsActive)
+                || (c.Slug == MarketingSeeder.GiftRangeSlug
+                    && _db.Products.Any(p => p.IsActive && (p.IsGiftIdea || p.IsBundle))))
+            .OrderBy(c => c.SortOrder).ToListAsync();
 
         if (!string.IsNullOrEmpty(Gamme))
         {
@@ -30,6 +34,9 @@ public class IndexModel : PageModel
 
         var query = _db.Products.AsNoTracking()
             .Include(p => p.Variants)
+                .ThenInclude(v => v.BundleItems)
+                    .ThenInclude(i => i.ComponentVariant)
+                        .ThenInclude(v => v!.Product)
             .Include(p => p.MainMedia)
             .Include(p => p.Category)
             .Where(p => p.IsActive);

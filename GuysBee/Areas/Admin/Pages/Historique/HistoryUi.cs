@@ -27,6 +27,7 @@ public static class HistoryUi
         nameof(GuysBee.Data.Entities.Category) => SiteText.Pick("Catégorie", "Category"),
         nameof(Product) => SiteText.Pick("Produit", "Product"),
         nameof(ProductVariant) => SiteText.Pick("Variante de produit", "Product variant"),
+        nameof(ProductBundleItem) => SiteText.Pick("Élément de coffret", "Gift box component"),
         nameof(MediaAsset) => SiteText.Pick("Photo", "Photo"),
         nameof(GalleryPhoto) => SiteText.Pick("Photo supplémentaire", "Extra photo"),
         nameof(Post) => SiteText.Pick("Actualité", "News post"),

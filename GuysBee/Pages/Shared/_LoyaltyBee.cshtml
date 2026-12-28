@@ -31,7 +31,7 @@
                 <use href="@($"#{hiveId}")" />
             </svg>
             <svg class="gb-bee-hive-resident" viewBox="0 0 480 389" focusable="false">
-                @renderBuild(item.State == "next" ? step : 0)
+                @renderBuild(item.State == "next" ? item.Step : 0)
                 <g class="gb-bee-flight"><use class="gb-bee-mascot" href="@artHref" /></g>
             </svg>
         </div>

@@ -185,6 +185,32 @@ public static class ContentSeeder
             db.MenuItems.Add(new MenuItem { Label = "Prestations", Url = "/Prestations", SortOrder = 6 });
         }
 
+        if (!await db.ContentPages.AnyAsync(p => p.Key == "fidelite"))
+        {
+            db.ContentPages.Add(new ContentPage
+            {
+                Key = "fidelite", Slug = "fidelite",
+                Title = "Programme de fidélité",
+                TitleEn = "Loyalty programme",
+                MetaDescription = "Découvrez les cadeaux offerts aux clients GUY's Bee selon leurs achats en ligne.",
+                MetaDescriptionEn = "Discover the gifts offered to GUY's Bee customers according to their online purchases.",
+                BodyHtml = "<p>Votre fidélité fait vivre la ruche. Connectez-vous à votre compte, puis retrouvez les cadeaux disponibles au fil de vos commandes.</p>"
+                    + "<p>Les paliers prennent en compte uniquement les produits de la boutique payés. La livraison, les animations et les parrainages sont exclus.</p>",
+                BodyHtmlEn = "<p>Your loyalty keeps the hive buzzing. Sign in to your account and discover the gifts available as you place orders.</p>"
+                    + "<p>The tiers include paid shop products only. Delivery, workshops and sponsorships are excluded.</p>",
+                IsPublished = true,
+                ShowInMenu = true,
+                SortOrder = 6
+            });
+        }
+        if (!await db.MenuItems.AnyAsync(m => m.Url == "/Fidelite"))
+        {
+            db.MenuItems.Add(new MenuItem
+            {
+                Label = "Fidélité", LabelEn = "Loyalty", Url = "/Fidelite", IsVisible = true, SortOrder = 7
+            });
+        }
+
         await db.SaveChangesAsync();
 
         foreach (var item in await db.MenuItems.Where(m => m.LabelEn == null || m.LabelEn == "").ToListAsync())

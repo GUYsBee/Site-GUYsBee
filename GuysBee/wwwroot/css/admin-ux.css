@@ -4,6 +4,10 @@
 .gb-admin.theme-modern .gb-ux-tabs .nav-link { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 
 .gb-admin.theme-modern .gb-ux-head-action { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .9rem; }
+.gb-admin.theme-modern .gb-ux-create-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+.gb-admin.theme-modern .gb-ux-create-actions .btn { display: inline-flex; align-items: center; min-height: 2.85rem; }
+.gb-admin.theme-modern .gb-ux-create-kind { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0 .75rem; }
+.gb-admin.theme-modern .gb-ux-create-kind .btn { min-height: 2.75rem; min-width: 8.5rem; }
 
 .gb-admin.theme-modern .gb-ux-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .85rem; align-items: start; margin-bottom: 1rem; }
 .gb-admin.theme-modern .gb-ux-grid > .gb-admin-card { margin: 0; }
@@ -29,6 +33,20 @@
 .gb-admin.theme-modern .gb-ux-pot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .6rem; align-items: end; padding-block: .75rem; border-top: 1px solid var(--gb-motion-border); }
 .gb-admin.theme-modern .gb-ux-pot:first-of-type { border-top: 0; padding-top: 0; }
 .gb-admin.theme-modern .gb-ux-pot .form-check { align-self: center; margin: 0; }
+
+.gb-admin.theme-modern .gb-ux-fixed-value { display: flex; flex-direction: column; justify-content: center; min-height: 2.9rem; padding: .45rem .75rem; border: 1px solid var(--gb-motion-border); border-radius: .55rem; background: #fff8e4; }
+.gb-admin.theme-modern .gb-ux-fixed-value span { color: #6b6253; font-size: .82rem; }
+.gb-admin.theme-modern .gb-ux-bundle-create { padding: 1rem; border: 2px solid #d6a53c; border-radius: 1rem; background: #fff8e4; }
+.gb-admin.theme-modern .gb-ux-bundle-create h2 { margin: 0 0 .25rem; font-size: 1.2rem; }
+.gb-admin.theme-modern .gb-ux-bundle-create .gb-admin-help { margin-bottom: .8rem; }
+.gb-admin.theme-modern .gb-ux-bundle-main { border: 2px solid #d6a53c; }
+.gb-admin.theme-modern .gb-ux-empty { margin: 0; padding: .85rem 1rem; border: 1px dashed #b47e28; border-radius: .75rem; background: #fffaf0; color: #694710; }
+.gb-admin.theme-modern .gb-ux-bundle { margin: 0 0 1rem; padding: .85rem; border: 1px solid var(--gb-motion-border); border-radius: .85rem; }
+.gb-admin.theme-modern .gb-ux-bundle legend { width: auto; margin-bottom: .35rem; padding: 0 .4rem; color: var(--gb-brown); font-weight: 700; }
+.gb-admin.theme-modern .gb-ux-bundle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .55rem; }
+.gb-admin.theme-modern .gb-ux-bundle-part { display: grid; grid-template-columns: minmax(0, 1fr) 4.75rem; align-items: center; gap: .6rem; padding: .5rem .6rem; border: 1px solid var(--gb-motion-border); border-radius: .7rem; background: #fff; }
+.gb-admin.theme-modern .gb-ux-bundle-part label { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
+.gb-admin.theme-modern .gb-ux-bundle-part .form-control { min-height: 2.75rem; text-align: center; }
 
 .gb-admin.theme-modern .gb-ux-stack > * + * { margin-top: .85rem; }
 .gb-admin.theme-modern .gb-ux-fold { margin-bottom: 1rem; }

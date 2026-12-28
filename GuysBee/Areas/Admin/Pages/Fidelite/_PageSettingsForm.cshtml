@@ -1,0 +1,194 @@
+@model GuysBee.Services.Shop.LoyaltyPageSettings
+
+<section class="gb-admin-card mb-4" aria-labelledby="loyalty-page-settings-title">
+    <h2 id="loyalty-page-settings-title" class="h4">@Pick("Présentation et jeu de la page fidélité", "Loyalty page presentation and game")</h2>
+    <p class="gb-admin-help">@Pick("Personnalisez tous les textes visibles de la page. Pour retirer un petit titre ou un bouton, laissez son texte vide.", "Personalize every visible text on the page. Leave an eyebrow or button label blank to hide it.")</p>
+    <form method="post" asp-page-handler="SavePage">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+        <details class="gb-admin-module mb-3" open>
+            <summary>@Pick("1. Bandeau en haut de la page", "1. Page header banner")</summary>
+            <div class="gb-admin-module-content">
+                <label class="form-label" for="loyalty-kicker">@Pick("Petit titre", "Eyebrow")</label>
+                <input class="form-control mb-2" id="loyalty-kicker" name="PageSettings.Kicker" value="@Model.Kicker" maxlength="150" lang="fr" />
+
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-products-button">@Pick("Bouton produits", "Products button")</label>
+                        <input class="form-control" id="loyalty-products-button" name="PageSettings.ProductsButton" value="@Model.ProductsButton" maxlength="80" lang="fr" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-products-url">@Pick("Adresse du bouton produits", "Products button link")</label>
+                        <input class="form-control" id="loyalty-products-url" name="PageSettings.ProductsUrl" value="@Model.ProductsUrl" maxlength="200" />
+                    </div>
+                </div>
+                <div class="row g-2 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-account-button">@Pick("Bouton du client connecté", "Signed-in customer button")</label>
+                        <input class="form-control" id="loyalty-account-button" name="PageSettings.AccountButton" value="@Model.AccountButton" maxlength="80" lang="fr" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-signin-button">@Pick("Bouton de connexion", "Sign-in button")</label>
+                        <input class="form-control" id="loyalty-signin-button" name="PageSettings.SignInButton" value="@Model.SignInButton" maxlength="80" lang="fr" />
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <details class="gb-admin-module mb-3">
+            <summary>@Pick("2. Progression et cadeaux", "2. Progress and gifts")</summary>
+            <div class="gb-admin-module-content">
+                <label class="form-label" for="loyalty-progress-title">@Pick("Titre de la progression du client", "Customer progress title")</label>
+                <input class="form-control mb-2" id="loyalty-progress-title" name="PageSettings.ProgressTitle" value="@Model.ProgressTitle" maxlength="120" lang="fr" />
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-gifts-kicker">@Pick("Petit titre des cadeaux", "Gifts eyebrow")</label>
+                        <input class="form-control" id="loyalty-gifts-kicker" name="PageSettings.GiftsKicker" value="@Model.GiftsKicker" maxlength="120" lang="fr" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-gifts-title">@Pick("Grand titre des cadeaux", "Gifts heading")</label>
+                        <input class="form-control" id="loyalty-gifts-title" name="PageSettings.GiftsTitle" value="@Model.GiftsTitle" maxlength="180" lang="fr" />
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-order-title">@Pick("Titre « sur une commande »", "Single-order title")</label>
+                        <input class="form-control mb-2" id="loyalty-order-title" name="PageSettings.OrderGroupTitle" value="@Model.OrderGroupTitle" maxlength="120" lang="fr" />
+                        <label class="form-label" for="loyalty-order-text">@Pick("Explication", "Explanation")</label>
+                        <textarea class="form-control" id="loyalty-order-text" name="PageSettings.OrderGroupText" rows="3" maxlength="400" lang="fr">@Model.OrderGroupText</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-total-title">@Pick("Titre « au fil des commandes »", "Cumulative title")</label>
+                        <input class="form-control mb-2" id="loyalty-total-title" name="PageSettings.TotalGroupTitle" value="@Model.TotalGroupTitle" maxlength="120" lang="fr" />
+                        <label class="form-label" for="loyalty-total-text">@Pick("Explication", "Explanation")</label>
+                        <textarea class="form-control" id="loyalty-total-text" name="PageSettings.TotalGroupText" rows="3" maxlength="400" lang="fr">@Model.TotalGroupText</textarea>
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <details class="gb-admin-module mb-3">
+            <summary>@Pick("3. Jeu en trois missions", "3. Three-mission game")</summary>
+            <div class="gb-admin-module-content">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="loyalty-game-kicker">@Pick("Petit titre du jeu", "Game eyebrow")</label>
+                        <input class="form-control" id="loyalty-game-kicker" name="PageSettings.GameKicker" value="@Model.GameKicker" maxlength="120" lang="fr" />
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label" for="loyalty-game-title">@Pick("Titre du jeu", "Game title")</label>
+                        <input class="form-control" id="loyalty-game-title" name="PageSettings.GameTitle" value="@Model.GameTitle" maxlength="180" lang="fr" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="loyalty-game-intro">@Pick("Phrase d’introduction", "Introduction")</label>
+                        <textarea class="form-control" id="loyalty-game-intro" name="PageSettings.GameIntro" rows="2" maxlength="500" lang="fr">@Model.GameIntro</textarea>
+                    </div>
+                </div>
+                @for (var i = 1; i <= 3; i++)
+                {
+                    var badge = i == 1 ? Model.Step1Badge : i == 2 ? Model.Step2Badge : Model.Step3Badge;
+                    var stepTitle = i == 1 ? Model.Step1Title : i == 2 ? Model.Step2Title : Model.Step3Title;
+                    var stepText = i == 1 ? Model.Step1Text : i == 2 ? Model.Step2Text : Model.Step3Text;
+                    <fieldset class="gb-admin-fieldset mb-3">
+                        <legend>@Pick($"Mission {i}", $"Mission {i}")</legend>
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label" for="loyalty-step-@(i)-badge">@Pick("Pastille", "Badge")</label>
+                                <input class="form-control" id="loyalty-step-@(i)-badge" name="PageSettings.Step@(i)Badge" value="@badge" maxlength="80" lang="fr" />
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label" for="loyalty-step-@(i)-title">@Pick("Titre", "Title")</label>
+                                <input class="form-control" id="loyalty-step-@(i)-title" name="PageSettings.Step@(i)Title" value="@stepTitle" maxlength="120" lang="fr" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="loyalty-step-@(i)-text">@Pick("Explication", "Explanation")</label>
+                                <textarea class="form-control" id="loyalty-step-@(i)-text" name="PageSettings.Step@(i)Text" rows="2" maxlength="400" lang="fr">@stepText</textarea>
+                            </div>
+                        </div>
+                    </fieldset>
+                }
+            </div>
+        </details>
+
+        <details class="gb-admin-module mb-3" id="loyalty-page-english">
+            <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+            <div class="gb-admin-module-content">
+                <p class="gb-admin-help">@Pick("Si une version anglaise reste vide, la page reprendra automatiquement le texte français.", "If an English version is blank, the page automatically uses the French text.")</p>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-kicker-en">@Pick("Petit titre du bandeau", "Banner eyebrow")</label>
+                        <input class="form-control" id="loyalty-kicker-en" name="PageSettings.KickerEn" value="@Model.KickerEn" maxlength="150" lang="en-GB" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-products-en">@Pick("Bouton produits", "Products button")</label>
+                        <input class="form-control" id="loyalty-products-en" name="PageSettings.ProductsButtonEn" value="@Model.ProductsButtonEn" maxlength="80" lang="en-GB" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-account-en">@Pick("Bouton du client connecté", "Signed-in customer button")</label>
+                        <input class="form-control" id="loyalty-account-en" name="PageSettings.AccountButtonEn" value="@Model.AccountButtonEn" maxlength="80" lang="en-GB" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-signin-en">@Pick("Bouton de connexion", "Sign-in button")</label>
+                        <input class="form-control" id="loyalty-signin-en" name="PageSettings.SignInButtonEn" value="@Model.SignInButtonEn" maxlength="80" lang="en-GB" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-progress-en">@Pick("Titre de progression", "Progress title")</label>
+                        <input class="form-control" id="loyalty-progress-en" name="PageSettings.ProgressTitleEn" value="@Model.ProgressTitleEn" maxlength="120" lang="en-GB" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-gifts-kicker-en">@Pick("Petit titre des cadeaux", "Gifts eyebrow")</label>
+                        <input class="form-control" id="loyalty-gifts-kicker-en" name="PageSettings.GiftsKickerEn" value="@Model.GiftsKickerEn" maxlength="120" lang="en-GB" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="loyalty-gifts-title-en">@Pick("Grand titre des cadeaux", "Gifts heading")</label>
+                        <input class="form-control" id="loyalty-gifts-title-en" name="PageSettings.GiftsTitleEn" value="@Model.GiftsTitleEn" maxlength="180" lang="en-GB" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-order-title-en">@Pick("Titre sur une commande", "Single-order title")</label>
+                        <input class="form-control mb-2" id="loyalty-order-title-en" name="PageSettings.OrderGroupTitleEn" value="@Model.OrderGroupTitleEn" maxlength="120" lang="en-GB" />
+                        <label class="form-label" for="loyalty-order-text-en">@Pick("Explication", "Explanation")</label>
+                        <textarea class="form-control" id="loyalty-order-text-en" name="PageSettings.OrderGroupTextEn" rows="3" maxlength="400" lang="en-GB">@Model.OrderGroupTextEn</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="loyalty-total-title-en">@Pick("Titre au fil des commandes", "Cumulative title")</label>
+                        <input class="form-control mb-2" id="loyalty-total-title-en" name="PageSettings.TotalGroupTitleEn" value="@Model.TotalGroupTitleEn" maxlength="120" lang="en-GB" />
+                        <label class="form-label" for="loyalty-total-text-en">@Pick("Explication", "Explanation")</label>
+                        <textarea class="form-control" id="loyalty-total-text-en" name="PageSettings.TotalGroupTextEn" rows="3" maxlength="400" lang="en-GB">@Model.TotalGroupTextEn</textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="loyalty-game-kicker-en">@Pick("Petit titre du jeu", "Game eyebrow")</label>
+                        <input class="form-control" id="loyalty-game-kicker-en" name="PageSettings.GameKickerEn" value="@Model.GameKickerEn" maxlength="120" lang="en-GB" />
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label" for="loyalty-game-title-en">@Pick("Titre du jeu", "Game title")</label>
+                        <input class="form-control" id="loyalty-game-title-en" name="PageSettings.GameTitleEn" value="@Model.GameTitleEn" maxlength="180" lang="en-GB" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="loyalty-game-intro-en">@Pick("Phrase d’introduction", "Introduction")</label>
+                        <textarea class="form-control" id="loyalty-game-intro-en" name="PageSettings.GameIntroEn" rows="2" maxlength="500" lang="en-GB">@Model.GameIntroEn</textarea>
+                    </div>
+                </div>
+                @for (var i = 1; i <= 3; i++)
+                {
+                    var badge = i == 1 ? Model.Step1BadgeEn : i == 2 ? Model.Step2BadgeEn : Model.Step3BadgeEn;
+                    var stepTitle = i == 1 ? Model.Step1TitleEn : i == 2 ? Model.Step2TitleEn : Model.Step3TitleEn;
+                    var stepText = i == 1 ? Model.Step1TextEn : i == 2 ? Model.Step2TextEn : Model.Step3TextEn;
+                    <fieldset class="gb-admin-fieldset my-3">
+                        <legend>@Pick($"Mission {i} - anglais", $"Mission {i} - English")</legend>
+                        <label class="form-label" for="loyalty-step-@(i)-badge-en">@Pick("Pastille", "Badge")</label>
+                        <input class="form-control mb-2" id="loyalty-step-@(i)-badge-en" name="PageSettings.Step@(i)BadgeEn" value="@badge" maxlength="80" lang="en-GB" />
+                        <label class="form-label" for="loyalty-step-@(i)-title-en">@Pick("Titre", "Title")</label>
+                        <input class="form-control mb-2" id="loyalty-step-@(i)-title-en" name="PageSettings.Step@(i)TitleEn" value="@stepTitle" maxlength="120" lang="en-GB" />
+                        <label class="form-label" for="loyalty-step-@(i)-text-en">@Pick("Explication", "Explanation")</label>
+                        <textarea class="form-control" id="loyalty-step-@(i)-text-en" name="PageSettings.Step@(i)TextEn" rows="2" maxlength="400" lang="en-GB">@stepText</textarea>
+                    </fieldset>
+                }
+            </div>
+        </details>
+
+        <div class="d-flex flex-wrap gap-2">
+            <partial name="_PreviewButton" model='"/Fidelite?gbApercu=1"' />
+            <button type="submit" class="btn btn-warning">@Pick("Enregistrer la présentation", "Save presentation")</button>
+        </div>
+    </form>
+</section>

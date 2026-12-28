@@ -29,9 +29,12 @@ public class IndexModel : PageModel
 
     public bool Enabled { get; private set; }
     public bool AccountsEnabled { get; private set; }
+    public int? PublicPageId { get; private set; }
+    public bool PublicPagePublished { get; private set; }
     public List<LoyaltyGift> Gifts { get; private set; } = new();
     public List<ProductVariant> Variants { get; private set; } = new();
     public List<MediaAsset> Photos { get; private set; } = new();
+    [BindProperty] public LoyaltyPageSettings PageSettings { get; set; } = new();
 
     [BindProperty(SupportsGet = true)] public string? TestAmount { get; set; }
     [BindProperty(SupportsGet = true)] public string? TestPaid { get; set; }
@@ -41,13 +44,35 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync()
     {
+        PageSettings = await LoyaltyPageSettings.LoadAsync(_db);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
         Enabled = await _loyalty.IsSwitchedOnAsync();
         AccountsEnabled = (await _shop.GetAsync()).AccountsEnabled;
+        var publicPage = await _db.ContentPages.AsNoTracking()
+            .Where(p => p.Key == "fidelite").Select(p => new { p.Id, p.IsPublished }).FirstOrDefaultAsync();
+        PublicPageId = publicPage?.Id;
+        PublicPagePublished = publicPage?.IsPublished == true;
         Gifts = await _loyalty.LoadGiftsAsync();
         Variants = (await _db.ProductVariants.AsNoTracking().Include(v => v.Product).ToListAsync())
             .OrderBy(v => v.Product!.SortOrder).ThenBy(v => v.Product!.Name).ThenBy(v => v.ShippingWeightGrams).ToList();
         Photos = await AdminPhoto.LibraryAsync(_db);
         if (TestAmount is not null) Preview();
+    }
+
+    public async Task<IActionResult> OnPostSavePageAsync()
+    {
+        if (!ModelState.IsValid)
+        {
+            await LoadAsync();
+            return Page();
+        }
+        await LoyaltyPageSettings.SaveAsync(_db, PageSettings);
+        TempData["Message"] = SiteText.Pick("Présentation de la page enregistrée.", "Page presentation saved.");
+        return RedirectToPage();
     }
 
     private void Preview()

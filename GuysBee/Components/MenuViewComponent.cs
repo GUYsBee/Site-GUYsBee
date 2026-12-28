@@ -30,12 +30,26 @@ public class MenuViewComponent : ViewComponent
         if (items.Any(IsPromotionsLink) && !await Services.Shop.PromotionQueries.AnyActiveAsync(_db))
             items.RemoveAll(IsPromotionsLink);
 
-        // Une gamme encore vide (ex. « Idées cadeaux ») reste hors du menu tant qu'elle n'a aucun produit.
+        if (!footer && items.Any(IsLoyaltyLink))
+        {
+            var settings = await _db.SiteSettings.AsNoTracking()
+                .Where(s => s.Key == Services.Shop.ShopKeys.Enabled
+                    || s.Key == Services.Shop.ShopKeys.AccountsEnabled
+                    || s.Key == Services.Shop.LoyaltyKeys.Enabled)
+                .ToDictionaryAsync(s => s.Key, s => s.Value);
+            var loyaltyAvailable = Services.Shop.ShopKeys.IsOn(settings, Services.Shop.ShopKeys.Enabled)
+                && Services.Shop.ShopKeys.IsOn(settings, Services.Shop.ShopKeys.AccountsEnabled)
+                && Services.Shop.ShopKeys.IsOn(settings, Services.Shop.LoyaltyKeys.Enabled);
+            if (!loyaltyAvailable) items.RemoveAll(IsLoyaltyLink);
+        }
+
+        // Une gamme encore vide reste hors du menu. Les coffrets alimentent automatiquement « Idées cadeaux ».
         var categories = footer
             ? new List<Category>()
             : await _db.Categories.AsNoTracking()
                 .Where(c => c.Products.Any(p => p.IsActive)
-                    || (c.Slug == Data.MarketingSeeder.GiftRangeSlug && _db.Products.Any(p => p.IsActive && p.IsGiftIdea)))
+                    || (c.Slug == Data.MarketingSeeder.GiftRangeSlug
+                        && _db.Products.Any(p => p.IsActive && (p.IsGiftIdea || p.IsBundle))))
                 .OrderBy(c => c.SortOrder).ToListAsync();
 
         foreach (var category in categories)
@@ -105,7 +119,8 @@ public class MenuViewComponent : ViewComponent
     public static List<MenuItem> BuildRangeItems(List<Category> categories)
     {
         return categories
-            .Where(c => !string.IsNullOrWhiteSpace(c.Slug))
+            .Where(c => !string.IsNullOrWhiteSpace(c.Slug)
+                && (!string.IsNullOrWhiteSpace(c.MenuLabel) || !string.IsNullOrWhiteSpace(c.Name)))
             .Select(c => new MenuItem
             {
                 Label = string.IsNullOrWhiteSpace(c.MenuLabel) ? c.Name : c.MenuLabel!,
@@ -156,6 +171,9 @@ public class MenuViewComponent : ViewComponent
 
     private static bool IsPromotionsLink(MenuItem item) =>
         string.Equals(item.Url?.TrimEnd('/'), "/Promotions", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsLoyaltyLink(MenuItem item) =>
+        string.Equals(item.Url?.TrimEnd('/'), "/Fidelite", StringComparison.OrdinalIgnoreCase);
 
     public static bool IsRangeLink(MenuItem item)
     {

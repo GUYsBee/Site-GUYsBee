@@ -20,7 +20,7 @@ public class EditModel : PageModel
 
     [BindProperty] public InputModel Input { get; set; } = new();
     public string Slug { get; private set; } = "";
-    public string PublicUrl => "/p/" + Slug;
+    public string PublicUrl => SiteLinks.PublicUrl(Slug);
     public string? HeroBaseName { get; private set; }
     public bool HasHero => HeroBaseName is not null;
 

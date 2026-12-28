@@ -2,7 +2,9 @@
 @using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Miels.IndexModel
 @{
-    ViewData["Title"] = SiteText.Pick("Produits, prix et stocks", "Products, prices and stock");
+    ViewData["Title"] = Model.Coffrets
+        ? SiteText.Pick("Coffrets, compositions, prix et stocks", "Gift boxes, contents, prices and stock")
+        : SiteText.Pick("Produits, prix et stocks", "Products, prices and stock");
     var row = 0;
     var giftRow = 0;
     var gifts = Model.Categories.FirstOrDefault(c => c.Slug == GuysBee.Data.MarketingSeeder.GiftRangeSlug);
@@ -10,22 +12,35 @@
 }
 <header class="gb-admin-section-head">
     <h1 class="h3 mb-3">@ViewData["Title"]</h1>
-    <p class="gb-admin-help">@SiteText.Pick("Changez un prix ou un stock ci-dessous, puis enregistrez. Pour la photo et les textes, ouvrez « Modifier la fiche ».", "Change a price or stock level below, then save. For the photo and copy, open ‘Edit product’.")</p>
-    @if (gifts is not null)
+    <p class="gb-admin-help">
+        @if (Model.Coffrets)
+        {
+            @SiteText.Pick("Retrouvez ici tous les coffrets. Modifiez leur composition, leur prix, leur photo ou leur stock depuis leur fiche.", "Find all gift boxes here. Edit their contents, price, photo or stock from each listing.")
+        }
+        else
+        {
+            @SiteText.Pick("Changez un prix ou un stock ci-dessous, puis enregistrez. Pour la photo et les textes, ouvrez « Modifier la fiche ».", "Change a price or stock level below, then save. For the photo and copy, open ‘Edit product’.")
+        }
+    </p>
+    @if (!Model.Coffrets && gifts is not null)
     {
         <p class="gb-admin-help">@SiteText.Pick($"Cochez les produits à proposer aussi dans « {giftsName} » : ils restent dans leur gamme.", $"Tick the products to also show in ‘{giftsName}’: they stay in their own range.")</p>
     }
-    <a class="btn btn-warning gb-ux-head-action" asp-page="/Miels/Nouveau">@SiteText.Pick("+ Ajouter un produit", "+ Add a product")</a>
+    <a class="btn btn-warning gb-ux-head-action" asp-page="/Miels/Nouveau" asp-route-coffret="@(Model.Coffrets ? "true" : null)">@SiteText.Pick(Model.Coffrets ? "+ Créer un coffret" : "+ Ajouter un produit", Model.Coffrets ? "+ Create a gift box" : "+ Add a product")</a>
 </header>
 <partial name="_CatalogTabs" />
 
 @if (Model.Products.Count == 0)
 {
-    <div class="gb-admin-card">@SiteText.Pick("Aucun produit pour le moment.", "No products yet.")</div>
+    <div class="gb-admin-card">
+        @SiteText.Pick(Model.Coffrets ? "Aucun coffret pour le moment." : "Aucun produit pour le moment.",
+            Model.Coffrets ? "No gift boxes yet." : "No products yet.")
+    </div>
 }
 else
 {
     <form method="post" asp-page-handler="SaveStock" id="gb-stock-form">
+        <input type="hidden" name="Coffrets" value="@(Model.Coffrets ? "true" : "false")" />
         <div class="gb-ux-grid">
             @foreach (var p in Model.Products)
             {
@@ -60,12 +75,16 @@ else
                             {
                                 <span class="gb-admin-chip">@SiteText.Pick(category.Name, category.NameEn)</span>
                             }
+                            @if (p.IsBundle)
+                            {
+                                <span class="gb-admin-chip">@SiteText.Pick("Coffret", "Gift box")</span>
+                            }
                         </div>
                     </div>
                     <table class="gb-ux-pots">
                         <thead>
                             <tr>
-                                <th scope="col">@SiteText.Pick("Pot", "Size")</th>
+                                <th scope="col">@SiteText.Pick("Format", "Size")</th>
                                 <th scope="col">@SiteText.Pick("Prix (€)", "Price (€)")</th>
                                 <th scope="col">@SiteText.Pick("En stock", "In stock")</th>
                             </tr>
@@ -90,7 +109,7 @@ else
                             }
                         </tbody>
                     </table>
-                    @if (gifts is not null && p.CategoryId != gifts.Id)
+                    @if (!Model.Coffrets && gifts is not null && p.CategoryId != gifts.Id)
                     {
                         <div class="form-check mb-3">
                             <input type="hidden" name="gifts[@giftRow].ProductId" value="@p.Id" />

@@ -21,7 +21,9 @@ public static class ProductBadges
         {
             ProductBadge.NewHarvest => new("gb-badge-new", SiteText.Pick("Nouvelle récolte", "New harvest")),
             ProductBadge.Favorite => new("gb-badge-favorite", SiteText.Pick("Coup de cœur", "Our favourite")),
-            ProductBadge.LastJars => new("gb-badge-last", SiteText.Pick("Derniers pots", "Last jars")),
+            ProductBadge.LastJars => new("gb-badge-last", product.IsBundle
+                ? SiteText.Pick("Derniers coffrets", "Last boxes")
+                : SiteText.Pick("Derniers pots", "Last jars")),
             _ => null
         };
     }

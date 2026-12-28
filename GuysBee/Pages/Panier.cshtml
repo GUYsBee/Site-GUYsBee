@@ -62,7 +62,9 @@
                             ? SiteText.Pick("Animation", "Workshop")
                             : i.IsSponsorship
                                 ? SiteText.Pick("Parrainage", "Sponsorship")
-                                : SiteText.Pick("Produit de la ruche", "Hive product");
+                                : i.IsBundle
+                                    ? SiteText.Pick("Coffret", "Gift box")
+                                    : SiteText.Pick("Produit de la ruche", "Hive product");
                         <li class="gb-cart-item" data-cart-item>
                             <div class="gb-cart-media">
                                 @if (i.Media is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image } media)
@@ -132,7 +134,7 @@
                     <p class="gb-summary-note">@(Model.HasPhysicalItems
                         ? SiteText.Pick("Les frais de livraison sont calculés à l'étape suivante.", "Delivery costs are calculated at the next step.")
                         : SiteText.Pick("Aucun frais de livraison pour ce panier.", "No delivery costs for this basket."))</p>
-                    <partial name="_LoyaltyRucher" model="Model.Loyalty.Order" />
+                    <partial name="_LoyaltyRucher" model="Model.Loyalty.Rucher" />
                     <a class="gb-btn" href="/Commande">@SiteText.Pick("Passer la commande", "Continue to checkout")</a>
                     <a class="gb-cart-continue" href="/Produits">@SiteText.Pick("Continuer mes achats", "Continue shopping")</a>
                 </aside>

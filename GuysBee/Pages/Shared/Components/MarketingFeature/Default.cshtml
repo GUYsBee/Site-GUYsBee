@@ -61,9 +61,9 @@
                             {
                                 <li class="gb-marketing-idea-card">
                                     <h3>@SiteText.Pick(row.Label, row.LabelEn)</h3>
-                                    @if (!string.IsNullOrWhiteSpace(row.Description))
+                                    @if (!string.IsNullOrWhiteSpace(SiteText.Pick(row.Description, row.DescriptionEn)))
                                     {
-                                        <p>@row.Description</p>
+                                        <p>@SiteText.Pick(row.Description, row.DescriptionEn)</p>
                                     }
                                     @if (row.ProductId is int productId)
                                     {

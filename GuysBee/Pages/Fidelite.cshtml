@@ -1,0 +1,143 @@
+@page
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@using GuysBee.Services.Shop
+@model GuysBee.Pages.FideliteModel
+@{
+    var title = SiteText.Pick(Model.PageData.Title, Model.PageData.TitleEn);
+    var body = SiteText.Pick(Model.PageData.BodyHtml, Model.PageData.BodyHtmlEn);
+    ViewData["Title"] = title;
+    ViewData["Description"] = SiteText.Pick(Model.PageData.MetaDescription, Model.PageData.MetaDescriptionEn);
+    if (Model.PageData.HeroMedia is not null)
+    {
+        ViewData["OgImage"] = MediaUrls.Src(Model.PageData.HeroMedia, 1200);
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/loyalty-path.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/loyalty-page.css" asp-append-version="true" />
+}
+
+<div class="gb-loyalty-page">
+    <section class="gb-loyalty-page-hero" aria-labelledby="loyalty-page-title">
+        <div class="gb-container gb-loyalty-page-hero-grid">
+            <div class="gb-loyalty-page-intro">
+                @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.Kicker, Model.PageSettings.KickerEn)))
+                {
+                    <p class="gb-loyalty-page-eyebrow gb-experience-kicker"><partial name="_HomeIcon" model="@("bee")" /> @SiteText.Pick(Model.PageSettings.Kicker, Model.PageSettings.KickerEn)</p>
+                }
+                <h1 id="loyalty-page-title">@title</h1>
+                <div class="gb-loyalty-page-copy">@Html.Raw(body)</div>
+                <div class="gb-loyalty-page-actions">
+                    @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.ProductsButton, Model.PageSettings.ProductsButtonEn)))
+                    {
+                        <a class="gb-btn" href="@Model.PageSettings.ProductsUrl">@SiteText.Pick(Model.PageSettings.ProductsButton, Model.PageSettings.ProductsButtonEn)</a>
+                    }
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.AccountButton, Model.PageSettings.AccountButtonEn)))
+                        {
+                            <a class="gb-btn gb-btn-secondary" href="/Compte">@SiteText.Pick(Model.PageSettings.AccountButton, Model.PageSettings.AccountButtonEn)</a>
+                        }
+                    }
+                    else if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.SignInButton, Model.PageSettings.SignInButtonEn)))
+                    {
+                        <a class="gb-btn gb-btn-secondary" href="/Compte/Connexion">@SiteText.Pick(Model.PageSettings.SignInButton, Model.PageSettings.SignInButtonEn)</a>
+                    }
+                </div>
+            </div>
+            @if (Model.PageData.HeroMedia is { } hero)
+            {
+                <partial name="_Picture" model="hero"
+                         view-data='@new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) {
+                             ["PictureClass"] = "gb-loyalty-page-hero-image",
+                             ["PictureSizes"] = "(min-width: 800px) 34rem, calc(100vw - 2rem)"
+                         }' />
+            }
+            else
+            {
+                <img class="gb-loyalty-page-mascot" src="~/media/loyalty-bee-complete-480.webp"
+                     alt="" width="480" height="389" />
+            }
+        </div>
+    </section>
+
+    @if (Model.IsPreview && (!Model.Enabled || !Model.AccountsEnabled))
+    {
+        <div class="gb-container">
+            <p class="gb-shop-notice" role="status">@SiteText.Pick("Aperçu administratif : le programme est actuellement masqué sur le site. Activez la boutique, les comptes clients et le programme de fidélité pour le publier.", "Admin preview: the programme is currently hidden on the website. Enable the shop, customer accounts and loyalty programme to publish it.")</p>
+        </div>
+    }
+
+    @if (Model.Journey is { } journey)
+    {
+        <section class="gb-section gb-loyalty-page-journey" aria-labelledby="loyalty-my-progress">
+            <div class="gb-container">
+                <h2 id="loyalty-my-progress" class="gb-section-title">@SiteText.Pick(Model.PageSettings.ProgressTitle, Model.PageSettings.ProgressTitleEn)</h2>
+                <partial name="_LoyaltyCard" model="new[] { journey }" />
+            </div>
+        </section>
+    }
+
+    <section class="gb-section" aria-labelledby="loyalty-gifts-title">
+        <div class="gb-container">
+            <div class="gb-loyalty-page-heading">
+                @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.GiftsKicker, Model.PageSettings.GiftsKickerEn)))
+                {
+                    <p class="gb-loyalty-page-eyebrow">@SiteText.Pick(Model.PageSettings.GiftsKicker, Model.PageSettings.GiftsKickerEn)</p>
+                }
+                <h2 id="loyalty-gifts-title" class="gb-section-title">@SiteText.Pick(Model.PageSettings.GiftsTitle, Model.PageSettings.GiftsTitleEn)</h2>
+            </div>
+            <div class="gb-loyalty-page-groups">
+                @await Html.PartialAsync("_LoyaltyGiftGroup", Model.OrderGifts,
+                    new ViewDataDictionary(ViewData)
+                    {
+                        ["LoyaltyGroupTitle"] = SiteText.Pick(Model.PageSettings.OrderGroupTitle, Model.PageSettings.OrderGroupTitleEn),
+                        ["LoyaltyGroupText"] = SiteText.Pick(Model.PageSettings.OrderGroupText, Model.PageSettings.OrderGroupTextEn),
+                        ["LoyaltyGroupScope"] = LoyaltyScope.SingleOrder
+                    })
+                @await Html.PartialAsync("_LoyaltyGiftGroup", Model.TotalGifts,
+                    new ViewDataDictionary(ViewData)
+                    {
+                        ["LoyaltyGroupTitle"] = SiteText.Pick(Model.PageSettings.TotalGroupTitle, Model.PageSettings.TotalGroupTitleEn),
+                        ["LoyaltyGroupText"] = SiteText.Pick(Model.PageSettings.TotalGroupText, Model.PageSettings.TotalGroupTextEn),
+                        ["LoyaltyGroupScope"] = LoyaltyScope.AllOrders
+                    })
+            </div>
+        </div>
+    </section>
+
+    <section class="gb-section gb-section-alt gb-loyalty-page-game" aria-labelledby="loyalty-game-title">
+        <div class="gb-container">
+            <div class="gb-loyalty-page-game-head">
+                @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.GameKicker, Model.PageSettings.GameKickerEn)))
+                {
+                    <p class="gb-loyalty-page-eyebrow">@SiteText.Pick(Model.PageSettings.GameKicker, Model.PageSettings.GameKickerEn)</p>
+                }
+                <h2 id="loyalty-game-title">@SiteText.Pick(Model.PageSettings.GameTitle, Model.PageSettings.GameTitleEn)</h2>
+                @if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.GameIntro, Model.PageSettings.GameIntroEn)))
+                {
+                    <p>@SiteText.Pick(Model.PageSettings.GameIntro, Model.PageSettings.GameIntroEn)</p>
+                }
+            </div>
+            <ol class="gb-loyalty-page-missions">
+                <li>
+                    <span class="gb-loyalty-page-mission-badge">@SiteText.Pick(Model.PageSettings.Step1Badge, Model.PageSettings.Step1BadgeEn)</span>
+                    <strong>@SiteText.Pick(Model.PageSettings.Step1Title, Model.PageSettings.Step1TitleEn)</strong>
+                    <span>@SiteText.Pick(Model.PageSettings.Step1Text, Model.PageSettings.Step1TextEn)</span>
+                </li>
+                <li>
+                    <span class="gb-loyalty-page-mission-badge">@SiteText.Pick(Model.PageSettings.Step2Badge, Model.PageSettings.Step2BadgeEn)</span>
+                    <strong>@SiteText.Pick(Model.PageSettings.Step2Title, Model.PageSettings.Step2TitleEn)</strong>
+                    <span>@SiteText.Pick(Model.PageSettings.Step2Text, Model.PageSettings.Step2TextEn)</span>
+                </li>
+                <li>
+                    <span class="gb-loyalty-page-mission-badge">@SiteText.Pick(Model.PageSettings.Step3Badge, Model.PageSettings.Step3BadgeEn)</span>
+                    <strong>@SiteText.Pick(Model.PageSettings.Step3Title, Model.PageSettings.Step3TitleEn)</strong>
+                    <span>@SiteText.Pick(Model.PageSettings.Step3Text, Model.PageSettings.Step3TextEn)</span>
+                </li>
+            </ol>
+        </div>
+    </section>
+</div>

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using GuysBee.Data;
 using GuysBee.Data.Entities;
@@ -17,7 +16,7 @@ public record LoyaltyOffer(int Id, decimal MinAmount, int MinPreviousOrders, str
     int? VariantId = null, int WeightGrams = 0, MediaAsset? Media = null,
     LoyaltyScope Scope = LoyaltyScope.AllOrders, int Spare = int.MaxValue);
 
-public record LoyaltyHive(string TierKey, string Name, string Threshold, string State, string Status);
+public record LoyaltyHive(string TierKey, string Name, string Threshold, string State, string Status, int Step = 0);
 
 public record LoyaltyBee(int Step, int Filled, IReadOnlyList<LoyaltyHive> Hives)
 {
@@ -45,7 +44,8 @@ public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, de
     LoyaltyScope Scope = LoyaltyScope.AllOrders)
 {
     private bool SingleOrder => Scope == LoyaltyScope.SingleOrder;
-    public string Key => SingleOrder ? "order" : "total";
+    public string? DisplayKey { get; init; }
+    public string Key => DisplayKey ?? (SingleOrder ? "order" : "total");
     /// <summary>Vrai hors panier (Mon compte) : seuls les achats payés comptent et le cadeau vise la prochaine commande.</summary>
     public bool Upcoming { get; init; }
 
@@ -55,22 +55,25 @@ public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, de
     public IReadOnlyList<LoyaltyOffer> Gifts { get; init; } = [];
     public IReadOnlyList<LoyaltyOffer> Reached => Tiers.Where(t => t.MinAmount <= Amount).ToArray();
     public LoyaltyOffer? Next => Tiers.FirstOrDefault(t => t.MinAmount > Amount && !Received.Contains(t.Id));
+    public LoyaltyBee? BeeOverride { get; init; }
 
     public LoyaltyBee? Bee
     {
         get
         {
+            if (BeeOverride is not null) return BeeOverride;
             if (Tiers.Count == 0) return null;
             var filled = Reached.Count;
             var start = filled == 0 ? 0m : Tiers[filled - 1].MinAmount;
             var step = filled == Tiers.Count ? LoyaltyBee.Parts
                 : LoyaltyBee.Toward(Amount - start, Tiers[filled].MinAmount - start);
-            var hives = Tiers.Select((tier, i) => new LoyaltyHive(tier.MinAmount.ToString("G29", CultureInfo.InvariantCulture), tier.Name,
+            var hives = Tiers.Select((tier, i) => new LoyaltyHive($"{Key}-{tier.Id}", tier.Name,
                 Threshold(tier.MinAmount),
                 i < filled ? "filled" : i == filled ? "next" : "locked",
                 i < filled ? FilledStatus(tier)
                     : i == filled ? SiteText.Pick("Prochaine ruche", "Next hive")
-                    : SiteText.Pick("À peupler", "To fill"))).ToArray();
+                    : SiteText.Pick("À peupler", "To fill"),
+                i == filled ? step : 0)).ToArray();
             return new LoyaltyBee(step, filled, hives);
         }
     }
@@ -120,6 +123,33 @@ public record LoyaltyOutcome(LoyaltyResult Order, LoyaltyResult Total, int Cycle
         new LoyaltyResult(false, [], 0m, LoyaltyScope.SingleOrder), new LoyaltyResult(false, [], 0m));
 
     public IReadOnlyList<LoyaltyResult> Tracks => [Order, Total];
+    /// <summary>Résultat visuel du rucher : tous les paliers, chacun mesuré avec son propre type de montant.</summary>
+    public LoyaltyResult Rucher
+    {
+        get
+        {
+            var hives = Tracks.Select(track => track.Bee)
+                .Where(bee => bee is not null)
+                .SelectMany(bee => bee!.Hives)
+                .ToArray();
+            var filled = hives.Count(hive => hive.State == "filled");
+            var bee = hives.Length == 0
+                ? null
+                : new LoyaltyBee(
+                    filled == hives.Length
+                        ? LoyaltyBee.Parts
+                        : hives.Where(hive => hive.State == "next").Select(hive => hive.Step).DefaultIfEmpty(0).Max(),
+                    filled,
+                    hives);
+            return Order with
+            {
+                DisplayKey = "all",
+                Tiers = Tracks.SelectMany(track => track.Tiers).ToArray(),
+                BeeOverride = bee
+            };
+        }
+    }
+    public IReadOnlyList<LoyaltyResult> Displays => [.. Tracks, Rucher];
     public IReadOnlyList<LoyaltyOffer> Gifts => Tracks.SelectMany(t => t.Gifts).ToArray();
 }
 

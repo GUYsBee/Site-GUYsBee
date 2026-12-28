@@ -8,7 +8,7 @@ namespace GuysBee.Services.Shop;
 
 public record CartItem(int VariantId, string Label, decimal UnitPrice, int Quantity, int WeightGrams,
     int? WorkshopSessionId = null, int? SponsorshipPlanId = null, MediaAsset? Media = null,
-    string? ProductSlug = null, string? DisplayName = null, string? DisplayDetail = null)
+    string? ProductSlug = null, string? DisplayName = null, string? DisplayDetail = null, bool IsBundle = false)
 {
     public string Key => WorkshopSessionId.HasValue
         ? $"w:{WorkshopSessionId.Value}"
@@ -101,15 +101,27 @@ public class CartService
         var variantIds = cart.Keys.Where(k => int.TryParse(k, out _)).Select(int.Parse).ToList();
         var variants = await _db.ProductVariants.AsNoTracking()
             .Include(v => v.Product).ThenInclude(p => p!.MainMedia)
+            .Include(v => v.BundleItems).ThenInclude(item => item.ComponentVariant).ThenInclude(component => component!.Product)
             .Where(v => variantIds.Contains(v.Id) && v.IsActive && v.Product!.IsActive && v.Stock > 0).ToListAsync();
         result.AddRange(variants.Select(v =>
         {
             var productName = SiteText.Pick(v.Product!.Name, v.Product.NameEn);
             var variantLabel = SiteText.Pick(v.Label, v.LabelEn);
-            return new CartItem(v.Id, $"{productName} - {variantLabel}", v.EffectivePrice(DateTime.Now),
+            var contents = v.Product.IsBundle ? v.BundleItems
+                .Where(item => item.ComponentVariant?.Product is not null)
+                .OrderBy(item => item.SortOrder).ThenBy(item => item.Id)
+                .Select(item =>
+                {
+                    var component = item.ComponentVariant!;
+                    var componentName = SiteText.Pick(component.Product!.Name, component.Product.NameEn);
+                    var componentLabel = SiteText.Pick(component.Label, component.LabelEn);
+                    return $"{item.Quantity} × {componentName} ({componentLabel})";
+                }).ToList() : [];
+            var detail = contents.Count == 0 ? variantLabel : $"{variantLabel} · {string.Join(", ", contents)}";
+            return new CartItem(v.Id, $"{productName} - {detail}", v.EffectivePrice(DateTime.Now),
                 Math.Min(cart[v.Id.ToString()], v.Stock), v.ShippingWeightGrams,
                 Media: v.Product.MainMedia, ProductSlug: v.Product.Slug,
-                DisplayName: productName, DisplayDetail: variantLabel);
+                DisplayName: productName, DisplayDetail: detail, IsBundle: v.Product.IsBundle);
         }));
 
         var sessionIds = cart.Keys.Where(k => k.StartsWith("w:") && int.TryParse(k[2..], out _))

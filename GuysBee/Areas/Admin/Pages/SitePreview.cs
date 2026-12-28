@@ -16,7 +16,7 @@ public static class SitePreview
         ["/Clients/Inscriptions"] = "/Compte/Inscription",
         ["/Equipe/Index"] = "/p/histoire?gbApercu=1",
         ["/Faq/Index"] = "/Faq",
-        ["/Fidelite/Index"] = "/Panier",
+        ["/Fidelite/Index"] = "/Fidelite?gbApercu=1",
         ["/Marches/Index"] = "/OuNousTrouver",
         ["/Miels/Index"] = "/Produits",
         ["/Miels/Gammes"] = "/Produits",

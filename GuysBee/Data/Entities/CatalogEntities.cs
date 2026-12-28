@@ -35,6 +35,8 @@ public class Product
     public string? UsageTipsEn { get; set; }
     public bool IsSeasonal { get; set; }
     public bool IsActive { get; set; } = true;
+    /// <summary>Produit composé de plusieurs formats d'autres produits.</summary>
+    public bool IsBundle { get; set; }
     /// <summary>Proposé aussi dans « Idées cadeaux », en plus de sa gamme.</summary>
     public bool IsGiftIdea { get; set; }
     public ProductBadge Badge { get; set; }
@@ -68,6 +70,8 @@ public class ProductVariant
     public int? PromoStopAtStock { get; set; }
     public string? PromoLabel { get; set; }
     public string? PromoLabelEn { get; set; }
+    public List<ProductBundleItem> BundleItems { get; set; } = new();
+    public List<ProductBundleItem> IncludedInBundles { get; set; } = new();
 
     public bool IsOnPromo(DateTime now) => PromoPrice is { } promo && promo > 0 && promo < Price
         && Stock > (PromoStopAtStock ?? 0)
@@ -75,6 +79,17 @@ public class ProductVariant
         && (PromoEndsOn is null || now.Date <= PromoEndsOn.Value.Date);
 
     public decimal EffectivePrice(DateTime now) => IsOnPromo(now) ? PromoPrice!.Value : Price;
+}
+
+public class ProductBundleItem
+{
+    public int Id { get; set; }
+    public int BundleVariantId { get; set; }
+    public ProductVariant? BundleVariant { get; set; }
+    public int ComponentVariantId { get; set; }
+    public ProductVariant? ComponentVariant { get; set; }
+    public int Quantity { get; set; } = 1;
+    public int SortOrder { get; set; }
 }
 
 public enum MediaKind { Image = 0, Video = 1 }

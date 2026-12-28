@@ -7,6 +7,7 @@
     ViewData["Title"] = name;
     ViewData["PreviewUrl"] = $"/Produits/{p.Slug}?gbApercu=1";
     var current = Model.Medias.FirstOrDefault(m => m.Id == Model.Input.MainMediaId);
+    var bundleLabels = Model.BundleComponents.ToDictionary(component => component.Id, component => component.Label);
 }
 <header class="gb-admin-section-head">
     <h1 class="h3 mb-1">@name</h1>
@@ -16,6 +17,7 @@
 </header>
 
 <form method="post" id="gb-product-form" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Input.IsBundle" />
     <section class="gb-admin-card" aria-labelledby="gb-essential-title">
         <h2 id="gb-essential-title">@SiteText.Pick("L'essentiel", "The essentials")</h2>
         <div class="row g-3">
@@ -29,16 +31,30 @@
                 <label class="form-label" for="name-@p.Id">@SiteText.Pick("Nom du produit", "Product name")</label>
                 <input id="name-@p.Id" class="form-control" asp-for="Input.Name" maxlength="120" lang="fr" required />
             </div>
-            <div class="col-md-5">
-                <label class="form-label" for="cat-@p.Id">@SiteText.Pick("Gamme (rayon)", "Range")</label>
-                <select id="cat-@p.Id" class="form-select" asp-for="Input.CategoryId">
-                    <option value="">@SiteText.Pick("Aucune", "None")</option>
-                    @foreach (var c in Model.Categories)
-                    {
-                        <option value="@c.Id">@SiteText.Pick(c.Name, c.NameEn)</option>
-                    }
-                </select>
-            </div>
+            @if (p.IsBundle)
+            {
+                <input type="hidden" asp-for="Input.CategoryId" />
+                <div class="col-md-5">
+                    <span class="form-label">@SiteText.Pick("Gamme", "Range")</span>
+                    <div class="gb-ux-fixed-value">
+                        <strong>@SiteText.Pick("Coffrets", "Gift boxes")</strong>
+                        <span>@SiteText.Pick("Sélectionnée automatiquement", "Selected automatically")</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-5">
+                    <label class="form-label" for="cat-@p.Id">@SiteText.Pick("Gamme (rayon)", "Range")</label>
+                    <select id="cat-@p.Id" class="form-select" asp-for="Input.CategoryId">
+                        <option value="">@SiteText.Pick("Aucune", "None")</option>
+                        @foreach (var c in Model.Categories.Where(c => c.Slug != GuysBee.Data.MarketingSeeder.BundleRangeSlug))
+                        {
+                            <option value="@c.Id">@SiteText.Pick(c.Name, c.NameEn)</option>
+                        }
+                    </select>
+                </div>
+            }
             @if (Model.Categories.FirstOrDefault(c => c.Slug == GuysBee.Data.MarketingSeeder.GiftRangeSlug) is { } gifts)
             {
                 var giftsName = SiteText.Pick(gifts.Name, gifts.NameEn);
@@ -53,10 +69,10 @@
             <div class="col-12">
                 <label class="form-label" for="badge-@p.Id">@SiteText.Pick("Étiquette sur la photo", "Label on the photo")</label>
                 <select id="badge-@p.Id" class="form-select" asp-for="Input.Badge">
-                    <option value="Auto">@SiteText.Pick($"Automatique : « Derniers pots » quand il en reste {ProductBadges.LowStock} ou moins", $"Automatic: ‘Last jars’ when {ProductBadges.LowStock} or fewer remain")</option>
+                    <option value="Auto">@SiteText.Pick($"Automatique : « Derniers produits » quand il en reste {ProductBadges.LowStock} ou moins", $"Automatic: ‘Last items’ when {ProductBadges.LowStock} or fewer remain")</option>
                     <option value="NewHarvest">@SiteText.Pick("Nouvelle récolte", "New harvest")</option>
                     <option value="Favorite">@SiteText.Pick("Coup de cœur", "Our favourite")</option>
-                    <option value="LastJars">@SiteText.Pick("Derniers pots", "Last jars")</option>
+                    <option value="LastJars">@SiteText.Pick("Derniers produits", "Last items")</option>
                     <option value="None">@SiteText.Pick("Aucune étiquette", "No label")</option>
                 </select>
             </div>
@@ -67,6 +83,57 @@
             </div>
         </div>
     </section>
+
+    @if (p.IsBundle)
+    {
+        <section class="gb-admin-card gb-ux-bundle-main" aria-labelledby="gb-bundle-title">
+            <h2 id="gb-bundle-title">@SiteText.Pick("Contenu du coffret", "Gift box contents")</h2>
+            <p class="gb-admin-help">@SiteText.Pick("Indiquez combien d'articles de chaque produit se trouvent dans chaque format. Mettez 0 pour retirer un article.", "Enter how many of each item belongs in every box option. Enter 0 to remove an item.")</p>
+            @if (Model.BundleComponents.Count == 0)
+            {
+                <p class="gb-ux-empty">@SiteText.Pick("Aucun autre produit simple n'est disponible.", "No other standard product is available.")</p>
+            }
+            else
+            {
+                @for (var i = 0; i < Model.Pots.Count; i++)
+                {
+                    var pot = Model.Pots[i];
+                    <fieldset class="gb-ux-bundle">
+                        <legend>@pot.Label</legend>
+                        <div class="gb-ux-bundle-grid">
+                            @for (var j = 0; j < pot.BundleParts.Count; j++)
+                            {
+                                var part = pot.BundleParts[j];
+                                if (!bundleLabels.TryGetValue(part.ComponentVariantId, out var label)) continue;
+                                <div class="gb-ux-bundle-part">
+                                    <input type="hidden" asp-for="Pots[i].BundleParts[j].ComponentVariantId" />
+                                    <label for="bundle-@i-@j">@label</label>
+                                    <input id="bundle-@i-@j" class="form-control" asp-for="Pots[i].BundleParts[j].Quantity" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="@SiteText.Pick($"Quantité de {label} dans {pot.Label}", $"Quantity of {label} in {pot.Label}")" />
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                }
+                <details class="gb-admin-module gb-admin-module-create mt-3">
+                    <summary>@SiteText.Pick("Contenu du prochain format ajouté", "Contents of the next box option")</summary>
+                    <div class="gb-admin-module-content">
+                        <div class="gb-ux-bundle-grid">
+                            @for (var j = 0; j < Model.NewPot.BundleParts.Count; j++)
+                            {
+                                var part = Model.NewPot.BundleParts[j];
+                                if (!bundleLabels.TryGetValue(part.ComponentVariantId, out var label)) continue;
+                                <div class="gb-ux-bundle-part">
+                                    <input type="hidden" asp-for="NewPot.BundleParts[j].ComponentVariantId" />
+                                    <label for="new-bundle-@j">@label</label>
+                                    <input id="new-bundle-@j" class="form-control" asp-for="NewPot.BundleParts[j].Quantity" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="@SiteText.Pick($"Quantité de {label} dans le nouveau coffret", $"Quantity of {label} in the new box")" />
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </details>
+            }
+        </section>
+    }
 
     <section class="gb-admin-card" aria-labelledby="gb-photo-title">
         <h2 id="gb-photo-title">@SiteText.Pick("Photos", "Photos")</h2>
@@ -109,7 +176,7 @@
     </section>
 
     <section class="gb-admin-card" aria-labelledby="gb-pots-title">
-        <h2 id="gb-pots-title">@SiteText.Pick("Pots, prix et stocks", "Sizes, prices and stock")</h2>
+        <h2 id="gb-pots-title">@SiteText.Pick("Formats, prix et stocks", "Sizes, prices and stock")</h2>
         @for (var i = 0; i < Model.Pots.Count; i++)
         {
             var id = Model.Pots[i].Id;
@@ -139,7 +206,7 @@
                 </div>
             </div>
         }
-        <p class="gb-admin-help">@SiteText.Pick("Le poids du colis (pot et emballage) sert à calculer les frais de livraison.", "Parcel weight (jar and packaging) is used to calculate delivery costs.")</p>
+        <p class="gb-admin-help">@SiteText.Pick("Le poids du colis, emballage compris, sert à calculer les frais de livraison.", "Parcel weight, including packaging, is used to calculate delivery costs.")</p>
         <details class="gb-admin-module gb-admin-module-create" id="gb-product-new-size">
             <summary>@SiteText.Pick("+ Ajouter un autre format", "+ Add another size")</summary>
             <div class="gb-admin-module-content">

@@ -25,6 +25,24 @@
     }
 </header>
 
+<section class="gb-admin-card gb-admin-section-head" aria-labelledby="loyalty-public-page">
+    <h2 id="loyalty-public-page" class="h5 mb-2">@Pick("Page du programme sur le site", "Programme page on the website")</h2>
+    <p class="gb-admin-help">@Pick("Modifiez le titre, le texte d’introduction et la photo de la page. Les cadeaux ci-dessous s’affichent automatiquement à mesure que vous les configurez.", "Edit the page title, introduction and photo. The gifts below appear automatically as you configure them.")</p>
+    @if (!Model.PublicPagePublished)
+    {
+        <p class="gb-admin-help"><strong>@Pick("La page est enregistrée mais pas encore publiée.", "The page is saved but not published yet.")</strong></p>
+    }
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.PublicPageId is int pageId)
+        {
+            <a class="btn btn-warning btn-sm" asp-area="Admin" asp-page="/Textes/Edit" asp-route-id="@pageId">@Pick("Modifier le texte de la page", "Edit the page text")</a>
+        }
+        <a class="btn btn-outline-dark btn-sm" href="/Fidelite?gbApercu=1" target="_blank" rel="noopener">@Pick("Voir l’aperçu de la page", "Preview the page") <span aria-hidden="true">&#8599;</span></a>
+    </div>
+</section>
+
+<partial name="_PageSettingsForm" model="Model.PageSettings" />
+
 <form method="post" asp-page-handler="Toggle" class="gb-admin-card">
     <div class="form-check form-switch mb-2">
         <input class="form-check-input" type="checkbox" role="switch" id="loyalty-on" name="enabled" value="true" checked="@Model.Enabled" />
@@ -151,7 +169,7 @@
         else if (Model.PreviewResult is { } preview)
         {
             <partial name="_LoyaltyCard" model="new[] { preview.Total }" />
-            <partial name="_LoyaltyRucher" model="preview.Order" />
+            <partial name="_LoyaltyRucher" model="preview.Rucher" />
             @if (preview.Gifts.Count == 0)
             {
                 <p>@Pick("Aucun cadeau pour ce panier.", "No gift for this basket.")</p>

@@ -94,7 +94,7 @@ public class PanierModel : PageModel
             quantity = line?.Quantity ?? 0,
             lineTotal = (line?.LineTotal ?? 0).ToString("0.00") + " €",
             total = Total.ToString("0.00") + " €",
-            loyalty = Loyalty.Tracks.Select(t => new { scope = t.Key, summary = t.Summary, bee = t.Bee }),
+            loyalty = Loyalty.Displays.Select(t => new { scope = t.Key, summary = t.Summary, bee = t.Bee }),
             gifts = CartGifts
         });
     }

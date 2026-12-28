@@ -13,19 +13,28 @@ public class GammesModel : PageModel
     public GammesModel(AppDbContext db) => _db = db;
 
     public List<Category> Categories { get; private set; } = new();
+    public Category? GiftCategory { get; private set; }
+    public List<Product> GiftProducts { get; private set; } = new();
     public Dictionary<int, int> ProductCounts { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
         Categories = await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync();
+        GiftCategory = Categories.FirstOrDefault(c => c.Slug == MarketingSeeder.GiftRangeSlug);
+        GiftProducts = await _db.Products.AsNoTracking()
+            .Include(p => p.Category)
+            .OrderBy(p => p.Category!.SortOrder).ThenBy(p => p.SortOrder).ThenBy(p => p.Name)
+            .ToListAsync();
         ProductCounts = await _db.Products.Where(p => p.CategoryId != null)
             .GroupBy(p => p.CategoryId!.Value)
             .Select(g => new { g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.Key, g => g.Count);
+        if (GiftCategory is not null)
+            ProductCounts[GiftCategory.Id] = GiftProducts.Count(p => p.IsInRange(MarketingSeeder.GiftRangeSlug));
     }
 
     public async Task<IActionResult> OnPostSaveCategoryAsync(int id, string name, string? description, string? menuLabel,
-        string? nameEn, string? descriptionEn)
+        string? nameEn, string? descriptionEn, string? menuLabelEn)
     {
         var c = await _db.Categories.FindAsync(id);
         if (c is null) return NotFound();
@@ -40,10 +49,46 @@ public class GammesModel : PageModel
         c.NameEn = nameEn?.Trim();
         c.DescriptionEn = descriptionEn?.Trim();
         c.MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim();
+        c.MenuLabelEn = string.IsNullOrWhiteSpace(menuLabelEn) ? null : menuLabelEn.Trim();
         await _db.SaveChangesAsync();
         await SyncMenuAsync(c);
         TempData["Message"] = SiteText.Pick($"Gamme « {c.Name} » enregistrée.", $"Range ‘{SiteText.Pick(c.Name, c.NameEn)}’ saved.");
         return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostSaveGiftPageAsync(string name, string? description, string? menuLabel,
+        string? nameEn, string? descriptionEn, string? menuLabelEn)
+    {
+        var category = await _db.Categories.FirstOrDefaultAsync(c => c.Slug == MarketingSeeder.GiftRangeSlug);
+        if (category is null) return NotFound();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            TempData["Error"] = SiteText.Pick("Indiquez le nom de la page Idées cadeaux.", "Enter a name for the Gift ideas page.");
+            return RedirectToPage(null, null, "idees-cadeaux");
+        }
+        category.Name = name.Trim();
+        category.NameEn = string.IsNullOrWhiteSpace(nameEn) ? null : nameEn.Trim();
+        category.Description = description?.Trim();
+        category.DescriptionEn = descriptionEn?.Trim();
+        category.MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? category.Name : menuLabel.Trim();
+        category.MenuLabelEn = string.IsNullOrWhiteSpace(menuLabelEn) ? category.NameEn : menuLabelEn.Trim();
+        await _db.SaveChangesAsync();
+        await SyncMenuAsync(category);
+        TempData["Message"] = SiteText.Pick("Page Idées cadeaux enregistrée.", "Gift ideas page saved.");
+        return RedirectToPage(null, null, "idees-cadeaux");
+    }
+
+    public async Task<IActionResult> OnPostSaveGiftProductsAsync(List<int>? productIds)
+    {
+        var selected = (productIds ?? []).ToHashSet();
+        var products = await _db.Products.ToListAsync();
+        foreach (var product in products.Where(p => !p.IsBundle))
+            product.IsGiftIdea = selected.Contains(product.Id);
+        var changed = await _db.SaveChangesAsync();
+        TempData["Message"] = changed == 0
+            ? SiteText.Pick("La sélection est déjà à jour.", "The selection is already up to date.")
+            : SiteText.Pick("Produits affichés dans Idées cadeaux enregistrés.", "Gift ideas products saved.");
+        return RedirectToPage(null, null, "idees-cadeaux");
     }
 
     public async Task<IActionResult> OnPostMoveCategoryAsync(int id, int direction)
@@ -66,7 +111,8 @@ public class GammesModel : PageModel
             TempData["Error"] = SiteText.Pick("Cette gamme contient encore des produits : changez leur gamme avant de la supprimer.", "This range still contains products. Move them to another range before deleting it.");
             return RedirectToPage();
         }
-        if (c.Slug == MarketingSeeder.GiftRangeSlug && await _db.Products.AnyAsync(p => p.IsGiftIdea))
+        if (c.Slug == MarketingSeeder.GiftRangeSlug
+            && await _db.Products.AnyAsync(p => p.IsGiftIdea || p.IsBundle))
         {
             TempData["Error"] = SiteText.Pick("Des produits sont proposés dans cette gamme : décochez-les dans « Mes produits » avant de la supprimer.", "Some products are shown in this range. Untick them under ‘My products’ before deleting it.");
             return RedirectToPage();
@@ -95,7 +141,8 @@ public class GammesModel : PageModel
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostAddCategoryAsync(string name, string? menuLabel, string? description, string? nameEn, string? descriptionEn)
+    public async Task<IActionResult> OnPostAddCategoryAsync(string name, string? menuLabel, string? description,
+        string? nameEn, string? descriptionEn, string? menuLabelEn)
     {
         TempData["EditedCategoryId"] = 0;
         name = name?.Trim() ?? "";
@@ -119,7 +166,8 @@ public class GammesModel : PageModel
             DescriptionEn = descriptionEn?.Trim(),
             Slug = slug,
             SortOrder = max + 1,
-            MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim()
+            MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim(),
+            MenuLabelEn = string.IsNullOrWhiteSpace(menuLabelEn) ? null : menuLabelEn.Trim()
         };
         _db.Categories.Add(cat);
         await _db.SaveChangesAsync();
@@ -140,9 +188,19 @@ public class GammesModel : PageModel
         else if (item is null)
         {
             var max = await _db.MenuItems.Where(m => !m.IsFooter).Select(m => (int?)m.SortOrder).MaxAsync() ?? 0;
-            _db.MenuItems.Add(new MenuItem { Label = label, Url = url, SortOrder = max + 1 });
+            _db.MenuItems.Add(new MenuItem
+            {
+                Label = label,
+                LabelEn = string.IsNullOrWhiteSpace(c.MenuLabelEn) ? c.NameEn?.Trim() : c.MenuLabelEn.Trim(),
+                Url = url,
+                SortOrder = max + 1
+            });
         }
-        else item.Label = label;
+        else
+        {
+            item.Label = label;
+            item.LabelEn = string.IsNullOrWhiteSpace(c.MenuLabelEn) ? c.NameEn?.Trim() : c.MenuLabelEn.Trim();
+        }
         await _db.SaveChangesAsync();
     }
 }

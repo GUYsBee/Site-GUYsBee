@@ -44,6 +44,7 @@ public sealed class MarketingIdeaRow
     [StringLength(100)] public string? Texture { get; set; }
     [StringLength(250)] public string? TastingNotes { get; set; }
     [StringLength(250)] public string? Description { get; set; }
+    [StringLength(250)] public string? DescriptionEn { get; set; }
 
     [JsonIgnore]
     public bool HasTastingDetails => !string.IsNullOrWhiteSpace(Label) || !string.IsNullOrWhiteSpace(Texture)

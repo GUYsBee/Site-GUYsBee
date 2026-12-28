@@ -1,15 +1,6 @@
-@* Récapitulatif : le rucher de la commande en cours, avec son abeille à compléter et le prochain cadeau. *@
+@* Récapitulatif : la commande en cours fait avancer le rucher du programme cumulé. *@
 @using GuysBee.Services.Shop
-@using GuysBee.Services
 @model LoyaltyResult
-@{
-    var summary = Model.Summary;
-}
 <div class="gb-loyalty" data-cart-loyalty="@Model.Key" aria-live="polite" hidden="@(Model.Tiers.Count == 0)">
     <partial name="_LoyaltyBee" model="Model" />
-    <p class="gb-loyalty-next" data-loyalty-next hidden="@(summary.NextName is null)">
-        <span class="gb-loyalty-next-label">@SiteText.Pick("Prochain cadeau :", "Next gift:")</span>
-        <strong class="gb-loyalty-next-name" data-loyalty-next-name>@summary.NextName</strong>
-        <span class="gb-loyalty-next-amount">@SiteText.Pick("Plus que", "Only") <strong data-loyalty-next-amount>@summary.NextAmount</strong></span>
-    </p>
 </div>

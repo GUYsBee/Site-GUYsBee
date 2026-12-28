@@ -59,7 +59,10 @@ public class DetailModel : PageModel
 
     public async Task<IActionResult> OnGetAsync(string slug)
     {
-        var product = await _db.Products.AsNoTracking().Include(p => p.Variants).Include(p => p.MainMedia).Include(p => p.Category)
+        var product = await _db.Products.AsNoTracking()
+            .Include(p => p.Variants).ThenInclude(v => v.BundleItems)
+                .ThenInclude(item => item.ComponentVariant).ThenInclude(component => component!.Product)
+            .Include(p => p.MainMedia).Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Slug == slug);
         if (product is null || (!product.IsActive && !DraftPreview.Requested(HttpContext))) return NotFound();
         Product = product;

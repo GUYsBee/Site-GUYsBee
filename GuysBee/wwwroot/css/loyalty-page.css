@@ -1,0 +1,155 @@
+body.theme-modern .gb-loyalty-page-hero {
+    overflow: hidden;
+    padding: clamp(1.15rem, 2vw, 1.65rem) 0;
+    background:
+        radial-gradient(circle at 85% 25%, rgba(245, 183, 0, .28), transparent 24rem),
+        linear-gradient(135deg, #352313, #24170f);
+    color: #fff8e8;
+}
+
+body.theme-modern .gb-loyalty-page-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(13rem, .55fr);
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+body.theme-modern .gb-loyalty-page-intro { max-width: 46rem; }
+body.theme-modern .gb-loyalty-page-eyebrow {
+    margin: 0 0 .75rem;
+    color: var(--gb-yellow-dark);
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+body.theme-modern .gb-loyalty-page-hero .gb-loyalty-page-eyebrow { color: #ffe39a; }
+body.theme-modern .gb-loyalty-page-hero h1 {
+    margin-bottom: .45rem;
+    color: #fff;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    letter-spacing: -.035em;
+}
+
+body.theme-modern .gb-loyalty-page-copy { max-width: 62ch; color: #fff5dc; line-height: 1.45; }
+body.theme-modern .gb-loyalty-page-copy :is(p, ul, ol) { margin-block: 0 .7rem; }
+body.theme-modern .gb-loyalty-page-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .7rem; }
+body.theme-modern .gb-loyalty-page-hero-image,
+body.theme-modern .gb-loyalty-page-mascot {
+    display: block;
+    width: 100%;
+    max-height: 13.5rem;
+    margin-inline: auto;
+    object-fit: contain;
+}
+
+body.theme-modern .gb-loyalty-page-hero-image { border-radius: 2rem; box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .28); }
+body.theme-modern .gb-loyalty-page-mascot { filter: drop-shadow(0 1rem 2rem rgba(0, 0, 0, .3)); }
+body.theme-modern .gb-loyalty-page-heading { max-width: 48rem; margin: 0 auto 2rem; text-align: center; }
+body.theme-modern .gb-loyalty-page-groups { display: grid; gap: 2rem; }
+body.theme-modern .gb-loyalty-page-group {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid rgba(43, 33, 24, .12);
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow: var(--gb-shadow);
+}
+
+body.theme-modern .gb-loyalty-page-group-head { max-width: 48rem; margin-bottom: 1.5rem; }
+body.theme-modern .gb-loyalty-page-group-head h3 { margin-bottom: .35rem; }
+body.theme-modern .gb-loyalty-page-group-head p { margin: 0; color: var(--gb-muted); }
+body.theme-modern .gb-loyalty-page-gifts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+}
+
+body.theme-modern .gb-loyalty-page-gift {
+    overflow: hidden;
+    border: 1px solid rgba(43, 33, 24, .12);
+    border-radius: 1.15rem;
+    background: var(--gb-cream);
+}
+
+body.theme-modern .gb-loyalty-page-gift-media { display: grid; min-height: 10rem; place-items: center; background: #fff8e8; }
+body.theme-modern .gb-loyalty-page-gift-image { width: 100%; height: 12rem; object-fit: contain; }
+body.theme-modern .gb-loyalty-page-gift-body { padding: 1rem; }
+body.theme-modern .gb-loyalty-page-gift-body h4 { margin: .3rem 0 .5rem; font-size: 1.15rem; }
+body.theme-modern .gb-loyalty-page-threshold { margin: 0; color: var(--gb-yellow-dark); font-weight: 700; }
+body.theme-modern .gb-loyalty-page-threshold strong { font-size: 1.3rem; }
+body.theme-modern .gb-loyalty-page-condition { margin: 0; color: var(--gb-muted); font-size: .9rem; }
+body.theme-modern .gb-loyalty-page-journey { padding-block: clamp(2rem, 4vw, 3rem); }
+body.theme-modern .gb-loyalty-page-journey .gb-section-title { margin-bottom: 1.25rem; }
+body.theme-modern .gb-loyalty-page-journey .gb-path { margin: 0 auto; max-width: 58rem; }
+body.theme-modern .gb-loyalty-page-game-head { max-width: 48rem; margin: 0 auto 1.75rem; text-align: center; }
+body.theme-modern .gb-loyalty-page-game-head h2 { margin-bottom: .6rem; }
+body.theme-modern .gb-loyalty-page-game-head p:last-child { margin: 0; color: var(--gb-muted); font-size: 1.05rem; }
+body.theme-modern .gb-loyalty-page-missions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    counter-reset: loyalty-step;
+}
+
+body.theme-modern .gb-loyalty-page-missions li {
+    position: relative;
+    display: grid;
+    gap: .65rem;
+    align-content: start;
+    padding: 1.5rem;
+    border: 1px solid rgba(156, 96, 9, .2);
+    border-radius: 1.15rem;
+    background: #fff;
+    box-shadow: 0 .75rem 1.8rem rgba(85, 55, 16, .08);
+    counter-increment: loyalty-step;
+}
+
+body.theme-modern .gb-loyalty-page-missions li::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -1.1rem;
+    z-index: 2;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-top: .35rem solid #bd7b16;
+    border-right: .35rem solid #bd7b16;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+body.theme-modern .gb-loyalty-page-missions li:last-child::before { display: none; }
+body.theme-modern .gb-loyalty-page-mission-badge {
+    justify-self: start;
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    background: var(--gb-amber);
+    color: var(--gb-brown);
+    font-size: .74rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+body.theme-modern .gb-loyalty-page-missions strong { font-family: var(--gb-font-title, Georgia, serif); font-size: 1.25rem; }
+body.theme-modern .gb-loyalty-page-missions li > span:last-child { color: var(--gb-muted); line-height: 1.5; }
+
+@media (max-width: 800px) {
+    body.theme-modern .gb-loyalty-page-hero-grid { grid-template-columns: 1fr; }
+    body.theme-modern .gb-loyalty-page-hero-image,
+    body.theme-modern .gb-loyalty-page-mascot { width: min(100%, 16rem); max-height: 10rem; }
+    body.theme-modern .gb-loyalty-page-intro { text-align: center; }
+    body.theme-modern .gb-loyalty-page-actions { justify-content: center; }
+    body.theme-modern .gb-loyalty-page-journey { padding-block: 1.75rem; }
+    body.theme-modern .gb-loyalty-page-missions { grid-template-columns: 1fr; }
+    body.theme-modern .gb-loyalty-page-missions li::before {
+        top: auto;
+        right: 50%;
+        bottom: -1rem;
+        transform: translateX(50%) rotate(135deg);
+    }
+}

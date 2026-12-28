@@ -88,6 +88,10 @@ public static class DbInitializer
             await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS SeasonalMessages (Id INTEGER NOT NULL CONSTRAINT PK_SeasonalMessages PRIMARY KEY AUTOINCREMENT, Title TEXT NOT NULL, TitleEn TEXT NULL, Message TEXT NOT NULL, MessageEn TEXT NULL, LinkUrl TEXT NULL, LinkLabel TEXT NULL, LinkLabelEn TEXT NULL, StartMonth INTEGER NOT NULL, StartDay INTEGER NOT NULL, EndMonth INTEGER NOT NULL, EndDay INTEGER NOT NULL, IsActive INTEGER NOT NULL)");
             await AddColumnIfMissingAsync(db, "Products", "Badge", "INTEGER NOT NULL DEFAULT 0");
             await AddColumnIfMissingAsync(db, "Products", "IsGiftIdea", "INTEGER NOT NULL DEFAULT 0");
+            await AddColumnIfMissingAsync(db, "Products", "IsBundle", "INTEGER NOT NULL DEFAULT 0");
+            await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS ProductBundleItems (Id INTEGER NOT NULL CONSTRAINT PK_ProductBundleItems PRIMARY KEY AUTOINCREMENT, BundleVariantId INTEGER NOT NULL, ComponentVariantId INTEGER NOT NULL, Quantity INTEGER NOT NULL DEFAULT 1, SortOrder INTEGER NOT NULL DEFAULT 0, CONSTRAINT FK_ProductBundleItems_ProductVariants_BundleVariantId FOREIGN KEY (BundleVariantId) REFERENCES ProductVariants (Id) ON DELETE CASCADE, CONSTRAINT FK_ProductBundleItems_ProductVariants_ComponentVariantId FOREIGN KEY (ComponentVariantId) REFERENCES ProductVariants (Id) ON DELETE RESTRICT)");
+            await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_ProductBundleItems_ComponentVariantId ON ProductBundleItems (ComponentVariantId)");
+            await db.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS IX_ProductBundleItems_BundleVariantId_ComponentVariantId ON ProductBundleItems (BundleVariantId, ComponentVariantId)");
             foreach (var column in new[] { "TitleEn", "SummaryEn", "BodyEn" })
                 await AddColumnIfMissingAsync(db, "Posts", column, "TEXT NULL");
             foreach (var column in new[] { "QuestionEn", "AnswerHtmlEn" })
@@ -128,6 +132,7 @@ public static class DbInitializer
         await RunOnceAsync(db, "content.teamBlock", AddTeamBlockAsync);
         await RunOnceAsync(db, "content.promotionsMenu", AddPromotionsMenuAsync);
         await RunOnceAsync(db, "content.marketing", MarketingSeeder.SeedAsync);
+        await RunOnceAsync(db, "products.bundleRange.v1", MarketingSeeder.SeedBundleRangeAsync);
         // Les cadeaux créés avant les deux types retrouvent leur sens d'origine : un montant de commande.
         await RunOnceAsync(db, "loyalty.giftsToSingleOrder",
             d => d.LoyaltyGifts.ExecuteUpdateAsync(s => s.SetProperty(g => g.Scope, LoyaltyScope.SingleOrder)));

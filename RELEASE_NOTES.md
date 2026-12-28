@@ -11,7 +11,7 @@
 - Sur une commande, le client reçoit le cadeau de chaque palier atteint. Sur les achats cumulés, chaque cadeau est offert une seule fois ; une commande en attente le réserve, une commande annulée ou remboursée le libère.
 - Le panier et la commande ajoutent les cadeaux obtenus à 0 €.
 - Carte « Votre programme de fidélité » (achats cumulés) : un point de départ, un chemin de ruches (une par palier, abeille installée et coche une fois atteint), la liste des cadeaux débloqués et le prochain cadeau avec le montant restant. Au bout, l'abeille file à droite du cadeau, reçoit une couronne et devient reine. Affichée dans le panier, à la commande, dans « Mon compte » (achats payés) et dans l'essai de l'administration.
-- Panier en cours : le rucher du récapitulatif, avec son abeille qui se colore à l'approche d'un palier et sa célébration quand il est atteint. Animations coupées si le visiteur a demandé moins de mouvement.
+- Panier en cours : le rucher du récapitulatif regroupe tous les cadeaux de fidélité, qu'ils portent sur une commande ou sur l'ensemble des achats. Chaque ruche conserve son propre calcul d'avancement, avec une célébration quand elle est atteinte. Animations coupées si le visiteur a demandé moins de mouvement.
 - Chaque cadeau débloqué apparaît dans le panier avec la mention « Offert », sans quantité à modifier ; il disparaît si le panier repasse sous le palier.
 - Panier plus réactif : les quantités sont envoyées plus vite.
 

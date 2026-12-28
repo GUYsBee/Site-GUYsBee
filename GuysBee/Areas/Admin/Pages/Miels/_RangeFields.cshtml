@@ -30,6 +30,10 @@
                 <input id="@FieldId("name-en")" name="nameEn" class="form-control" value="@Model.NameEn" maxlength="80" lang="en-GB" />
             </div>
             <div>
+                <label class="form-label" for="@FieldId("menu-en")">@SiteText.Pick("Libellé du menu", "Menu label")</label>
+                <input id="@FieldId("menu-en")" name="menuLabelEn" class="form-control" value="@Model.MenuLabelEn" maxlength="60" lang="en-GB" />
+            </div>
+            <div>
                 <label class="form-label" for="@FieldId("description-en")">@SiteText.Pick("Introduction", "Introduction")</label>
                 <input id="@FieldId("description-en")" name="descriptionEn" class="form-control" value="@Model.DescriptionEn" maxlength="250" lang="en-GB" />
             </div>

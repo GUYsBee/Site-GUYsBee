@@ -12,6 +12,7 @@ public class PotInput
     public bool IsActive { get; set; }
     public string? OriginalPrice { get; set; }
     public string? OriginalStock { get; set; }
+    public List<BundlePartInput> BundleParts { get; set; } = new();
 }
 
 public class ProductInput
@@ -29,9 +30,18 @@ public class ProductInput
     public int? CategoryId { get; set; }
     public int? MainMediaId { get; set; }
     public bool IsActive { get; set; }
+    public bool IsBundle { get; set; }
     public bool IsGiftIdea { get; set; }
     public GuysBee.Data.Entities.ProductBadge Badge { get; set; }
 }
+
+public class BundlePartInput
+{
+    public int ComponentVariantId { get; set; }
+    public int Quantity { get; set; }
+}
+
+public record BundleComponentOption(int Id, string Label);
 
 public class GiftInput
 {

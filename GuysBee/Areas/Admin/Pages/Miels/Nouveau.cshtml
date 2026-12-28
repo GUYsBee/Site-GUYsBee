@@ -2,37 +2,91 @@
 @using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Miels.NouveauModel
 @{
-    ViewData["Title"] = SiteText.Pick("Ajouter un produit", "Add a product");
+    ViewData["Title"] = Model.Coffret
+        ? SiteText.Pick("Créer un coffret", "Create a gift box")
+        : SiteText.Pick("Ajouter un produit", "Add a product");
+    var bundleParts = Model.Pot.BundleParts;
 }
 <header class="gb-admin-section-head">
     <h1 class="h3 mb-1">@ViewData["Title"]</h1>
-    <p class="gb-admin-help">@SiteText.Pick("Quelques informations suffisent. La photo et les textes détaillés viennent ensuite, et rien n'apparaît sur le site tant que vous ne le décidez pas.", "A few details are enough. Add the photo and copy afterwards; nothing shows on the website until you decide.")</p>
+    <p class="gb-admin-help">
+        @if (Model.Coffret)
+        {
+            @SiteText.Pick("Choisissez simplement les produits contenus dans le coffret, son prix et son stock. La gamme « Coffrets » est déjà sélectionnée.", "Simply choose what goes in the box, its price and stock. The ‘Gift boxes’ range is already selected.")
+        }
+        else
+        {
+            @SiteText.Pick("Quelques informations suffisent. La photo et les textes détaillés viennent ensuite, et rien n'apparaît sur le site tant que vous ne le décidez pas.", "A few details are enough. Add the photo and copy afterwards; nothing shows on the website until you decide.")
+        }
+    </p>
+    <nav class="gb-ux-create-kind" aria-label="@SiteText.Pick("Type de création", "Creation type")">
+        <a class="btn @(Model.Coffret ? "btn-outline-dark" : "btn-dark")" asp-page="/Miels/Nouveau">@SiteText.Pick("Produit simple", "Standard product")</a>
+        <a class="btn @(Model.Coffret ? "btn-warning" : "btn-outline-warning")" asp-page="/Miels/Nouveau" asp-route-coffret="true">@SiteText.Pick("Coffret", "Gift box")</a>
+    </nav>
     <a class="gb-admin-back" asp-page="/Miels/Index">&larr; @SiteText.Pick("Tous les produits", "All products")</a>
 </header>
 
 <form method="post" id="gb-catalog-create-product" class="gb-admin-card" data-gb-noajax>
+    <input type="hidden" asp-for="Coffret" />
+    <input type="hidden" asp-for="Input.IsBundle" />
     <div class="row g-3">
-        <div class="col-md-7">
-            <label class="form-label" for="np-name">@SiteText.Pick("Nom du produit", "Product name")</label>
-            <input id="np-name" class="form-control" asp-for="Input.Name" maxlength="120" lang="fr" required placeholder="@SiteText.Pick("Ex. Miel de châtaignier", "E.g. Miel de châtaignier")" />
+        <div class="@(Model.Coffret ? "col-12" : "col-md-7")">
+            <label class="form-label" for="np-name">@(Model.Coffret ? SiteText.Pick("Nom du coffret", "Gift box name") : SiteText.Pick("Nom du produit", "Product name"))</label>
+            <input id="np-name" class="form-control" asp-for="Input.Name" maxlength="120" lang="fr" required placeholder="@(Model.Coffret ? SiteText.Pick("Ex. Trio découverte", "E.g. Tasting trio") : SiteText.Pick("Ex. Miel de châtaignier", "E.g. Chestnut honey"))" />
         </div>
-        <div class="col-md-5">
-            <label class="form-label" for="np-cat">@SiteText.Pick("Gamme (rayon)", "Range")</label>
-            <select id="np-cat" class="form-select" asp-for="Input.CategoryId">
-                <option value="">@SiteText.Pick("Aucune", "None")</option>
-                @foreach (var c in Model.Categories)
-                {
-                    <option value="@c.Id">@SiteText.Pick(c.Name, c.NameEn)</option>
-                }
-            </select>
-        </div>
+        @if (Model.Coffret)
+        {
+            <input type="hidden" asp-for="Input.CategoryId" />
+            <div class="col-12">
+                <span class="gb-admin-chip gb-ux-chip-on">@SiteText.Pick("Section automatique : Coffrets", "Automatic section: Gift boxes")</span>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-5">
+                <label class="form-label" for="np-cat">@SiteText.Pick("Gamme (rayon)", "Range")</label>
+                <select id="np-cat" class="form-select" asp-for="Input.CategoryId">
+                    @foreach (var c in Model.Categories.Where(c => c.Slug != GuysBee.Data.MarketingSeeder.BundleRangeSlug))
+                    {
+                        <option value="@c.Id">@SiteText.Pick(c.Name, c.NameEn)</option>
+                    }
+                </select>
+            </div>
+        }
         <div class="col-12">
-            <label class="form-label" for="np-short">@SiteText.Pick("Description courte", "Short description")</label>
-            <input id="np-short" class="form-control" asp-for="Input.ShortDescription" maxlength="250" lang="fr" required />
+            <label class="form-label" for="np-short">@(Model.Coffret ? SiteText.Pick("Une phrase pour présenter le coffret", "One line to describe the box") : SiteText.Pick("Description courte", "Short description"))</label>
+            <input id="np-short" class="form-control" asp-for="Input.ShortDescription" maxlength="250" lang="fr" required placeholder="@(Model.Coffret ? SiteText.Pick("Ex. Trois miels sélectionnés pour faire découvrir la ruche.", "E.g. Three honeys selected to discover the hive.") : "")" />
         </div>
+        @if (Model.Coffret)
+        {
+            <section class="col-12 gb-ux-bundle-create" aria-labelledby="np-contents-title">
+                <h2 id="np-contents-title">@SiteText.Pick("Que contient le coffret ?", "What goes in the box?")</h2>
+                <p class="gb-admin-help">@SiteText.Pick("Mettez 0 si le produit n'est pas présent. Une sélection suffit : vous pourrez modifier la composition ensuite.", "Enter 0 when the product is not included. Select at least one: you can change the contents later.")</p>
+                @if (Model.BundleComponents.Count == 0)
+                {
+                    <p class="gb-ux-empty">@SiteText.Pick("Créez d'abord au moins un produit simple et rendez-le visible.", "First create and publish at least one standard product.")</p>
+                }
+                else
+                {
+                    var labels = Model.BundleComponents.ToDictionary(component => component.Id, component => component.Label);
+                    <div class="gb-ux-bundle-grid">
+                        @for (var i = 0; i < bundleParts.Count; i++)
+                        {
+                            var part = bundleParts[i];
+                            if (!labels.TryGetValue(part.ComponentVariantId, out var label)) continue;
+                            <div class="gb-ux-bundle-part">
+                                <input type="hidden" asp-for="Pot.BundleParts[i].ComponentVariantId" />
+                                <label for="np-part-@i">@label</label>
+                                <input id="np-part-@i" class="form-control" asp-for="Pot.BundleParts[i].Quantity" type="number" min="0" max="99" step="1" inputmode="numeric" />
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        }
         <div class="col-sm-6 col-md-3">
-            <label class="form-label" for="np-var">@SiteText.Pick("Format", "Size")</label>
-            <input id="np-var" class="form-control" asp-for="Pot.Label" maxlength="60" lang="fr" placeholder="@SiteText.Pick("Ex. Pot 500 g", "E.g. Pot 500 g")" />
+            <label class="form-label" for="np-var">@(Model.Coffret ? SiteText.Pick("Nom du format", "Box option name") : SiteText.Pick("Format", "Size"))</label>
+            <input id="np-var" class="form-control" asp-for="Pot.Label" maxlength="60" lang="fr" placeholder="@(Model.Coffret ? SiteText.Pick("Ex. Coffret 3 pots", "E.g. Three-jar box") : SiteText.Pick("Ex. Pot 500 g", "E.g. 500 g jar"))" />
         </div>
         <div class="col-sm-6 col-md-3">
             <label class="form-label" for="np-price">@SiteText.Pick("Prix (€)", "Price (€)")</label>
@@ -50,6 +104,6 @@
     <div class="gb-ux-savebar">
         <a class="btn btn-outline-secondary" asp-page="/Miels/Index">@SiteText.Pick("Annuler", "Cancel")</a>
         <partial name="_PreviewButton" model='"/Produits"' />
-        <button type="submit" class="btn btn-warning">@SiteText.Pick("Créer le produit", "Create product")</button>
+        <button type="submit" class="btn btn-warning">@ViewData["Title"]</button>
     </div>
 </form>

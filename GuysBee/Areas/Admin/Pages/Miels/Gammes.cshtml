@@ -14,6 +14,90 @@
 </header>
 <partial name="_CatalogTabs" />
 
+@if (Model.GiftCategory is { } gifts)
+{
+    <section class="gb-admin-card gb-catalog-gifts" id="idees-cadeaux" aria-labelledby="gift-admin-title">
+        <div class="gb-card-head">
+            <div>
+                <h2 id="gift-admin-title" class="h4 mb-1">@SiteText.Pick("Idées cadeaux", "Gift ideas")</h2>
+                <p class="gb-admin-help mb-0">@SiteText.Pick("Réglez ici la page, les produits proposés et les occasions sans parcourir plusieurs écrans.", "Set up the page, suggested products and occasions here without visiting several screens.")</p>
+            </div>
+            <span class="gb-catalog-chip">@Model.ProductCounts.GetValueOrDefault(gifts.Id) @SiteText.Pick("produit(s)", "product(s)")</span>
+        </div>
+
+        <details class="gb-admin-module mb-3" open>
+            <summary>@SiteText.Pick("1. Texte affiché sur la page publique et dans le menu", "1. Copy shown publicly and in the menu")</summary>
+            <form method="post" asp-page-handler="SaveGiftPage" class="gb-admin-module-content">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="gift-page-name">@SiteText.Pick("Titre de la page", "Page title")</label>
+                        <input class="form-control" id="gift-page-name" name="name" value="@gifts.Name" maxlength="80" lang="fr" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="gift-page-menu">@SiteText.Pick("Texte dans le menu", "Menu text")</label>
+                        <input class="form-control" id="gift-page-menu" name="menuLabel" value="@gifts.MenuLabel" maxlength="60" lang="fr" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="gift-page-description">@SiteText.Pick("Phrase sous le titre", "Sentence below the title")</label>
+                        <textarea class="form-control" id="gift-page-description" name="description" rows="3" maxlength="250" lang="fr">@gifts.Description</textarea>
+                    </div>
+                </div>
+                <details class="gb-admin-module mt-2">
+                    <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                    <div class="gb-admin-module-content">
+                        <label class="form-label" for="gift-page-name-en">@SiteText.Pick("Titre de la page", "Page title")</label>
+                        <input class="form-control mb-2" id="gift-page-name-en" name="nameEn" value="@gifts.NameEn" maxlength="80" lang="en-GB" />
+                        <label class="form-label" for="gift-page-menu-en">@SiteText.Pick("Texte dans le menu", "Menu text")</label>
+                        <input class="form-control mb-2" id="gift-page-menu-en" name="menuLabelEn" value="@gifts.MenuLabelEn" maxlength="60" lang="en-GB" />
+                        <label class="form-label" for="gift-page-description-en">@SiteText.Pick("Phrase sous le titre", "Sentence below the title")</label>
+                        <textarea class="form-control" id="gift-page-description-en" name="descriptionEn" rows="3" maxlength="250" lang="en-GB">@gifts.DescriptionEn</textarea>
+                    </div>
+                </details>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <partial name="_PreviewButton" model='"/Produits?gamme=idees-cadeaux"' />
+                    <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer la page", "Save page")</button>
+                </div>
+            </form>
+        </details>
+
+        <details class="gb-admin-module mb-3">
+            <summary>@SiteText.Pick("2. Produits proposés comme idées cadeaux", "2. Products suggested as gift ideas")</summary>
+            <form method="post" asp-page-handler="SaveGiftProducts" class="gb-admin-module-content">
+                <p class="gb-admin-help">@SiteText.Pick("Les coffrets sont inclus automatiquement. Cochez aussi les autres produits à proposer dans cette page.", "Gift boxes are included automatically. Tick any other products to show on this page.")</p>
+                <div class="gb-catalog-gift-products">
+                    @foreach (var product in Model.GiftProducts)
+                    {
+                        var automatic = product.IsBundle || product.CategoryId == gifts.Id;
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="gift-product-@product.Id" name="productIds" value="@product.Id"
+                                   checked="@(automatic || product.IsGiftIdea)" disabled="@automatic" />
+                            <label class="form-check-label" for="gift-product-@product.Id">
+                                <strong>@SiteText.Pick(product.Name, product.NameEn)</strong>
+                                @if (!product.IsActive) { <span class="gb-admin-chip gb-ux-chip-off">@SiteText.Pick("Masqué", "Hidden")</span> }
+                                @if (automatic) { <span class="gb-admin-chip">@SiteText.Pick("Inclus automatiquement", "Included automatically")</span> }
+                                <a asp-page="/Miels/Edit" asp-route-id="@product.Id">@SiteText.Pick("Modifier les détails", "Edit details")</a>
+                            </label>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <partial name="_PreviewButton" model='"/Produits?gamme=idees-cadeaux"' />
+                    <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer les produits", "Save products")</button>
+                </div>
+            </form>
+        </details>
+
+        <div class="gb-catalog-gift-next">
+            <div>
+                <strong>@SiteText.Pick("Conseils et occasions sur la page", "Advice and occasions on the page")</strong>
+                <p class="gb-admin-help mb-0">@SiteText.Pick("Ajoutez trois exemples simples : pour remercier, découvrir ou célébrer.", "Add three simple examples: thank someone, introduce your products or celebrate.")</p>
+            </div>
+            <a class="btn btn-outline-dark" asp-area="Admin" asp-page="/IdeeNouvelle/Index" asp-route-idea="@MarketingIdea.Gifts">@SiteText.Pick("Configurer les occasions", "Configure occasions")</a>
+            <a class="btn btn-outline-dark" href="/Produits?gamme=idees-cadeaux&amp;gbApercu=1" target="_blank" rel="noopener">@SiteText.Pick("Voir la page", "View page")</a>
+        </div>
+    </section>
+}
+
 <section class="gb-admin-card gb-catalog-ranges" id="gb-catalog-ranges" aria-label="@ViewData["Title"]">
     <details class="gb-catalog-fold gb-catalog-create" open="@(Model.Categories.Count == 0 || editedCategoryId == 0 ? "open" : null)">
         <summary id="gb-catalog-new-range"><span class="gb-catalog-symbol" aria-hidden="true">+</span>@SiteText.Pick("Nouvelle gamme", "New range")</summary>

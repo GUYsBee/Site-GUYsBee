@@ -13,7 +13,7 @@ public sealed record AdminSection(string Label, List<AdminLink> Links);
 public static class AdminMenu
 {
     private static readonly string[] Paths =
-        ["/", "/Produits", "/Promotions", "/Parrainage", "/Animations", "/Prestations", "/OuNousTrouver",
+        ["/", "/Produits", "/Fidelite", "/Promotions", "/Parrainage", "/Animations", "/Prestations", "/OuNousTrouver",
          "/Calendrier", "/Galerie", "/Actualites", "/Faq", "/Contact"];
 
     /// <summary>Écrans qui modifient cette page du site. pages : identifiant de chaque page de texte, par adresse.</summary>
@@ -46,6 +46,7 @@ public static class AdminMenu
                 new("/Miels/Index", Pick("Produits, prix et stocks", "Products, prices and stock")),
                 new("/Boutique/Index", Pick("Boutique et livraison", "Shop and delivery"))
             ],
+            "/fidelite" => LoyaltyLinks(Text("fidelite")),
             "/promotions" => [new("/Promotions/Index", Pick("Promotions", "Offers"))],
             "/parrainage" => [new("/Parrainage/Index", Pick("Parrainage de ruches", "Hive sponsorship"))],
             "/animations" => [new("/Animations/Index", Pick("Animations et inscriptions", "Workshops and bookings"))],
@@ -63,6 +64,12 @@ public static class AdminMenu
             "/contact" => [new("/Reglages/Index", Pick("Coordonnées et réglages", "Contact details and settings"))],
             _ => []
         };
+
+        static List<AdminLink> LoyaltyLinks(List<AdminLink> links)
+        {
+            links.Insert(0, new("/Fidelite/Index", Pick("Cadeaux et paliers", "Gifts and tiers")));
+            return links;
+        }
     }
 
     /// <summary>Menu calqué sur le site : mêmes titres, dans le même ordre. Chaque écran n'y figure qu'une fois.</summary>
