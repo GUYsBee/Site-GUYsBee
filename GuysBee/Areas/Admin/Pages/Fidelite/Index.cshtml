@@ -17,7 +17,7 @@
 <header class="gb-admin-head gb-admin-section-head">
     <h1>@ViewData["Title"]</h1>
     <p class="gb-admin-help">@Pick("Offrez un cadeau aux clients connectés, sur une commande ou sur l’ensemble de leurs commandes. La livraison, les animations et les parrainages ne comptent pas.", "Give signed-in customers a free gift, for one order or for all their orders. Delivery, workshops and sponsorships don’t count.")</p>
-    <p class="gb-admin-help">@Pick("Sur une commande, le client reçoit le cadeau de chaque palier atteint. Sur les achats cumulés, chaque cadeau est offert une seule fois.", "On one order, the customer gets the gift of every tier reached. On total purchases, each gift is given only once.")</p>
+    <p class="gb-admin-help">@Pick("Sur une commande, le client reçoit le cadeau de chaque palier atteint. Sur les achats cumulés, chaque cadeau est offert une fois par cycle ; après paiement du dernier palier, le compteur repart à zéro.", "On one order, the customer gets the gift of every tier reached. On total purchases, each gift is given once per cycle; after the final tier is paid, the counter restarts at zero.")</p>
     <p class="gb-admin-help">@Pick("Côté client, l’abeille du panier se colore à l’approche d’un palier de commande ; sur les achats cumulés, elle avance de ruche en ruche.", "In the basket, the bee fills in as an order tier gets closer; on total purchases, it moves from hive to hive.")</p>
     @if (!Model.AccountsEnabled)
     {
@@ -55,7 +55,7 @@
         </div>
         <p class="gb-admin-help">@(single
             ? Pick("Seul le panier en cours compte. Chaque palier atteint offre son cadeau.", "Only the current basket counts. Every tier reached gives its gift.")
-            : Pick("Les commandes payées et le panier s’additionnent. Chaque cadeau est offert une seule fois.", "Paid orders and the basket add up. Each gift is given only once."))</p>
+            : Pick("Les commandes payées du cycle et le panier s’additionnent. Une fois le dernier palier validé, le client repart à zéro et peut recevoir à nouveau tous les cadeaux.", "Paid orders in the current cycle and the basket add up. Once the final tier is paid, the customer starts at zero and can earn every gift again."))</p>
         <div class="gb-gift-list">
             @if (gifts.Count == 0)
             {
@@ -139,7 +139,7 @@
     <h2 class="h5">@Pick("Essayer : quels cadeaux recevra un client ?", "Try it: which gifts will a customer get?")</h2>
     <form method="get" asp-fragment="essai" class="row g-2 align-items-end mb-3">
         <div class="col-sm-4"><label class="form-label" for="test-amount">@Pick("Produits dans le panier (€)", "Products in basket (€)")</label><input class="form-control" id="test-amount" name="TestAmount" inputmode="decimal" value="@(Model.TestAmount ?? "45")" /></div>
-        <div class="col-sm-4"><label class="form-label" for="test-paid">@Pick("Achats déjà payés (€)", "Already paid purchases (€)")</label><input class="form-control" id="test-paid" name="TestPaid" inputmode="decimal" value="@(Model.TestPaid ?? "0")" /></div>
+        <div class="col-sm-4"><label class="form-label" for="test-paid">@Pick("Achats payés du cycle (€)", "Paid purchases in the cycle (€)")</label><input class="form-control" id="test-paid" name="TestPaid" inputmode="decimal" value="@(Model.TestPaid ?? "0")" /></div>
         <div class="col-sm-4"><label class="form-label" for="test-orders">@Pick("Commandes déjà payées", "Previously paid orders")</label><input class="form-control" id="test-orders" name="TestOrders" inputmode="numeric" value="@(Model.TestOrders ?? "0")" /></div>
         <div class="col-12"><button type="submit" class="btn btn-outline-dark">@Pick("Voir le résultat", "See the result")</button></div>
     </form>

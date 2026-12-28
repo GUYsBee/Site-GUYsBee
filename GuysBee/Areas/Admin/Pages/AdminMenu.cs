@@ -49,7 +49,7 @@ public static class AdminMenu
             "/promotions" => [new("/Promotions/Index", Pick("Promotions", "Offers"))],
             "/parrainage" => [new("/Parrainage/Index", Pick("Parrainage de ruches", "Hive sponsorship"))],
             "/animations" => [new("/Animations/Index", Pick("Animations et inscriptions", "Workshops and bookings"))],
-            "/prestations" => [new("/Prestations/Index", Pick("Prestations", "Services")), .. Text("prestations")],
+            "/prestations" => [new("/Prestations/Index", Pick("Prestations", "Services"))],
             "/ounoustrouver" =>
             [
                 new("/OuNousTrouver/Index", Pick("Texte et plan de la page", "Page text and map")),

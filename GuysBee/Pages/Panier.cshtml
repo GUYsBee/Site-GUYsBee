@@ -4,6 +4,7 @@
 @model GuysBee.Pages.PanierModel
 @{
     ViewData["Title"] = SiteText.Pick("Mon panier", "My basket");
+    var nextGift = Model.Loyalty.Total.Summary;
     Func<GuysBee.Pages.CartGift, Microsoft.AspNetCore.Html.IHtmlContent> renderGift =
         @<li class="gb-cart-item gb-cart-gift" data-cart-gift>
             <div class="gb-cart-media">
@@ -49,7 +50,8 @@
         }
         else
         {
-            <partial name="_LoyaltyCard" model="new[] { Model.Loyalty.Total }" />
+            <partial name="_LoyaltyCard" model="new[] { Model.Loyalty.Total }"
+                     view-data='@new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["HideLoyaltyNext"] = true }' />
             <div class="gb-cart">
                 <ul class="gb-cart-list">
                     @foreach (var i in Model.Items)
@@ -122,6 +124,11 @@
                     <p class="gb-summary-kicker">@SiteText.Pick("Votre commande", "Your order")</p>
                     <h2>@SiteText.Pick("Récapitulatif", "Order summary")</h2>
                     <p class="gb-summary-total"><span>@SiteText.Pick("Total des articles", "Items total")</span><strong data-cart-total>@Model.Total.ToString("0.00") €</strong></p>
+                    <div class="gb-checkout-gift gb-cart-summary-gift" data-cart-next-gift hidden="@(nextGift.NextName is null)">
+                        <span class="gb-checkout-gift-label">@SiteText.Pick("Prochain cadeau :", "Next gift:")</span>
+                        <strong class="gb-checkout-gift-name" data-cart-next-gift-name>@nextGift.NextName</strong>
+                        <span class="gb-checkout-gift-amount">@SiteText.Pick("Plus que", "Only") <strong data-cart-next-gift-amount>@nextGift.NextAmount</strong></span>
+                    </div>
                     <p class="gb-summary-note">@(Model.HasPhysicalItems
                         ? SiteText.Pick("Les frais de livraison sont calculés à l'étape suivante.", "Delivery costs are calculated at the next step.")
                         : SiteText.Pick("Aucun frais de livraison pour ce panier.", "No delivery costs for this basket."))</p>

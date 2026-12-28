@@ -96,7 +96,6 @@ body.theme-modern :is(.gb-sponsorship-hero, .gb-workshops-hero, .gb-presta-hero)
 body.theme-modern .gb-header .gb-nav > .gb-menu:first-child { flex-wrap: wrap; }
 body.theme-modern .gb-header .gb-menu-link { font-size: .86rem; font-weight: 700; }
 body.theme-modern .gb-header .gb-menu-link[aria-current="page"]::after { transform: scaleX(1); }
-body.theme-modern .gb-header .gb-menu-chevron { display: none; vertical-align: middle; }
 body.theme-modern .gb-header .gb-menu-shop .gb-menu-link { min-height: 2.5rem; padding: .35rem .5rem; }
 body.theme-modern .gb-language { margin-inline: 0; }
 body.theme-modern .gb-language-form { gap: .1rem; }
@@ -436,7 +435,6 @@ body.theme-modern .gb-featured .gb-card-text { padding-right: 1.8rem; }
         clip-path: inset(50%);
         white-space: nowrap;
     }
-    body.theme-modern .gb-header .gb-menu-chevron { display: none; }
     body.theme-modern .gb-home-public .gb-hero-split { grid-template-columns: 35% 12% 1fr; }
     body.theme-modern .gb-home-public .gb-hero-intro { grid-area: 1 / 1 / 2 / 3; align-self: center; padding-right: 1.25rem; }
     body.theme-modern .gb-hero-scene { grid-area: 1 / 2 / 2 / 4; min-height: clamp(20rem, 26vw, 26rem); }

@@ -27,6 +27,8 @@ public static class DbInitializer
             await AddColumnIfMissingAsync(db, "Categories", "MenuLabel", "TEXT NULL");
             foreach (var col in new[] { "UserId", "BillingName", "BillingAddressLine", "BillingPostalCode", "BillingCity", "RelayPointLabel", "TrackingNumber" })
                 await AddColumnIfMissingAsync(db, "Orders", col, "TEXT NULL");
+            await AddColumnIfMissingAsync(db, "Orders", "LoyaltyCycle", "INTEGER NOT NULL DEFAULT 0");
+            await AddColumnIfMissingAsync(db, "Orders", "CompletesLoyaltyCycle", "INTEGER NOT NULL DEFAULT 0");
             await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS CustomerProfiles (Id INTEGER NOT NULL CONSTRAINT PK_CustomerProfiles PRIMARY KEY AUTOINCREMENT, UserId TEXT NOT NULL, FirstName TEXT NOT NULL, LastName TEXT NOT NULL, Phone TEXT NULL, AddressLine TEXT NULL, PostalCode TEXT NULL, City TEXT NULL, Country TEXT NOT NULL, BillingSameAsDelivery INTEGER NOT NULL, BillingName TEXT NULL, BillingAddressLine TEXT NULL, BillingPostalCode TEXT NULL, BillingCity TEXT NULL, UpdatedUtc TEXT NOT NULL)");
             await db.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX IF NOT EXISTS IX_CustomerProfiles_UserId ON CustomerProfiles (UserId)");
             await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS MarketEvents (Id INTEGER NOT NULL CONSTRAINT PK_MarketEvents PRIMARY KEY AUTOINCREMENT, Title TEXT NOT NULL, EventDate TEXT NOT NULL, Hours TEXT NULL, Place TEXT NULL, Details TEXT NULL, IsVisible INTEGER NOT NULL)");
@@ -129,6 +131,7 @@ public static class DbInitializer
         // Les cadeaux créés avant les deux types retrouvent leur sens d'origine : un montant de commande.
         await RunOnceAsync(db, "loyalty.giftsToSingleOrder",
             d => d.LoyaltyGifts.ExecuteUpdateAsync(s => s.SetProperty(g => g.Scope, LoyaltyScope.SingleOrder)));
+        await RunOnceAsync(db, "loyalty.repeatableCycles.v1", MarkCompletedLoyaltyCyclesAsync);
         await MigrateFooterNavigationAsync(db);
         await SeedAdminAsync(services, logger);
     }
@@ -139,6 +142,24 @@ public static class DbInitializer
         await action(db);
         db.SiteSettings.Add(new SiteSetting { Key = key, Value = "1" });
         await db.SaveChangesAsync();
+    }
+
+    private static async Task MarkCompletedLoyaltyCyclesAsync(AppDbContext db)
+    {
+        var finalAmount = (await db.LoyaltyGifts.AsNoTracking()
+            .Where(g => g.Scope == LoyaltyScope.AllOrders)
+            .Select(g => g.MinAmount)
+            .ToListAsync()).DefaultIfEmpty(0m).Max();
+        if (finalAmount <= 0) return;
+
+        var finalGiftIds = await db.LoyaltyGifts.AsNoTracking()
+            .Where(g => g.Scope == LoyaltyScope.AllOrders && g.MinAmount == finalAmount)
+            .Select(g => g.Id).ToListAsync();
+        var completedOrders = await db.Orders
+            .Where(o => o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Refunded
+                && o.Lines.Any(line => line.LoyaltyGiftId != null && finalGiftIds.Contains(line.LoyaltyGiftId.Value)))
+            .ToListAsync();
+        foreach (var order in completedOrders) order.CompletesLoyaltyCycle = true;
     }
 
     private static async Task AddSponsorshipSampleAsync(AppDbContext db)

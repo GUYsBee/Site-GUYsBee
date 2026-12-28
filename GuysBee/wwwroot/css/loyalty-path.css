@@ -1,6 +1,8 @@
 /* Carte « Votre programme de fidélité » : l'abeille avance de ruche en ruche. */
 .gb-path {
     container-type: inline-size;
+    width: 100%;
+    max-width: calc(100vw - 2rem);
     margin: 0 0 1.5rem;
     overflow: hidden;
     border: 1px solid rgba(95, 68, 25, .13);
@@ -19,8 +21,8 @@
 .gb-path .gb-path-body h2.gb-path-title { margin: 0; font-family: var(--gb-font-title, Georgia, serif); font-size: 1.25rem; font-weight: 700; line-height: 1.3; text-align: left; }
 .gb-path .gb-path-scope { color: var(--gb-muted, #6d5a45); font-size: .8rem; }
 
-/* Une colonne par arrêt ; le trait d'une colonne relie le centre précédent au sien. La marge droite accueille la reine. */
-.gb-path .gb-path-steps { display: flex; align-items: flex-start; margin: 0; padding: 1.25rem 2.5rem 0 0; list-style: none; text-align: center; }
+/* Une colonne par arrêt ; le trait d'une colonne relie le centre précédent au sien. */
+.gb-path .gb-path-steps { display: flex; align-items: flex-start; margin: 0; padding: 1.25rem 0 0; list-style: none; text-align: center; }
 .gb-path .gb-path-steps > li { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; min-width: 0; margin: 0; line-height: 1.25; }
 /* Point de départ : un fanion posé au début du trait, à la hauteur des ruches. */
 .gb-path-origin { position: relative; z-index: 1; display: grid; place-items: center; height: 2.2rem; }
@@ -56,20 +58,58 @@
 .gb-path .gb-path-steps [data-bee="3"] > .gb-path-link > .gb-path-bee { left: 49%; }
 .gb-path .gb-path-steps [data-bee="4"] > .gb-path-link > .gb-path-bee { left: 56%; }
 .gb-path .gb-path-steps [data-bee="5"] > .gb-path-link > .gb-path-bee { left: 63%; }
+.gb-path .gb-path-steps .gb-path-step:last-child[data-bee="6"] > .gb-path-link > .gb-path-bee {
+    left: 100%;
+    width: 3.6rem;
+    animation: gb-path-arrive .9s ease-out both, gb-path-queen-buzz 1.1s 1.55s ease-in-out 2;
+}
 
-/* Au bout du chemin, l'abeille devient la reine. */
-.gb-path .gb-path-steps .gb-path-queen { width: 2.6rem; }
-.gb-path .gb-path-steps .gb-path-queen img { display: block; width: 100%; max-width: none; height: auto; margin: 0; border-radius: 0; }
-.gb-path .gb-path-queen .gb-path-crown { position: absolute; top: -12%; left: 70%; width: 46%; height: auto; transform: translateX(-50%) rotate(10deg); }
+.gb-path-worn-crown {
+    position: absolute;
+    bottom: 2.65rem;
+    left: calc(100% + .9rem);
+    z-index: 3;
+    display: none;
+    width: 1.2rem;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 .12rem .12rem rgba(107, 58, 16, .28));
+    transform: translateX(-50%) rotate(-3deg);
+}
+
+.gb-path .gb-path-steps .gb-path-step:last-child[data-state="filled"][data-bee="6"] > .gb-path-link > .gb-path-worn-crown {
+    display: block;
+    animation: gb-path-crown-wear 1.05s .7s cubic-bezier(.2, .8, .25, 1.15) both;
+}
+
+.gb-path .gb-path-steps .gb-path-step:last-child[data-state="filled"][data-bee="6"] .gb-path-crown-marker {
+    animation: gb-path-crown-taken 1.2s ease-in forwards;
+}
+
+/* Le dernier palier est la couronne : la récompense finale remplace la ruche. */
+.gb-path-crown-marker { display: none; }
+.gb-path .gb-path-steps .gb-path-step:last-child .gb-path-crown-marker {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: saturate(.72) opacity(.7);
+}
+.gb-path .gb-path-steps .gb-path-step:last-child[data-state="next"] .gb-path-crown-marker {
+    filter: drop-shadow(0 .18rem .2rem rgba(107, 58, 16, .18));
+    animation: gb-path-crown 1.2s ease-out;
+}
+.gb-path .gb-path-steps .gb-path-step:last-child[data-state="filled"] .gb-path-crown-marker {
+    filter: drop-shadow(0 .2rem .25rem rgba(107, 58, 16, .24));
+}
+.gb-path .gb-path-steps .gb-path-step:last-child .gb-path-hive-box,
+.gb-path .gb-path-steps .gb-path-step:last-child .gb-path-resident,
+.gb-path .gb-path-steps .gb-path-step:last-child .gb-path-badge { display: none; }
 .gb-path-crown-band { fill: #ffc83d; stroke: #6b3a10; stroke-width: 2.5; stroke-linejoin: round; }
 .gb-path-crown-jewel { fill: #d9534f; }
-/* La reine file vers la droite et se pose après le cadeau ; la couronne arrive ensuite. */
-.gb-path .gb-path-steps .gb-path-gift[data-bee="4"] > .gb-path-link > .gb-path-queen { left: calc(100% + 2.4rem); animation: gb-path-arrive 1.4s ease-in-out; }
-.gb-path .gb-path-gift .gb-path-crown { animation: gb-path-crown .7s 1.2s ease-out backwards; }
 
 .gb-path-defs { position: absolute; }
-.gb-path-hive, .gb-path-box { position: relative; z-index: 1; display: block; width: 2.75rem; height: 2.2rem; }
-.gb-path-hive > .gb-path-hive-box, .gb-path-box > svg { display: block; width: 100%; height: 100%; }
+.gb-path-hive { position: relative; z-index: 1; display: block; width: 2.75rem; height: 2.2rem; }
+.gb-path-hive > .gb-path-hive-box { display: block; width: 100%; height: 100%; }
 /* Ruche terne tant que verrouillée, abeille installée une fois peuplée. */
 .gb-path-step[data-state="locked"] .gb-path-hive-box { filter: saturate(.56); }
 .gb-path .gb-path-steps .gb-path-resident { position: absolute; top: -.3rem; right: -.2rem; display: none; width: 1.35rem; height: auto; margin: 0; border-radius: 0; }
@@ -80,14 +120,28 @@
 .gb-path-step[data-state="filled"] .gb-path-check { display: block; }
 .gb-path-step[data-state="filled"] .gb-path-badge { background: #2e6b30; }
 
-.gb-path-threshold { margin-top: .2rem; font-size: .78rem; font-weight: 800; white-space: nowrap; }
-.gb-path-step[data-state="next"] .gb-path-threshold { color: #8a5207; }
-
-.gb-path-box { width: 2rem; }
-.gb-path-box-body { fill: #ffc93c; stroke: #6b3a10; stroke-width: 3; }
-.gb-path-box-lid { fill: #ffdb70; stroke: #6b3a10; stroke-width: 3; }
-.gb-path-ribbon { fill: #e58a00; }
-.gb-path-bow { fill: #ffb21f; stroke: #6b3a10; stroke-width: 3; stroke-linejoin: round; }
+.gb-path-threshold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.35rem;
+    margin-top: .25rem;
+    padding: .15rem .45rem;
+    border: 1px solid #dac8a6;
+    border-radius: 999px;
+    background: #fffdf7;
+    color: #6b5942;
+    font-size: .75rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.gb-path-step[data-state="filled"] .gb-path-threshold { border-color: #93b486; background: #e9f3df; color: #295d2b; }
+.gb-path-step[data-state="next"] .gb-path-threshold {
+    border-color: #d69217;
+    background: #ffdc78;
+    color: #5d3905;
+    box-shadow: 0 2px 7px rgba(138, 82, 7, .16);
+}
 
 .gb-path-step.gb-path-reached .gb-path-hive { animation: gb-path-open .5s ease-out; }
 
@@ -102,6 +156,12 @@
 .gb-path .gb-path-won li { margin: 0; font-size: inherit; }
 .gb-path-won li::before { content: "\2713\00a0"; color: #2e6b30; font-weight: 900; }
 .gb-path .gb-path-next-name { font-weight: 700; }
+.gb-path .gb-path-next:not([hidden]) {
+    padding: .3rem .55rem;
+    border: 1px solid rgba(214, 146, 23, .5);
+    border-radius: .6rem;
+    background: rgba(255, 220, 120, .24);
+}
 .gb-path .gb-path-next-amount::before { content: "\00b7\00a0"; }
 .gb-path-next-amount strong { white-space: nowrap; }
 .gb-path .gb-path-done { font-weight: 700; }
@@ -112,19 +172,41 @@
 @container (max-width: 34rem) {
     .gb-path-body { padding-inline: .75rem; }
     .gb-path .gb-path-next:not([hidden]) { margin-left: 0; }
-    .gb-path .gb-path-steps { padding-right: 2rem; }
     .gb-path-hive { width: 2.25rem; }
-    .gb-path-threshold { font-size: .7rem; }
-    .gb-path .gb-path-steps .gb-path-gift[data-bee="4"] > .gb-path-link > .gb-path-queen { left: calc(100% + 2rem); width: 2.3rem; }
+    .gb-path-threshold { padding-inline: .25rem; font-size: .65rem; }
+    .gb-path .gb-path-steps .gb-path-step:last-child[data-bee="6"] > .gb-path-link > .gb-path-bee { width: 3.2rem; }
+    .gb-path .gb-path-steps .gb-path-step:last-child[data-state="filled"][data-bee="6"] > .gb-path-link > .gb-path-worn-crown {
+        bottom: 2.35rem;
+        left: calc(100% + .8rem);
+        width: 1.1rem;
+    }
 }
 
 @keyframes gb-path-open { 50% { transform: scale(1.2); } }
-@keyframes gb-path-crown { from { opacity: 0; transform: translate(-50%, -80%) rotate(-25deg) scale(1.4); } }
-@keyframes gb-path-arrive { from { left: 0; } 50% { transform: translate(-50%, -30%) rotate(-8deg); } }
+@keyframes gb-path-crown { from { opacity: 0; transform: translateY(-45%) rotate(-18deg) scale(1.35); } }
+@keyframes gb-path-arrive { from { left: 56%; transform: translate(-50%, -25%) rotate(-8deg) scale(.8); } }
+@keyframes gb-path-crown-taken {
+    0%, 35% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+    70% { opacity: 1; transform: translateY(-55%) rotate(-12deg) scale(.65); }
+    100% { opacity: 0; transform: translateY(-95%) rotate(8deg) scale(.3); }
+}
+@keyframes gb-path-crown-wear {
+    0% { opacity: 0; transform: translateX(-50%) translateY(-150%) rotate(-24deg) scale(.45); }
+    65% { opacity: 1; transform: translateX(-50%) translateY(8%) rotate(6deg) scale(1.12); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0) rotate(-3deg) scale(1); }
+}
+@keyframes gb-path-queen-buzz {
+    25% { transform: translateX(-50%) translateY(-4%) rotate(-4deg); }
+    50% { transform: translateX(-50%) translateY(-9%); }
+    75% { transform: translateX(-50%) translateY(-4%) rotate(4deg); }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .gb-path-link::before { transition: none; }
     .gb-path-step.gb-path-reached .gb-path-hive { animation: none; }
-    .gb-path .gb-path-gift .gb-path-crown { animation: none; }
-    .gb-path .gb-path-steps .gb-path-gift[data-bee="4"] > .gb-path-link > .gb-path-queen { animation: none; }
+    .gb-path .gb-path-steps .gb-path-step:last-child .gb-path-crown-marker,
+    .gb-path .gb-path-steps .gb-path-step:last-child[data-bee="6"] > .gb-path-link > .gb-path-bee,
+    .gb-path .gb-path-steps .gb-path-step:last-child[data-state="filled"][data-bee="6"] > .gb-path-link > .gb-path-worn-crown { animation: none; }
+    .gb-path .gb-path-steps .gb-path-step:last-child[data-state="filled"][data-bee="6"] .gb-path-crown-marker { visibility: hidden; }
+    .gb-path .gb-path-steps .gb-path-step:last-child[data-state="filled"][data-bee="6"] > .gb-path-link > .gb-path-worn-crown { opacity: 1; }
 }

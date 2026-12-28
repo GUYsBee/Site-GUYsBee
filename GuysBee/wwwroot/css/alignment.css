@@ -7,6 +7,34 @@ body.theme-modern .gb-header-inner { width: var(--gb-showcase-width); }
 body.theme-modern .gb-main > .gb-prose,
 body.theme-modern .gb-main .gb-container.gb-prose:not(.gb-shop-page) { width: var(--gb-showcase-width); }
 
+/* Photo éditoriale : le texte s'habille autour d'elle sans perdre sa largeur de lecture. */
+body.theme-modern .gb-content-page { display: flow-root; }
+body.theme-modern .gb-content-photo {
+    float: inline-end;
+    width: min(43%, 24rem);
+    margin: .5rem 0 1.5rem clamp(1rem, 3vw, 2rem);
+}
+body.theme-modern .gb-content-photo .gb-content-photo-image {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    box-shadow: var(--gb-shadow);
+}
+body.theme-modern .gb-content-photo figcaption {
+    margin-top: .5rem;
+    color: var(--gb-muted);
+    font-size: .9rem;
+    line-height: 1.4;
+}
+
+@media (max-width: 42rem) {
+    body.theme-modern .gb-content-photo {
+        float: none;
+        width: 100%;
+        margin: 1.5rem 0;
+    }
+}
+
 body.theme-modern .gb-main .gb-container.gb-faq { width: var(--gb-showcase-width); }
 body.theme-modern .gb-main .gb-page-title { padding-inline: 1rem; }
 

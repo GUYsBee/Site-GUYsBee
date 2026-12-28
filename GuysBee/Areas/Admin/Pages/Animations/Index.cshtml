@@ -12,6 +12,105 @@
 
 <partial name="_ExperienceBannerForm" model="Model.Banner" />
 
+<section class="gb-admin-card mb-4" aria-labelledby="gb-proposals-admin-title">
+    <div class="gb-admin-record-head justify-content-between">
+        <div>
+            <h2 id="gb-proposals-admin-title" class="h4 mb-0">@SiteText.Pick("Propositions d’animation", "Workshop proposals")</h2>
+            <p class="gb-admin-help mb-0">@SiteText.Pick("Ajoutez un encadré pour chaque public ou demande : classes, entreprises, associations, groupes privés...", "Add a section for each audience or request: schools, businesses, associations, private groups...")</p>
+        </div>
+        <form method="post" asp-page-handler="AddSchoolProposal">
+            <button type="submit" class="btn btn-warning">@SiteText.Pick("+ Ajouter une proposition", "+ Add a proposal")</button>
+        </form>
+    </div>
+    @if (Model.Proposals.Count == 0)
+    {
+        <p class="gb-admin-help">@SiteText.Pick("Aucune proposition pour le moment. Cliquez sur « Ajouter une proposition ».", "There are no proposals yet. Select “Add a proposal” to begin.")</p>
+    }
+    <div class="gb-cal-grid">
+    @for (var i = 0; i < Model.Proposals.Count; i++)
+    {
+        var proposal = Model.Proposals[i];
+        var key = proposal.Id.ToString("N");
+        var formId = $"gb-proposal-form-{key}";
+        <article class="gb-admin-card">
+            <h3 class="h5">@(i + 1). @SiteText.Pick(proposal.Title, proposal.TitleEn) @if (!proposal.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h3>
+            <gb-edit-popup id="gb-proposal-edit-@key" preview="/Animations" label="@SiteText.Pick("Modifier la proposition", "Edit proposal")" heading="@SiteText.Pick(proposal.Title, proposal.TitleEn)" form-id="@formId" submit-label="@SiteText.Pick("Enregistrer la proposition", "Save proposal")">
+                <form id="@formId" method="post" asp-page-handler="SaveSchoolProposal">
+                    <input type="hidden" name="proposal.Id" value="@proposal.Id" />
+                    <div class="form-check form-switch mb-3">
+                        <input id="proposal-visible-@key" class="form-check-input" type="checkbox" name="proposal.IsVisible" value="true" checked="@proposal.IsVisible" />
+                        <input type="hidden" name="proposal.IsVisible" value="false" />
+                        <label class="form-check-label" for="proposal-visible-@key">@SiteText.Pick("Visible sur la page Animations", "Show on the Workshops page")</label>
+                    </div>
+
+                    <label class="form-label" for="proposal-kicker-@key">@SiteText.Pick("Petit titre", "Eyebrow")</label>
+                    <input id="proposal-kicker-@key" class="form-control mb-2" name="proposal.Kicker" value="@proposal.Kicker" lang="fr" maxlength="150" />
+                    <label class="form-label" for="proposal-title-@key">@SiteText.Pick("Grand titre", "Main title")</label>
+                    <input id="proposal-title-@key" class="form-control mb-2" name="proposal.Title" value="@proposal.Title" lang="fr" maxlength="180" required />
+                    <label class="form-label" for="proposal-lead-@key">@SiteText.Pick("Texte de présentation", "Introduction")</label>
+                    <textarea id="proposal-lead-@key" class="form-control mb-2" name="proposal.Lead" lang="fr" rows="3" maxlength="600">@proposal.Lead</textarea>
+                    <label class="form-label" for="proposal-points-@key">@SiteText.Pick("Points abordés", "Topics covered")</label>
+                    <textarea id="proposal-points-@key" class="form-control mb-1" name="proposal.Points" lang="fr" rows="4" maxlength="1500">@proposal.Points</textarea>
+                    <div class="gb-admin-help mb-3">@SiteText.Pick("Écrivez un point par ligne.", "Enter one topic per line.")</div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label" for="proposal-contact-title-@key">@SiteText.Pick("Titre de l’encadré de contact", "Contact box title")</label>
+                            <input id="proposal-contact-title-@key" class="form-control" name="proposal.ContactTitle" value="@proposal.ContactTitle" lang="fr" maxlength="100" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="proposal-button-@key">@SiteText.Pick("Texte du bouton", "Button text")</label>
+                            <input id="proposal-button-@key" class="form-control" name="proposal.ButtonLabel" value="@proposal.ButtonLabel" lang="fr" maxlength="100" />
+                        </div>
+                    </div>
+                    <label class="form-label" for="proposal-contact-text-@key">@SiteText.Pick("Texte sous le titre de contact", "Text below the contact title")</label>
+                    <textarea id="proposal-contact-text-@key" class="form-control mb-2" name="proposal.ContactText" lang="fr" rows="3" maxlength="600">@proposal.ContactText</textarea>
+                    <label class="form-label" for="proposal-url-@key">@SiteText.Pick("Lien du bouton", "Button link")</label>
+                    <input id="proposal-url-@key" class="form-control mb-1" name="proposal.ButtonUrl" value="@proposal.ButtonUrl" placeholder="/Contact" />
+                    <div class="gb-admin-help mb-3">@SiteText.Pick("Laissez le lien ou le texte du bouton vide pour ne pas l’afficher.", "Leave the button link or label empty to hide it.")</div>
+
+                    <details class="gb-admin-module mb-3" id="gb-proposal-english-@key">
+                        <summary>@SiteText.Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                        <div class="gb-admin-module-content">
+                            <label class="form-label" for="proposal-kicker-en-@key">@SiteText.Pick("Petit titre", "Eyebrow")</label>
+                            <input id="proposal-kicker-en-@key" class="form-control mb-2" name="proposal.KickerEn" value="@proposal.KickerEn" lang="en-GB" maxlength="150" />
+                            <label class="form-label" for="proposal-title-en-@key">@SiteText.Pick("Grand titre", "Main title")</label>
+                            <input id="proposal-title-en-@key" class="form-control mb-2" name="proposal.TitleEn" value="@proposal.TitleEn" lang="en-GB" maxlength="180" />
+                            <label class="form-label" for="proposal-lead-en-@key">@SiteText.Pick("Texte de présentation", "Introduction")</label>
+                            <textarea id="proposal-lead-en-@key" class="form-control mb-2" name="proposal.LeadEn" lang="en-GB" rows="3" maxlength="600">@proposal.LeadEn</textarea>
+                            <label class="form-label" for="proposal-points-en-@key">@SiteText.Pick("Points abordés", "Topics covered")</label>
+                            <textarea id="proposal-points-en-@key" class="form-control mb-3" name="proposal.PointsEn" lang="en-GB" rows="4" maxlength="1500">@proposal.PointsEn</textarea>
+                            <label class="form-label" for="proposal-contact-title-en-@key">@SiteText.Pick("Titre de l’encadré de contact", "Contact box title")</label>
+                            <input id="proposal-contact-title-en-@key" class="form-control mb-2" name="proposal.ContactTitleEn" value="@proposal.ContactTitleEn" lang="en-GB" maxlength="100" />
+                            <label class="form-label" for="proposal-contact-text-en-@key">@SiteText.Pick("Texte sous le titre de contact", "Text below the contact title")</label>
+                            <textarea id="proposal-contact-text-en-@key" class="form-control mb-2" name="proposal.ContactTextEn" lang="en-GB" rows="3" maxlength="600">@proposal.ContactTextEn</textarea>
+                            <label class="form-label" for="proposal-button-en-@key">@SiteText.Pick("Texte du bouton", "Button text")</label>
+                            <input id="proposal-button-en-@key" class="form-control" name="proposal.ButtonLabelEn" value="@proposal.ButtonLabelEn" lang="en-GB" maxlength="100" />
+                        </div>
+                    </details>
+                </form>
+            </gb-edit-popup>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <form method="post" asp-page-handler="MoveSchoolProposal">
+                    <input type="hidden" name="id" value="@proposal.Id" />
+                    <input type="hidden" name="direction" value="-1" />
+                    <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == 0)">&uarr; @SiteText.Pick("Monter", "Move up")</button>
+                </form>
+                <form method="post" asp-page-handler="MoveSchoolProposal">
+                    <input type="hidden" name="id" value="@proposal.Id" />
+                    <input type="hidden" name="direction" value="1" />
+                    <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == Model.Proposals.Count - 1)">&darr; @SiteText.Pick("Descendre", "Move down")</button>
+                </form>
+                <form method="post" asp-page-handler="DeleteSchoolProposal" class="ms-auto" data-gb-confirm="@SiteText.Pick("Supprimer cette proposition ?", "Delete this proposal?")">
+                    <input type="hidden" name="id" value="@proposal.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Supprimer", "Delete")</button>
+                </form>
+            </div>
+        </article>
+    }
+    </div>
+</section>
+
 <section class="gb-admin-card mb-4">
     <div class="gb-admin-record-head justify-content-between"><h2 class="h4 mb-0">@SiteText.Pick("Les animations", "Workshops")</h2><form method="post" asp-page-handler="AddWorkshop"><button class="btn btn-warning" type="submit">@SiteText.Pick("+ Ajouter une animation", "+ Add a workshop")</button></form></div>
     @if (Model.Workshops.Count == 0)

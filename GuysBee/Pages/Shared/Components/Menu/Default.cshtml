@@ -8,7 +8,6 @@
     @foreach (var entry in Model)
     {
         var submenuId = $"gb-submenu-{++menuIndex}";
-        var submenuButtonId = $"gb-submenu-toggle-{menuIndex}";
         var hasChildren = entry.Children.Count > 0;
         var hasProductRanges = entry.Children.Any(c => (c.Url ?? string.Empty).StartsWith("/Produits?gamme=", StringComparison.OrdinalIgnoreCase));
         var isProductsMenu = (entry.Item.Label ?? string.Empty).Contains("produit", StringComparison.OrdinalIgnoreCase)
@@ -22,16 +21,14 @@
         var hasCurrentChild = hasChildren && entry.Children.Any(c =>
             string.Equals(c.Url, requestUrl, StringComparison.OrdinalIgnoreCase));
         <li class="gb-menu-item @(hasChildren ? "gb-menu-item-parent" : "") @(hasCurrentChild ? "gb-menu-item-current" : "")">
-            <a class="gb-menu-link" href="@topUrl" aria-current="@(current ? "page" : null)">
+            <a class="gb-menu-link" href="@topUrl"
+               aria-current="@(current ? "page" : null)"
+               aria-expanded="@(hasChildren ? "false" : null)"
+               aria-controls="@(hasChildren ? submenuId : null)">
                 @entry.Item.Label
             </a>
             @if (hasChildren)
             {
-                <button type="button" id="@submenuButtonId" class="gb-sub-toggle"
-                        aria-expanded="false" aria-controls="@submenuId"
-                        aria-label="@SiteText.Pick($"Afficher ou masquer le sous-menu {entry.Item.Label}", $"Toggle submenu: {entry.Item.Label}")">
-                    <svg class="gb-menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
-                </button>
                 <ul id="@submenuId" class="gb-submenu" aria-label="@subMenuLabel">
                     @foreach (var child in entry.Children)
                     {

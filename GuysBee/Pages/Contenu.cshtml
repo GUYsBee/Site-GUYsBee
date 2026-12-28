@@ -6,13 +6,30 @@
     var metaTitle = GuysBee.Services.SiteText.Pick(Model.PageData.MetaTitle, Model.PageData.MetaTitleEn);
     ViewData["Title"] = string.IsNullOrWhiteSpace(metaTitle) ? title : metaTitle;
     ViewData["Description"] = GuysBee.Services.SiteText.Pick(Model.PageData.MetaDescription, Model.PageData.MetaDescriptionEn);
+    var hero = Model.PageData.HeroMedia;
+    if (hero is not null)
+    {
+        ViewData["OgImage"] = GuysBee.Services.MediaUrls.Src(hero, 1200);
+    }
 }
-<article class="gb-prose">
+<article class="gb-prose gb-content-page">
     @if (!Model.PageData.IsPublished)
     {
         <partial name="_DraftNotice" />
     }
     <h1>@title</h1>
+    @if (hero is not null)
+    {
+        var caption = GuysBee.Services.SiteText.Pick(hero.Caption, hero.CaptionEn);
+        <figure class="gb-content-photo">
+            <partial name="_Picture" model="hero"
+                     view-data='@new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["PictureClass"] = "gb-content-photo-image", ["PictureSizes"] = "(min-width: 800px) 24rem, calc(100vw - 2rem)" }' />
+            @if (!string.IsNullOrWhiteSpace(caption))
+            {
+                <figcaption>@caption</figcaption>
+            }
+        </figure>
+    }
     @Html.Raw(content)
 </article>
 @if (Model.Team.Count > 0)

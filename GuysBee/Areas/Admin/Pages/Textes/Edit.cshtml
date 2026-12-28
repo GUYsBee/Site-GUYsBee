@@ -19,11 +19,6 @@
 <form method="post" class="gb-admin-editor" enctype="multipart/form-data">
     <input type="hidden" asp-for="Input.Id" />
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-    @if (Model.Slug == "prestations")
-    {
-        <p class="gb-admin-help">@Pick("La présentation, les cartes et leurs photos se gèrent dans", "Manage the layout, cards and their photos in") <a asp-page="/Prestations/Index">@Pick("Prestations", "Services")</a>.</p>
-    }
-
     <section class="gb-admin-card" aria-labelledby="edit-french">
         <h2 id="edit-french" tabindex="-1" lang="fr">Français</h2>
         <div class="gb-admin-editor-grid">

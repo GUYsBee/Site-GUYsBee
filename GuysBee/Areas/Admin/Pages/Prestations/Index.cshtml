@@ -2,11 +2,11 @@
 @model GuysBee.Areas.Admin.Pages.Prestations.IndexModel
 @using GuysBee.Services
 @{
-    ViewData["Title"] = SiteText.Pick("Prestations", "Services");
+    ViewData["Title"] = SiteText.Pick("Mariages et événements", "Weddings and events");
 }
 <header class="gb-admin-head gb-admin-section-head">
     <h1>@ViewData["Title"]</h1>
-    <p class="gb-admin-help">@SiteText.Pick("Vos offres : animations, événements, pots personnalisés…", "Your offers, such as workshops, events and personalised jars.") <a href="/Prestations" target="_blank" rel="noopener">@SiteText.Pick("Voir la page sur le site", "View page on the site")</a></p>
+    <p class="gb-admin-help">@SiteText.Pick("Regroupez ici la présentation, les offres, les photos et les textes de la page.", "Manage the page introduction, offers, photos and copy here.") <a href="/Prestations" target="_blank" rel="noopener">@SiteText.Pick("Voir la page sur le site", "View page on the site")</a></p>
 </header>
 
 <section>

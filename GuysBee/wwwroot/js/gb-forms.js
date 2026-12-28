@@ -79,6 +79,10 @@
         if (form.method.toLowerCase() !== 'post') return;
         if (form.hasAttribute('data-gb-noajax') || form.querySelector('input[type=file]') || form.querySelector('textarea.gb-richtext')) return;
         if (!window.fetch || !window.DOMParser || !window.FormData) return;
+        if (form.hasAttribute('data-gb-submitting')) {
+            e.preventDefault();
+            return;
+        }
 
         var submitter = e.submitter || null;
         var url = (submitter && submitter.hasAttribute('formaction') && submitter.formAction) || form.action;
@@ -86,6 +90,11 @@
         try { data = new FormData(form, submitter); } catch (err) { return; }
 
         e.preventDefault();
+        form.setAttribute('data-gb-submitting', '');
+        var submittingControls = Array.from(form.querySelectorAll('button[type=submit], input[type=submit]'));
+        if (submitter && submittingControls.indexOf(submitter) < 0) submittingControls.push(submitter);
+        var enabledControls = submittingControls.filter(function (control) { return !control.disabled; });
+        enabledControls.forEach(function (control) { control.disabled = true; });
         var y = window.scrollY;
         var modal = form.closest('.modal');
         var activeId = modal ? modal.getAttribute('data-gb-opener') : document.activeElement && document.activeElement.id;
@@ -106,7 +115,11 @@
 
                 closeModal(modal, function () { replaceMain(main, newMain, doc); });
             })
-            .catch(function () { showError('Connexion impossible. Merci de r\u00e9essayer.'); });
+            .catch(function () { showError('Connexion impossible. Merci de r\u00e9essayer.'); })
+            .finally(function () {
+                form.removeAttribute('data-gb-submitting');
+                enabledControls.forEach(function (control) { control.disabled = false; });
+            });
 
         function replaceMain(main, newMain, doc) {
             if (isAdmin) {

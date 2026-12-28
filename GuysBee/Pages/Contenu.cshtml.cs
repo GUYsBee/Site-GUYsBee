@@ -21,6 +21,7 @@ public class ContenuModel : PageModel
         if (string.Equals(slug, "prestations", StringComparison.OrdinalIgnoreCase))
             return RedirectToPagePermanent("/Prestations");
         var page = await _db.ContentPages.AsNoTracking()
+            .Include(p => p.HeroMedia)
             .FirstOrDefaultAsync(p => p.Slug == slug);
         if (page is null || (!page.IsPublished && !DraftPreview.Requested(HttpContext))) return NotFound();
         PageData = page;

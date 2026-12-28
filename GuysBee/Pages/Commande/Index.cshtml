@@ -3,6 +3,7 @@
 @model GuysBee.Pages.Commande.IndexModel
 @{
     ViewData["Title"] = "Valider ma commande";
+    var nextGift = Model.Loyalty.Total.Summary;
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/loyalty-bee.css" asp-append-version="true" />
@@ -29,6 +30,14 @@
                 }
             </ul>
             <p class="gb-summary-total"><span>Articles</span><strong>@Model.ItemsTotal.ToString("0.00") €</strong></p>
+            @if (nextGift.NextName is not null)
+            {
+                <div class="gb-checkout-gift">
+                    <span class="gb-checkout-gift-label">@GuysBee.Services.SiteText.Pick("Prochain cadeau", "Next gift")</span>
+                    <strong class="gb-checkout-gift-name">@nextGift.NextName</strong>
+                    <span class="gb-checkout-gift-amount">@GuysBee.Services.SiteText.Pick("Plus que", "Only") <strong>@nextGift.NextAmount</strong></span>
+                </div>
+            }
             <p class="gb-summary-note">@(Model.HasPhysicalItems ? "Frais de livraison ajoutés selon le mode choisi." : "Aucun frais de livraison.")</p>
             <partial name="_LoyaltyRucher" model="Model.Loyalty.Order" />
         </aside>

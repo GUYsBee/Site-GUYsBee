@@ -49,7 +49,7 @@ public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, de
     /// <summary>Vrai hors panier (Mon compte) : seuls les achats payés comptent et le cadeau vise la prochaine commande.</summary>
     public bool Upcoming { get; init; }
 
-    /// <summary>Paliers cumulés dont le client a déjà reçu le cadeau.</summary>
+    /// <summary>Paliers cumulés dont le client a déjà reçu le cadeau pendant ce cycle.</summary>
     public IReadOnlySet<int> Received { get; init; } = new HashSet<int>();
     /// <summary>Cadeaux à joindre : tous les paliers atteints, hors cadeaux cumulés déjà reçus.</summary>
     public IReadOnlyList<LoyaltyOffer> Gifts { get; init; } = [];
@@ -94,13 +94,17 @@ public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, de
             // Sans compte, rien n'est encore joint : on montre les paliers atteints.
             var won = (SignedIn ? Gifts : Reached).Select(o => o.Name).ToArray();
             var next = Next;
+            var repeatsAfterPayment = !SingleOrder && SignedIn && !Upcoming
+                && Tiers.Count > 0 && Reached.Count == Tiers.Count && Gifts.Any(g => g.Id == Tiers[^1].Id);
             return new LoyaltySummary(
                 Upcoming ? SiteText.Pick("À votre prochaine commande", "With your next order")
                     : SiteText.Pick("Débloqué", "Unlocked"),
                 won,
                 next?.Name,
                 next is null ? null : $"{next.MinAmount - Amount:0.00} €",
-                won.Length == 0 && next is null && Tiers.Count > 0
+                repeatsAfterPayment
+                    ? SiteText.Pick("Après validation de cette commande, votre programme repartira de zéro.", "After this order is paid, your programme will restart at zero.")
+                    : won.Length == 0 && next is null && Tiers.Count > 0
                     ? SiteText.Pick("Tous vos cadeaux ont été reçus.", "You’ve received all your gifts.")
                     : null);
         }
@@ -110,7 +114,7 @@ public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, de
 public record LoyaltySummary(string WonTitle, IReadOnlyList<string> Won, string? NextName, string? NextAmount, string? Done);
 
 /// <summary>Les deux types de cadeaux d'un même panier : sur la commande et sur l'ensemble des commandes.</summary>
-public record LoyaltyOutcome(LoyaltyResult Order, LoyaltyResult Total)
+public record LoyaltyOutcome(LoyaltyResult Order, LoyaltyResult Total, int Cycle = 0)
 {
     public static readonly LoyaltyOutcome None = new(
         new LoyaltyResult(false, [], 0m, LoyaltyScope.SingleOrder), new LoyaltyResult(false, [], 0m));
@@ -121,9 +125,9 @@ public record LoyaltyOutcome(LoyaltyResult Order, LoyaltyResult Total)
 
 public static class LoyaltyRules
 {
-    /// <param name="received">Cadeaux cumulés déjà reçus : chacun n'est offert qu'une fois.</param>
+    /// <param name="received">Cadeaux cumulés déjà reçus pendant ce cycle.</param>
     public static LoyaltyOutcome Evaluate(IEnumerable<LoyaltyOffer> offers, decimal cartAmount, int previousOrders,
-        bool signedIn, decimal paidAmount = 0m, IReadOnlySet<int>? received = null)
+        bool signedIn, decimal paidAmount = 0m, IReadOnlySet<int>? received = null, int cycle = 0)
     {
         var eligible = offers.Where(o => o.MinPreviousOrders <= previousOrders).ToList();
         // Exemplaires déjà promis : plusieurs paliers peuvent offrir le même produit.
@@ -147,7 +151,7 @@ public static class LoyaltyRules
         }
 
         var order = Track(LoyaltyScope.SingleOrder, cartAmount);
-        return new LoyaltyOutcome(order, Track(LoyaltyScope.AllOrders, paidAmount + cartAmount));
+        return new LoyaltyOutcome(order, Track(LoyaltyScope.AllOrders, paidAmount + cartAmount), cycle);
     }
 
     private static LoyaltyOffer[] Tiers(IEnumerable<LoyaltyOffer> offers, LoyaltyScope scope) =>
@@ -187,8 +191,9 @@ public class LoyaltyService
         var userId = SignedInId(user);
         if (userId is null) return LoyaltyRules.Evaluate(offers, amount, 0, signedIn: false);
 
-        var (orders, paid) = await PaidHistoryAsync(userId);
-        return LoyaltyRules.Evaluate(offers, amount, orders, signedIn: true, paid, await ReceivedGiftsAsync(userId));
+        var history = await HistoryAsync(userId);
+        return LoyaltyRules.Evaluate(offers, amount, history.PreviousOrders, signedIn: true,
+            history.PaidAmount, history.Received, history.Cycle);
     }
 
     /// <summary>Paliers cumulés d'un client connecté, hors panier. Nul si le programme n'a rien à lui montrer.</summary>
@@ -198,32 +203,47 @@ public class LoyaltyService
         if (userId is null || !(await _shop.GetAsync()).AccountsEnabled || !await IsSwitchedOnAsync()) return null;
 
         var offers = (await LoadGiftsAsync()).Where(g => g.IsActive).Select(g => ToOffer(g)).OfType<LoyaltyOffer>();
-        var (orders, paid) = await PaidHistoryAsync(userId);
-        var total = LoyaltyRules.Evaluate(offers, 0m, orders, signedIn: true, paid, await ReceivedGiftsAsync(userId)).Total;
+        var history = await HistoryAsync(userId);
+        var total = LoyaltyRules.Evaluate(offers, 0m, history.PreviousOrders, signedIn: true,
+            history.PaidAmount, history.Received, history.Cycle).Total;
         return total.Tiers.Count == 0 ? null : total with { Upcoming = true };
     }
-
-    // Une commande en attente réserve déjà son cadeau ; annulée ou remboursée, elle le libère.
-    private async Task<HashSet<int>> ReceivedGiftsAsync(string userId) =>
-        (await _db.Orders.AsNoTracking()
-            .Where(o => o.UserId == userId && o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Refunded)
-            .SelectMany(o => o.Lines)
-            .Where(l => l.LoyaltyGiftId != null)
-            .Select(l => l.LoyaltyGiftId!.Value)
-            .ToListAsync()).ToHashSet();
 
     private static string? SignedInId(ClaimsPrincipal user) =>
         user.Identity?.IsAuthenticated == true ? user.FindFirstValue(ClaimTypes.NameIdentifier) : null;
 
-    private async Task<(int Orders, decimal Paid)> PaidHistoryAsync(string userId)
+    private sealed record LoyaltyHistory(int Cycle, int PreviousOrders, decimal PaidAmount, IReadOnlySet<int> Received);
+
+    private async Task<LoyaltyHistory> HistoryAsync(string userId)
     {
-        // Seules les lignes de produits portent une variante : animations et parrainages sont exclus.
-        var paidOrders = await _db.Orders.AsNoTracking()
-            .Where(o => o.UserId == userId && Accounting.PaidStatuses.Contains(o.Status))
-            .Select(o => o.Lines.Where(l => l.ProductVariantId != null).Select(l => new { l.UnitPrice, l.Quantity }).ToList())
+        var orders = await _db.Orders.AsNoTracking()
+            .Where(o => o.UserId == userId)
+            .Select(o => new
+            {
+                o.Status,
+                o.LoyaltyCycle,
+                o.CompletesLoyaltyCycle,
+                // Seules les lignes de produits portent une variante : animations et parrainages sont exclus.
+                Products = o.Lines.Where(l => l.ProductVariantId != null && !l.IsLoyaltyGift)
+                    .Select(l => new { l.UnitPrice, l.Quantity }).ToList(),
+                Gifts = o.Lines.Where(l => l.LoyaltyGiftId != null)
+                    .Select(l => l.LoyaltyGiftId!.Value).ToList()
+            })
             .ToListAsync();
+
+        var paidOrders = orders.Where(o => Accounting.PaidStatuses.Contains(o.Status)).ToList();
+        var previousCompletedCycle = paidOrders.Where(o => o.CompletesLoyaltyCycle)
+            .Select(o => o.LoyaltyCycle).DefaultIfEmpty(-1).Max();
+        var cycle = previousCompletedCycle + 1;
+        var activeCycleOrders = orders.Where(o => o.LoyaltyCycle == cycle
+            && o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Refunded).ToList();
+
         // Somme en mémoire : SQLite n'additionne pas les montants enregistrés en texte.
-        return (paidOrders.Count, paidOrders.SelectMany(lines => lines).Sum(l => l.UnitPrice * l.Quantity));
+        var paidAmount = activeCycleOrders.Where(o => Accounting.PaidStatuses.Contains(o.Status))
+            .SelectMany(o => o.Products).Sum(line => line.UnitPrice * line.Quantity);
+        // Une commande en attente réserve déjà ses cadeaux ; annulée ou remboursée, elle les libère.
+        var received = activeCycleOrders.SelectMany(o => o.Gifts).ToHashSet();
+        return new LoyaltyHistory(cycle, paidOrders.Count, paidAmount, received);
     }
 
     public async Task<List<LoyaltyGift>> LoadGiftsAsync()

@@ -27,10 +27,12 @@ public class AnimationsModel : PageModel
     public Dictionary<int, List<PhotoItem>> Photos { get; private set; } = new();
     public bool ShopEnabled { get; private set; }
     public ExperienceBanner Banner { get; private set; } = new();
+    public List<SchoolProposal> Proposals { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
         Banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Animations);
+        Proposals = (await SchoolProposals.LoadAsync(_db)).Where(p => p.IsVisible).ToList();
         ShopEnabled = (await _shop.GetAsync()).Enabled;
         Workshops = await _db.Workshops.AsNoTracking().Include(w => w.Media)
             .Include(w => w.Sessions).ThenInclude(s => s.Bookings)

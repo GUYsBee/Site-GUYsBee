@@ -284,6 +284,7 @@ public class IndexModel : PageModel
             ItemsTotal = ItemsTotal,
             ShippingCost = quote?.Price ?? 0m,
             Total = ItemsTotal + (quote?.Price ?? 0m),
+            LoyaltyCycle = IsSignedIn ? Loyalty.Cycle : 0,
         };
         foreach (var i in Items)
         {
@@ -354,6 +355,9 @@ public class IndexModel : PageModel
             order.Lines.Add(line);
         }
         foreach (var gift in Loyalty.Gifts) await AddGiftAsync(order, gift);
+        var finalCumulativeGiftId = Loyalty.Total.Tiers.LastOrDefault()?.Id;
+        order.CompletesLoyaltyCycle = finalCumulativeGiftId is { } finalGiftId
+            && order.Lines.Any(line => line.LoyaltyGiftId == finalGiftId);
         _db.Orders.Add(order);
 
         if (HasPhysicalItems && IsSignedIn && Input.SaveToProfile) await SaveProfileAsync();

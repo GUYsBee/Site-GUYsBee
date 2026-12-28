@@ -25,7 +25,10 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync()
     {
-        Items = await _db.ContentPages.AsNoTracking().OrderBy(p => p.SortOrder).ToListAsync();
+        Items = await _db.ContentPages.AsNoTracking()
+            .Where(p => p.Slug != "prestations")
+            .OrderBy(p => p.SortOrder)
+            .ToListAsync();
         var s = await _db.SiteSettings.AsNoTracking()
             .Where(x => x.Key == FontChoices.TitleKey || x.Key == FontChoices.TextKey || x.Key == FontChoices.BrandKey)
             .ToDictionaryAsync(x => x.Key, x => x.Value);

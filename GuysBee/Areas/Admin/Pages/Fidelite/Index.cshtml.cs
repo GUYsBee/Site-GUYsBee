@@ -62,8 +62,11 @@ public class IndexModel : PageModel
             return;
         }
         var offers = Gifts.Where(g => g.IsActive).Select(g => LoyaltyService.ToOffer(g)).OfType<LoyaltyOffer>().ToList();
-        // L'essai suppose que les cadeaux cumulés atteints par les achats déjà payés ont été remis.
-        var received = offers.Where(o => o.Scope == LoyaltyScope.AllOrders && o.MinAmount <= paid).Select(o => o.Id).ToHashSet();
+        var eligibleTotalOffers = offers.Where(o => o.Scope == LoyaltyScope.AllOrders && o.MinPreviousOrders <= orders).ToList();
+        var finalAmount = eligibleTotalOffers.Select(o => o.MinAmount).DefaultIfEmpty(0m).Max();
+        if (paid >= finalAmount && finalAmount > 0) paid = 0m;
+        // L'essai suppose que les cadeaux cumulés atteints dans le cycle en cours ont été remis.
+        var received = eligibleTotalOffers.Where(o => o.MinAmount <= paid).Select(o => o.Id).ToHashSet();
         PreviewResult = LoyaltyRules.Evaluate(offers, amount, orders, signedIn: true, paid, received);
     }
 

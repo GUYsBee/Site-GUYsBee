@@ -86,6 +86,18 @@
 .gb-bee-hive-name, .gb-bee-hive-status { font-size: .75rem; }
 .gb-bee-hive-status { color: #6d491c; }
 
+.gb-loyalty-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .2rem .5rem;
+}
+
+.gb-loyalty-next-label { color: var(--gb-muted, #6d5a45); }
+.gb-loyalty-next-name { color: var(--gb-brown, #2b2118); }
+.gb-loyalty-next-amount::before { content: "\00b7\00a0"; }
+.gb-loyalty-next-amount strong { white-space: nowrap; }
+
 .gb-bee-hive-art { position: relative; width: min(100%, 4.75rem); aspect-ratio: 92 / 72; margin: 0 auto; }
 .gb-bee-hive-box {
     display: block;

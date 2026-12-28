@@ -15,13 +15,13 @@ public static class ChangeLog
     public static readonly IReadOnlyList<ChangeRelease> Releases = new List<ChangeRelease>
     {
         new("Fidélité : par commande et sur l'ensemble", new DateOnly(2026, 12, 28),
-            "Deux types de cadeaux : sur une commande, ou sur l'ensemble des commandes du client connecté.",
+            "Deux types de cadeaux renouvelables : sur une commande, ou sur l'ensemble des commandes du client connecté.",
             new ChangeItem[]
             {
                 new(Admin, "Programme de fidélité : deux listes de cadeaux, l'une sur une commande, l'autre sur les achats cumulés ; l'essai montre le résultat de chacune."),
                 new(Admin, "Cadeaux déplaçables d'une liste à l'autre, un par un ou tous ensemble ; les cadeaux existants sont placés sur une commande."),
                 new(Admin, "Commandes : les cadeaux à joindre sont mis en évidence, séparés des cadeaux des autres commandes du client."),
-                new(Shop, "Une commande reçoit le cadeau de chaque palier atteint ; chaque cadeau sur les achats cumulés n'est offert qu'une fois."),
+                new(Shop, "Une commande reçoit le cadeau de chaque palier atteint ; les achats cumulés repartent à zéro après validation du dernier palier, puis les cadeaux peuvent être gagnés à nouveau."),
                 new(Shop, "Paliers cumulés : un chemin de ruches, et l'abeille devient reine au bout."),
                 new(Shop, "Carte « Votre programme de fidélité » pour les achats cumulés, avec un point de départ ; le panier en cours garde son abeille à compléter."),
                 new(Shop, "Cadeaux débloqués ajoutés au panier avec la mention « Offert ».")

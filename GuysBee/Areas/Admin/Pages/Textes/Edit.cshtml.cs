@@ -20,7 +20,7 @@ public class EditModel : PageModel
 
     [BindProperty] public InputModel Input { get; set; } = new();
     public string Slug { get; private set; } = "";
-    public string PublicUrl => Slug == "prestations" ? "/Prestations" : "/p/" + Slug;
+    public string PublicUrl => "/p/" + Slug;
     public string? HeroBaseName { get; private set; }
     public bool HasHero => HeroBaseName is not null;
 
@@ -56,6 +56,7 @@ public class EditModel : PageModel
     {
         var p = await _db.ContentPages.Include(x => x.HeroMedia).FirstOrDefaultAsync(x => x.Id == id);
         if (p is null) return NotFound();
+        if (p.Slug == "prestations") return RedirectToPage("/Prestations/Index");
         Slug = p.Slug;
         HeroBaseName = p.HeroMedia?.BaseName;
         Input = new InputModel
@@ -92,6 +93,7 @@ public class EditModel : PageModel
     {
         var p = await _db.ContentPages.Include(x => x.HeroMedia).FirstOrDefaultAsync(x => x.Id == Input.Id);
         if (p is null) return NotFound();
+        if (p.Slug == "prestations") return RedirectToPage("/Prestations/Index");
         Slug = p.Slug;
         HeroBaseName = p.HeroMedia?.BaseName;
         if (!ModelState.IsValid) return Page();

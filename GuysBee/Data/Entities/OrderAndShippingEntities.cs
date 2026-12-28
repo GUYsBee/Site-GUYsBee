@@ -31,6 +31,10 @@ public class Order
     public string? TrackingNumber { get; set; }
     public string? PayPalOrderId { get; set; }
     public string? PayPalCaptureId { get; set; }
+    /// <summary>Cycle du programme de fidélité auquel appartient la commande.</summary>
+    public int LoyaltyCycle { get; set; }
+    /// <summary>Cette commande clôture son cycle une fois payée.</summary>
+    public bool CompletesLoyaltyCycle { get; set; }
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public DateTime? PaidUtc { get; set; }
     public List<OrderLine> Lines { get; set; } = new();
@@ -52,7 +56,7 @@ public class OrderLine
     public int WeightGrams { get; set; }
     /// <summary>Cadeau de fidélité offert avec cette commande.</summary>
     public bool IsLoyaltyGift { get; set; }
-    /// <summary>Palier de fidélité à l'origine du cadeau : sert à n'offrir un cadeau cumulé qu'une fois.</summary>
+    /// <summary>Palier de fidélité à l'origine du cadeau : sert à l'offrir une fois par cycle cumulé.</summary>
     public int? LoyaltyGiftId { get; set; }
 }
 

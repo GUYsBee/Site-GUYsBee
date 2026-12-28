@@ -26,12 +26,14 @@ public class IndexModel : PageModel
     public List<Workshop> Workshops { get; private set; } = new();
     public List<WorkshopSession> Upcoming { get; private set; } = new();
     public ExperienceBanner Banner { get; private set; } = new();
+    public List<SchoolProposal> Proposals { get; private set; } = new();
     public Dictionary<int, List<MediaAsset>> Extras { get; private set; } = new();
     public List<MediaAsset> Photos { get; private set; } = new();
 
     public async Task OnGetAsync()
     {
         Banner = await ExperienceBanners.LoadAsync(_db, ExperienceBanners.Animations);
+        Proposals = await SchoolProposals.LoadAsync(_db);
         Workshops = await _db.Workshops.AsNoTracking().Include(w => w.Media).OrderBy(w => w.SortOrder).ToListAsync();
         Extras = await _gallery.LoadAsync(GalleryOwner.Workshop);
         Photos = await AdminPhoto.LibraryAsync(_db);
@@ -55,6 +57,62 @@ public class IndexModel : PageModel
         banner.ButtonUrl = string.IsNullOrWhiteSpace(banner.ButtonUrl) ? "" : TextTools.LocalPath(banner.ButtonUrl);
         await ExperienceBanners.SaveAsync(_db, ExperienceBanners.Animations, banner);
         TempData["Message"] = SiteText.Pick("Bandeau des animations enregistré.", "Workshop banner saved.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostSaveSchoolProposalAsync([Bind(Prefix = "proposal")] SchoolProposal proposal)
+    {
+        if (string.IsNullOrWhiteSpace(proposal.Title))
+        {
+            TempData["Error"] = SiteText.Pick("Le titre de la proposition est obligatoire.", "Enter a title for this proposal.");
+            return RedirectToPage();
+        }
+        if (!string.IsNullOrWhiteSpace(proposal.ButtonUrl) && !TextTools.IsSafeUrl(proposal.ButtonUrl))
+        {
+            TempData["Error"] = SiteText.Pick("Le lien du bouton est invalide.", "The button link is not valid.");
+            return RedirectToPage();
+        }
+
+        proposal.ButtonUrl = string.IsNullOrWhiteSpace(proposal.ButtonUrl) ? "" : TextTools.LocalPath(proposal.ButtonUrl);
+        SchoolProposals.Clean(proposal);
+        var proposals = await SchoolProposals.LoadAsync(_db);
+        var index = proposals.FindIndex(p => p.Id == proposal.Id);
+        if (index < 0) return NotFound();
+        proposals[index] = proposal;
+        await SchoolProposals.SaveAsync(_db, proposals);
+        TempData["Message"] = SiteText.Pick("La proposition est enregistrée.", "The proposal is saved.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostAddSchoolProposalAsync()
+    {
+        var proposals = await SchoolProposals.LoadAsync(_db);
+        proposals.Add(SchoolProposals.CreateNew());
+        await SchoolProposals.SaveAsync(_db, proposals);
+        TempData["Message"] = SiteText.Pick("Proposition ajoutée : ouvrez sa fiche pour la compléter puis affichez-la.", "Proposal added. Open its card to complete it, then show it.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostMoveSchoolProposalAsync(Guid id, int direction)
+    {
+        var proposals = await SchoolProposals.LoadAsync(_db);
+        var index = proposals.FindIndex(p => p.Id == id);
+        var target = index + (direction < 0 ? -1 : 1);
+        if (index < 0) return NotFound();
+        if (target >= 0 && target < proposals.Count)
+            (proposals[index], proposals[target]) = (proposals[target], proposals[index]);
+        await SchoolProposals.SaveAsync(_db, proposals);
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostDeleteSchoolProposalAsync(Guid id)
+    {
+        var proposals = await SchoolProposals.LoadAsync(_db);
+        var proposal = proposals.FirstOrDefault(p => p.Id == id);
+        if (proposal is null) return NotFound();
+        proposals.Remove(proposal);
+        await SchoolProposals.SaveAsync(_db, proposals);
+        TempData["Message"] = SiteText.Pick($"« {proposal.Title} » supprimée.", $"‘{SiteText.Pick(proposal.Title, proposal.TitleEn)}’ deleted.");
         return RedirectToPage();
     }
 
