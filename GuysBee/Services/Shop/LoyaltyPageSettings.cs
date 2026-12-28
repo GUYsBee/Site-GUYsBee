@@ -21,8 +21,6 @@ public sealed class LoyaltyPageSettings
     [StringLength(80)] public string ProductsButton { get; set; } = "Découvrir les produits";
     [StringLength(80)] public string ProductsButtonEn { get; set; } = "Browse the products";
     [StringLength(200)] public string ProductsUrl { get; set; } = "/Produits";
-    [StringLength(80)] public string AccountButton { get; set; } = "Voir mon avancement";
-    [StringLength(80)] public string AccountButtonEn { get; set; } = "View my progress";
     [StringLength(80)] public string SignInButton { get; set; } = "Me connecter";
     [StringLength(80)] public string SignInButtonEn { get; set; } = "Sign in";
     [StringLength(120)] public string ProgressTitle { get; set; } = "Votre progression";

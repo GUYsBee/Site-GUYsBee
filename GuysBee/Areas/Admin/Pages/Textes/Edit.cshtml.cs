@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using GuysBee.Data;
+using GuysBee.Data.Entities;
 using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -7,22 +8,27 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GuysBee.Areas.Admin.Pages.Textes;
 
+[RequestSizeLimit(GalleryService.MaxRequestBytes)]
 public class EditModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly IHtmlCleaner _cleaner;
+    private readonly GalleryService _gallery;
 
-    public EditModel(AppDbContext db, IHtmlCleaner cleaner)
+    public EditModel(AppDbContext db, IHtmlCleaner cleaner, GalleryService gallery)
     {
         _db = db;
         _cleaner = cleaner;
+        _gallery = gallery;
     }
 
     [BindProperty] public InputModel Input { get; set; } = new();
+    [BindProperty] public GalleryInput Gallery { get; set; } = new();
     public string Slug { get; private set; } = "";
     public string PublicUrl => SiteLinks.PublicUrl(Slug);
-    public string? HeroBaseName { get; private set; }
-    public bool HasHero => HeroBaseName is not null;
+    public int? HeroMediaId { get; private set; }
+    public List<MediaAsset> Photos { get; private set; } = new();
+    public List<MediaAsset> Extras { get; private set; } = new();
 
     public class InputModel
     {
@@ -58,7 +64,8 @@ public class EditModel : PageModel
         if (p is null) return NotFound();
         if (p.Slug == "prestations") return RedirectToPage("/Prestations/Index");
         Slug = p.Slug;
-        HeroBaseName = p.HeroMedia?.BaseName;
+        HeroMediaId = p.HeroMediaId;
+        await LoadPhotosAsync(p.Id);
         Input = new InputModel
         {
             Id = p.Id,
@@ -94,42 +101,51 @@ public class EditModel : PageModel
         }
     }
 
-    public async Task<IActionResult> OnPostAsync(IFormFile? heroPhoto, bool removeHero, [FromServices] MediaService media)
+    public async Task<IActionResult> OnPostAsync(IFormFile? photo, int? mediaId, [FromServices] MediaService media)
     {
         var p = await _db.ContentPages.Include(x => x.HeroMedia).FirstOrDefaultAsync(x => x.Id == Input.Id);
         if (p is null) return NotFound();
         if (p.Slug == "prestations") return RedirectToPage("/Prestations/Index");
         Slug = p.Slug;
-        HeroBaseName = p.HeroMedia?.BaseName;
-        if (!ModelState.IsValid) return Page();
-
-        if (removeHero) p.HeroMediaId = null;
-        if (heroPhoto is { Length: > 0 })
+        if (!ModelState.IsValid)
         {
-            try
-            {
-                var baseName = await media.SavePhotoAsync(heroPhoto);
-                var asset = baseName is null ? null : await _db.MediaAssets.FirstOrDefaultAsync(m => m.BaseName == baseName);
-                if (asset is not null) p.HeroMediaId = asset.Id;
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError(string.Empty, ex.Message);
-                return Page();
-            }
+            HeroMediaId = mediaId;
+            await LoadPhotosAsync(p.Id);
+            return Page();
         }
 
+        var (newMediaId, photoError) = await AdminPhoto.ResolveAsync(_db, media, photo, mediaId);
+        if (photoError is not null)
+        {
+            ModelState.AddModelError(string.Empty, photoError);
+            HeroMediaId = mediaId;
+            await LoadPhotosAsync(p.Id);
+            return Page();
+        }
+
+        var previousMain = p.HeroMediaId;
         p.Title = Input.Title.Trim();
         p.TitleEn = string.IsNullOrWhiteSpace(Input.TitleEn) ? null : Input.TitleEn.Trim();
         p.MetaDescription = Input.MetaDescription?.Trim();
         p.MetaDescriptionEn = string.IsNullOrWhiteSpace(Input.MetaDescriptionEn) ? null : Input.MetaDescriptionEn.Trim();
         p.BodyHtml = _cleaner.Clean(Input.BodyHtml);
         p.BodyHtmlEn = string.IsNullOrWhiteSpace(Input.BodyHtmlEn) ? null : _cleaner.Clean(Input.BodyHtmlEn);
+        p.HeroMediaId = newMediaId;
         p.IsPublished = Input.IsPublished;
         p.UpdatedUtc = DateTime.UtcNow;
         await _db.SaveChangesAsync();
+        var photos = await _gallery.SaveAsync(GalleryOwner.ContentPage, p.Id, Gallery, previousMain, p.HeroMediaId);
+        p.HeroMediaId = photos.MainMediaId;
+        await _db.SaveChangesAsync();
 
         TempData["Message"] = SiteText.Pick("Page enregistrée.", "Page saved.");
+        if (photos.Errors.Count > 0) TempData["Error"] = string.Join(" ", photos.Errors);
         return RedirectToPage("Index");
+    }
+
+    private async Task LoadPhotosAsync(int pageId)
+    {
+        Photos = await AdminPhoto.LibraryAsync(_db);
+        Extras = await _gallery.LoadAsync(GalleryOwner.ContentPage, pageId);
     }
 }

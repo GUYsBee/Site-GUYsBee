@@ -7,9 +7,9 @@
     ViewData["Title"] = string.IsNullOrWhiteSpace(metaTitle) ? title : metaTitle;
     ViewData["Description"] = GuysBee.Services.SiteText.Pick(Model.PageData.MetaDescription, Model.PageData.MetaDescriptionEn);
     var hero = Model.PageData.HeroMedia;
-    if (hero is not null)
+    if (Model.Photos.Count > 0)
     {
-        ViewData["OgImage"] = GuysBee.Services.MediaUrls.Src(hero, 1200);
+        ViewData["OgImage"] = GuysBee.Services.MediaUrls.Src(Model.Photos[0].BaseName, 1200);
     }
 }
 <article class="gb-prose gb-content-page">
@@ -18,12 +18,11 @@
         <partial name="_DraftNotice" />
     }
     <h1>@title</h1>
-    @if (hero is not null)
+    @if (Model.Photos.Count > 0)
     {
-        var caption = GuysBee.Services.SiteText.Pick(hero.Caption, hero.CaptionEn);
+        var caption = hero is null ? "" : GuysBee.Services.SiteText.Pick(hero.Caption, hero.CaptionEn);
         <figure class="gb-content-photo">
-            <partial name="_Picture" model="hero"
-                     view-data='@new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["PictureClass"] = "gb-content-photo-image", ["PictureSizes"] = "(min-width: 800px) 24rem, calc(100vw - 2rem)" }' />
+            <partial name="_Photos" model="@(new GuysBee.Services.PhotoSet(Model.Photos, "(min-width: 800px) 24rem, calc(100vw - 2rem)", "gb-content-photo-image", "gb-content-photo-gallery", SrcWidth: 800, Lazy: false))" />
             @if (!string.IsNullOrWhiteSpace(caption))
             {
                 <figcaption>@caption</figcaption>

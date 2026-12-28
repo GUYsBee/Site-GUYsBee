@@ -120,7 +120,7 @@ public class MediaAsset
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }
 
-public enum GalleryOwner { Product = 1, Prestation = 2, Workshop = 3, SponsorshipPlan = 4, Post = 5, SalePoint = 6, MarketEvent = 7 }
+public enum GalleryOwner { Product = 1, Prestation = 2, Workshop = 3, SponsorshipPlan = 4, Post = 5, SalePoint = 6, MarketEvent = 7, ContentPage = 8 }
 
 /// <summary>Photo supplémentaire d'un produit, d'une prestation, etc. La photo principale reste sur la fiche elle-même.</summary>
 public class GalleryPhoto

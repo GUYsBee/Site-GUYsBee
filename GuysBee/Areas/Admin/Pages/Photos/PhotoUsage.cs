@@ -78,7 +78,8 @@ public static partial class PhotoUsage
         foreach (var page in pages)
         {
             var label = SiteText.Pick($"Page « {page.Title} »", $"Page ‘{SiteText.Pick(page.Title, page.TitleEn)}’");
-            if (page.Key == "prestations") Add(page.HeroMediaId, label);
+            Add(page.HeroMediaId, label);
+            AddExtras(GalleryOwner.ContentPage, page.Id, label);
             AddHtml(label, page.BodyHtml, page.BodyHtmlEn);
         }
 

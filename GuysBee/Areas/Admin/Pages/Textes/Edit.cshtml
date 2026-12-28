@@ -8,12 +8,12 @@
 <header class="gb-admin-section-head">
     <a class="gb-admin-back" asp-page="Index">&larr; @Pick("Textes du site", "Website text")</a>
     <h1 class="h3 mb-3">@ViewData["Title"] : @Pick(Model.Input.Title, Model.Input.TitleEn)</h1>
-    <p class="gb-admin-help">@Pick("Modifiez chaque version séparément. La photo et la publication sont communes aux deux langues.", "Edit each version separately. Both languages share the same photo and publication setting.")</p>
-    <p class="gb-admin-help">@Pick("Posez le curseur à l’endroit voulu puis utilisez « Bloc photos ». Cliquez ensuite dans le bloc pour le monter, le descendre, le compléter ou le retirer.", "Put the cursor where you want the photos and use ‘Photo block’. Click inside the block to move, add to or remove it.")</p>
+    <p class="gb-admin-help">@Pick("Modifiez chaque version séparément. Les photos d’en-tête et la publication sont communes aux deux langues.", "Edit each version separately. Both languages share the same header photos and publication setting.")</p>
+    <p class="gb-admin-help">@Pick("Posez le curseur à l’endroit voulu puis utilisez « Ajouter plusieurs photos ». Cliquez ensuite sur une photo pour choisir sa taille ou la redimensionner, puis déplacez ou retirez le bloc.", "Put the cursor where you want the photos and use ‘Add several photos’. Then select a photo to choose its size or resize it, and move or remove the block.")</p>
     <nav class="gb-admin-jump" aria-label="@Pick("Sections de la page", "Page sections")">
         <a href="#edit-french" lang="fr">Français</a>
         <a href="#edit-english" lang="en">English</a>
-        <a href="#edit-publication">@Pick("Photo et publication", "Photo and publication")</a>
+        <a href="#edit-publication">@Pick("Photos et publication", "Photos and publication")</a>
     </nav>
 </header>
 
@@ -36,6 +36,9 @@
         </div>
         <div class="mb-3">
             <label asp-for="Input.BodyHtml" class="form-label">@Pick("Contenu (français)", "Content (French)")</label>
+            <button type="button" class="btn btn-outline-dark btn-sm mb-2" data-gb-photo-block-editor="@Html.IdFor(m => m.Input.BodyHtml)">
+                @Pick("+ Ajouter plusieurs photos", "+ Add several photos")
+            </button>
             <textarea asp-for="Input.BodyHtml" class="form-control gb-richtext" lang="fr" rows="14" data-upload-url="@Url.Page("Edit", "Image")"></textarea>
         </div>
     </section>
@@ -57,24 +60,18 @@
         </div>
         <div class="mb-3">
             <label asp-for="Input.BodyHtmlEn" class="form-label">@Pick("Contenu (anglais)", "Content (English)")</label>
+            <button type="button" class="btn btn-outline-dark btn-sm mb-2" data-gb-photo-block-editor="@Html.IdFor(m => m.Input.BodyHtmlEn)">
+                @Pick("+ Ajouter plusieurs photos", "+ Add several photos")
+            </button>
             <textarea asp-for="Input.BodyHtmlEn" class="form-control gb-richtext" lang="en" rows="14" data-upload-url="@Url.Page("Edit", "Image")"></textarea>
         </div>
     </section>
 
     <section class="gb-admin-card" aria-labelledby="edit-publication">
-        <h2 id="edit-publication" tabindex="-1">@Pick("Photo et publication", "Photo and publication")</h2>
-        <div class="mb-3">
-            <label class="form-label" for="heroPhoto">@Pick("Photo d’en-tête", "Header photo")</label>
-            @if (Model.HasHero)
-            {
-                <div class="mb-2"><img class="img-fluid" src="@MediaUrls.Src(Model.HeroBaseName!, 480)" alt="@Pick("Photo actuelle", "Current photo")" width="240" /></div>
-                <div class="form-check mb-2">
-                    <input type="checkbox" class="form-check-input" id="removeHero" name="removeHero" value="true" />
-                    <label class="form-check-label" for="removeHero">@Pick("Retirer la photo actuelle", "Remove current photo")</label>
-                </div>
-            }
-            <input type="file" class="form-control" id="heroPhoto" name="heroPhoto" accept=".jpg,.jpeg,.png,.webp" />
-        </div>
+        <h2 id="edit-publication" tabindex="-1">@Pick("Photos d’en-tête et publication", "Header photos and publication")</h2>
+        <p class="gb-admin-help">@Pick("Choisissez la photo principale, puis ajoutez plusieurs autres photos en une fois. Vous pouvez ensuite changer leur ordre ou en retirer.", "Choose the main photo, then add several more photos at once. You can then reorder or remove them.")</p>
+        <partial name="_PhotoChoice" model="@(new PhotoChoice("gb-content-page-photo", Model.HeroMediaId, Model.Photos))" />
+        <partial name="_GalleryFields" model="@(new GalleryEditor("gb-content-page-gallery", Model.Extras, Model.Photos, Model.Gallery))" />
         <div class="form-check mb-3">
             <input asp-for="Input.IsPublished" class="form-check-input" />
             <label asp-for="Input.IsPublished" class="form-check-label">@Pick("Page publiée", "Page published")</label>

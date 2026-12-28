@@ -23,8 +23,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var fonts = window.gbEditorFonts || {};
     function fontFor(el) { return (el.dataset.font === 'brand' ? fonts.brand : null) || fonts.text || 'sans-serif'; }
     var IMG_CSS = 'img { max-width: 100%; height: auto; display: block; margin: 1rem 0; border-radius: 8px; }'
-        + '.gb-content-photo-block { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; clear: both; margin: 1.25rem 0; padding: 8px; border: 2px dashed #c98a00; border-radius: 12px; background: #fff8e8; }'
-        + '.gb-content-photo-block img { width: 100%; margin: 0; aspect-ratio: 4 / 3; object-fit: cover; }';
+        + '.gb-content-photo-block { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; clear: both; margin: 1.25rem 0; padding: 8px; border: 2px dashed #c98a00; border-radius: 12px; background: #fff8e8; }'
+        + '.gb-content-photo-block img { flex: 0 1 auto; max-width: 100%; height: auto; margin: 0; }'
+        + '.gb-content-photo-block img.gb-content-photo-wide { flex-basis: 100%; width: 100%; }';
 
     function escapeHtml(value) {
         return value.replace(/[&<>"']/g, function (character) {
@@ -53,6 +54,29 @@ document.addEventListener('DOMContentLoaded', function () {
         var node = editor.selection.getNode();
         var block = node && node.closest ? node.closest('[data-gb-photo-block]') : null;
         return block && editor.getBody().contains(block) ? block : null;
+    }
+
+    function selectedPhoto(editor) {
+        var node = editor.selection.getNode();
+        var image = node && node.nodeName === 'IMG' ? node : node && node.querySelector ? node.querySelector('img') : null;
+        var block = selectedPhotoBlock(editor);
+        return image && block && block.contains(image) ? image : null;
+    }
+
+    function setPhotoWidth(editor, width) {
+        var image = selectedPhoto(editor);
+        if (!image) { return; }
+        editor.undoManager.transact(function () {
+            image.style.removeProperty('width');
+            image.style.removeProperty('height');
+            if (!image.getAttribute('style')) image.removeAttribute('style');
+            image.removeAttribute('height');
+            image.classList.toggle('gb-content-photo-wide', width === 'wide');
+            if (width === 'wide') image.removeAttribute('width');
+            else image.setAttribute('width', String(width));
+            editor.selection.select(image);
+            editor.nodeChanged();
+        });
     }
 
     function movePhotoBlock(editor, direction) {
@@ -134,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             return '<img src="' + escapeHtml(photo.location)
                                 + '" srcset="' + escapeHtml(photo.srcset || '')
                                 + '" sizes="(min-width: 800px) 48rem, calc(100vw - 2rem)" alt="'
-                                + escapeHtml(photo.alt || '') + '" loading="lazy" decoding="async">';
+                                + escapeHtml(photo.alt || '') + '" width="320" loading="lazy" decoding="async">';
                         }).join('');
                         editor.undoManager.transact(function () {
                             if (targetBlock && editor.getBody().contains(targetBlock)) {
@@ -158,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function addPhotoBlockControls(editor) {
         editor.ui.registry.addButton('gbphotoblock', {
             icon: 'image',
-            text: english ? 'Photo block' : 'Bloc photos',
+            text: english ? 'Several photos' : 'Plusieurs photos',
             onAction: function () { addPhotoBlock(editor); }
         });
         editor.ui.registry.addButton('gbphotoblockup', {
@@ -198,10 +222,48 @@ document.addEventListener('DOMContentLoaded', function () {
                 return function () { editor.off('NodeChange', update); };
             }
         });
+        editor.ui.registry.addMenuButton('gbphotosize', {
+            text: english ? 'Photo size' : 'Taille photo',
+            fetch: function (callback) {
+                function item(text, width) {
+                    return {
+                        type: 'menuitem',
+                        text: text,
+                        onAction: function () { setPhotoWidth(editor, width); }
+                    };
+                }
+                callback([
+                    item(english ? 'Small' : 'Petite', 220),
+                    item(english ? 'Medium' : 'Moyenne', 320),
+                    item(english ? 'Large' : 'Grande', 520),
+                    item(english ? 'Full width' : 'Pleine largeur', 'wide')
+                ]);
+            },
+            onSetup: function (button) {
+                var update = function () { button.setEnabled(!!selectedPhoto(editor)); };
+                editor.on('NodeChange', update);
+                update();
+                return function () { editor.off('NodeChange', update); };
+            }
+        });
     }
 
     function setupEditor(editor) {
         addPhotoBlockControls(editor);
+        editor.on('ObjectResized', function (event) {
+            var image = event.target;
+            if (!image || image.nodeName !== 'IMG' || !image.closest('[data-gb-photo-block]')) return;
+            editor.undoManager.transact(function () {
+                image.classList.remove('gb-content-photo-wide');
+                image.style.removeProperty('width');
+                image.style.removeProperty('height');
+                if (!image.getAttribute('style')) image.removeAttribute('style');
+                image.setAttribute('width', String(Math.max(1, Math.round(event.width))));
+                image.removeAttribute('height');
+                editor.selection.select(image);
+                editor.nodeChanged();
+            });
+        });
         editor.on('init', function () {
             var el = editor.getElement();
             var css = (fonts.css || '') + IMG_CSS + (fonts.title ? ' h1, h2, h3 { font-family: ' + fonts.title + '; }' : '');
@@ -220,6 +282,23 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function initPhotoBlockButtons(root) {
+        root.querySelectorAll('[data-gb-photo-block-editor]').forEach(function (button) {
+            if (button.hasAttribute('data-gb-photo-block-ready')) { return; }
+            button.setAttribute('data-gb-photo-block-ready', '');
+            button.addEventListener('click', function () {
+                var id = button.getAttribute('data-gb-photo-block-editor');
+                var editor = id ? tinymce.get(id) : null;
+                if (editor) {
+                    addPhotoBlock(editor);
+                } else {
+                    var area = id ? document.getElementById(id) : null;
+                    if (area) area.focus();
+                }
+            });
+        });
+    }
+
     var full = {
         license_key: 'gpl',
         height: 420,
@@ -230,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
         promotion: false,
         elementpath: false,
         plugins: 'lists link image table charmap wordcount',
-        toolbar: 'undo redo | ' + (canUpload ? 'gbphotoblock | ' : '') + 'blocks fontsize | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link '
+        toolbar: 'undo redo | ' + (canUpload ? 'gbphotoblock gbphotosize | ' : '') + 'blocks fontsize | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link '
             + (canUpload ? 'image gbphotoblockup gbphotoblockdown gbphotoblockremove ' : '')
             + 'table charmap | removeformat',
         font_size_formats: '12px 14px 16px 18px 20px 24px 28px 32px 40px 48px',
@@ -242,6 +321,8 @@ document.addEventListener('DOMContentLoaded', function () {
         paste_data_images: false,
         image_title: true,
         image_dimensions: false,
+        object_resizing: 'img',
+        resize_img_proportional: true,
         images_file_types: 'jpg,jpeg,png,webp',
         automatic_uploads: true,
         images_upload_handler: function (blobInfo) {
@@ -299,6 +380,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     initEditors(document, false);
+    initPhotoBlockButtons(document);
     // Dans une fenêtre, l'éditeur n'est créé qu'à son ouverture (dimensions correctes, page plus rapide).
     document.addEventListener('shown.bs.modal', function (e) { initEditors(e.target, true); });
     // Après un enregistrement sans rechargement, les zones de texte sont neuves : on recrée leurs éditeurs.
@@ -307,5 +389,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!editor.getElement().isConnected) { editor.remove(); }
         });
         initEditors(document, false);
+        initPhotoBlockButtons(document);
     });
 });

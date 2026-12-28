@@ -11,9 +11,11 @@ namespace GuysBee.Pages;
 public class ContenuModel : PageModel
 {
     private readonly AppDbContext _db;
-    public ContenuModel(AppDbContext db) => _db = db;
+    private readonly GalleryService _gallery;
+    public ContenuModel(AppDbContext db, GalleryService gallery) { _db = db; _gallery = gallery; }
 
     public ContentPage PageData { get; private set; } = null!;
+    public List<PhotoItem> Photos { get; private set; } = new();
     public List<TeamMember> Team { get; private set; } = new();
     public List<FarmValue> FarmValues { get; private set; } = new();
 
@@ -28,6 +30,7 @@ public class ContenuModel : PageModel
             .FirstOrDefaultAsync(p => p.Slug == slug);
         if (page is null || (!page.IsPublished && !DraftPreview.Requested(HttpContext))) return NotFound();
         PageData = page;
+        Photos = GalleryService.Compose(page.HeroMedia, await _gallery.LoadAsync(GalleryOwner.ContentPage, page.Id));
         if (page.Key == "histoire")
         {
             FarmValues = await _db.FarmValues.AsNoTracking()

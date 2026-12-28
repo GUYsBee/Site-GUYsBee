@@ -19,14 +19,8 @@
                 {
                     <a class="gb-btn" href="@Model.PageSettings.ProductsUrl">@SiteText.Pick(Model.PageSettings.ProductsButton, Model.PageSettings.ProductsButtonEn)</a>
                 }
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.AccountButton, Model.PageSettings.AccountButtonEn)))
-                    {
-                        <a class="gb-btn gb-btn-secondary" href="/Compte">@SiteText.Pick(Model.PageSettings.AccountButton, Model.PageSettings.AccountButtonEn)</a>
-                    }
-                }
-                else if (!string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.SignInButton, Model.PageSettings.SignInButtonEn)))
+                @if (User.Identity?.IsAuthenticated != true
+                    && !string.IsNullOrWhiteSpace(SiteText.Pick(Model.PageSettings.SignInButton, Model.PageSettings.SignInButtonEn)))
                 {
                     <a class="gb-btn gb-btn-secondary" href="/Compte/Connexion">@SiteText.Pick(Model.PageSettings.SignInButton, Model.PageSettings.SignInButtonEn)</a>
                 }
