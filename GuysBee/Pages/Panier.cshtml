@@ -7,6 +7,7 @@
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/loyalty-bee.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/loyalty-path.css" asp-append-version="true" />
 }
 <section class="gb-section">
     <div class="gb-container gb-prose gb-shop-page gb-cart-page">
@@ -32,6 +33,7 @@
         }
         else
         {
+            <partial name="_LoyaltyPath" model="Model.Loyalty.Total" />
             <div class="gb-cart">
                 <ul class="gb-cart-list">
                     @foreach (var i in Model.Items)
@@ -102,13 +104,17 @@
                     <p class="gb-summary-note">@(Model.HasPhysicalItems
                         ? SiteText.Pick("Les frais de livraison sont calculés à l'étape suivante.", "Delivery costs are calculated at the next step.")
                         : SiteText.Pick("Aucun frais de livraison pour ce panier.", "No delivery costs for this basket."))</p>
-                    <div class="gb-loyalty" data-cart-loyalty aria-live="polite" hidden="@(Model.Loyalty.GiftText is null && Model.Loyalty.NextText is null)">
-                        <partial name="_LoyaltyBee" model="Model.Loyalty" />
-                        <div class="gb-loyalty-gift" data-loyalty-gift hidden="@(Model.Loyalty.GiftText is null)">
-                            <img class="gb-loyalty-photo" data-loyalty-photo src="@Model.GiftPhoto" alt="" width="64" height="64" hidden="@(Model.GiftPhoto is null)" />
-                            <p data-loyalty-gift-text>@Model.Loyalty.GiftText</p>
+                    @{
+                        var order = Model.Loyalty.Order;
+                        var photo = GuysBee.Pages.PanierModel.GiftPhoto(order);
+                    }
+                    <div class="gb-loyalty" data-cart-loyalty="@order.Key" aria-live="polite" hidden="@(order.GiftText is null && order.NextText is null)">
+                        <partial name="_LoyaltyBee" model="order" />
+                        <div class="gb-loyalty-gift" data-loyalty-gift hidden="@(order.GiftText is null)">
+                            <img class="gb-loyalty-photo" data-loyalty-photo src="@photo" alt="" width="64" height="64" hidden="@(photo is null)" />
+                            <p data-loyalty-gift-text>@order.GiftText</p>
                         </div>
-                        <p class="gb-loyalty-next" data-loyalty-next hidden="@(Model.Loyalty.NextText is null)">@Model.Loyalty.NextText</p>
+                        <p class="gb-loyalty-next" data-loyalty-next hidden="@(order.NextText is null)">@order.NextText</p>
                     </div>
                     <a class="gb-btn" href="/Commande">@SiteText.Pick("Passer la commande", "Continue to checkout")</a>
                     <a class="gb-cart-continue" href="/Produits">@SiteText.Pick("Continuer mes achats", "Continue shopping")</a>

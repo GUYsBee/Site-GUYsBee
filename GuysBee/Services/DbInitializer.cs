@@ -103,6 +103,10 @@ public static class DbInitializer
             await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS LoyaltyGifts (Id INTEGER NOT NULL CONSTRAINT PK_LoyaltyGifts PRIMARY KEY AUTOINCREMENT, MinAmount TEXT NOT NULL, MinPreviousOrders INTEGER NOT NULL, ProductVariantId INTEGER NULL, Name TEXT NOT NULL, NameEn TEXT NULL, MediaId INTEGER NULL, IsActive INTEGER NOT NULL, CONSTRAINT FK_LoyaltyGifts_ProductVariants_ProductVariantId FOREIGN KEY (ProductVariantId) REFERENCES ProductVariants (Id) ON DELETE SET NULL, CONSTRAINT FK_LoyaltyGifts_MediaAssets_MediaId FOREIGN KEY (MediaId) REFERENCES MediaAssets (Id) ON DELETE SET NULL)");
             await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_LoyaltyGifts_ProductVariantId ON LoyaltyGifts (ProductVariantId)");
             await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_LoyaltyGifts_MediaId ON LoyaltyGifts (MediaId)");
+            await AddColumnIfMissingAsync(db, "LoyaltyGifts", "Scope", "INTEGER NOT NULL DEFAULT 0");
+            if (await AddColumnIfMissingAsync(db, "OrderLines", "IsLoyaltyGift", "INTEGER NOT NULL DEFAULT 0"))
+                await db.Database.ExecuteSqlRawAsync("UPDATE OrderLines SET IsLoyaltyGift = 1 WHERE CAST(UnitPrice AS REAL) = 0 AND (Label LIKE 'Cadeau fidélité : %' OR Label LIKE 'Loyalty gift: %')");
+            await AddColumnIfMissingAsync(db, "OrderLines", "LoyaltyGiftId", "INTEGER NULL");
         }
 
         await DbSeeder.SeedAsync(db);
@@ -122,6 +126,9 @@ public static class DbInitializer
         await RunOnceAsync(db, "content.teamBlock", AddTeamBlockAsync);
         await RunOnceAsync(db, "content.promotionsMenu", AddPromotionsMenuAsync);
         await RunOnceAsync(db, "content.marketing", MarketingSeeder.SeedAsync);
+        // Les cadeaux créés avant les deux types retrouvent leur sens d'origine : un montant de commande.
+        await RunOnceAsync(db, "loyalty.giftsToSingleOrder",
+            d => d.LoyaltyGifts.ExecuteUpdateAsync(s => s.SetProperty(g => g.Scope, LoyaltyScope.SingleOrder)));
         await MigrateFooterNavigationAsync(db);
         await SeedAdminAsync(services, logger);
     }

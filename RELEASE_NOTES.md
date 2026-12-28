@@ -7,16 +7,21 @@
 ## Programme de fidélité
 
 ### Boutique
-- Les clients connectés reçoivent un cadeau selon le montant des produits de leur panier (hors livraison, animations et parrainages) : un seul cadeau, celui du palier le plus élevé atteint.
-- Le panier annonce le cadeau obtenu et le montant manquant pour le palier suivant ; la commande l'ajoute à 0 €.
-- Rucher de fidélité : la mascotte GUYsBee se colore à mesure que le panier approche du prochain palier. À chaque seuil atteint dans le panier, elle apparaît entière dans un éclat doré, puis reprend sa progression vers le seuil suivant. Chaque ruche en bois complétée garde son abeille. Le rucher est visible dans le panier, à la commande et dans l'essai de l'administration. Animations coupées si le visiteur a demandé moins de mouvement.
+- Les clients connectés reçoivent des cadeaux de deux types : sur une commande (montant du panier en cours) et sur l'ensemble des commandes (achats déjà payés et panier). Hors livraison, animations, parrainages, commandes annulées ou remboursées.
+- Sur une commande, le client reçoit le cadeau de chaque palier atteint. Sur les achats cumulés, chaque cadeau est offert une seule fois ; une commande en attente le réserve, une commande annulée ou remboursée le libère.
+- Le panier annonce les cadeaux obtenus, le total des achats et le montant manquant pour le palier suivant ; la commande les ajoute à 0 €.
+- Rucher de fidélité (paliers d'une commande) : la mascotte GUYsBee se colore à mesure que le panier approche du prochain palier. À chaque seuil franchi en modifiant le panier, elle apparaît entière dans un éclat doré, puis reprend sa progression vers le seuil suivant. Chaque ruche en bois complétée garde son abeille. Animations coupées si le visiteur a demandé moins de mouvement.
+- Chemin de fidélité (paliers cumulés) : carte assortie au panier, une ruche par palier (la même que sur une commande) avec cadenas puis abeille installée et coche ; au bout, l'abeille reçoit une couronne et devient reine. Affiché dans le panier, à la commande, dans « Mon compte » (achats payés) et dans l'essai de l'administration ; vertical sur téléphone.
+- Panier plus réactif : les quantités sont envoyées plus vite et les animations les plus lourdes du rucher sont retirées.
 
 ### Administration
-- Plus d'outils > Programme de fidélité : activation, paliers (montant, nombre de commandes déjà payées), produit de la boutique (le stock diminue) ou cadeau personnalisé avec photo, essai sur un panier test.
+- Plus d'outils > Programme de fidélité : activation, deux listes de paliers (sur une commande, sur l'ensemble des commandes) avec bascule d'un cadeau ou de toute une liste dans les deux sens, nombre de commandes déjà payées, produit de la boutique (le stock diminue) ou cadeau personnalisé avec photo, essai avec des achats passés et un panier test.
+- Commandes : les cadeaux de la commande sont mis en évidence (à joindre, parti, ou rien à envoyer) ; un volet séparé liste les cadeaux des autres commandes payées du client et son total d'achats.
 - Nécessite les comptes clients (Boutique en ligne).
 
 ### Technique
-- Table `LoyaltyGifts` créée au démarrage, réglage `loyalty.enabled`. Le poids du cadeau compte pour le colis mais pas pour le tarif de livraison.
+- Table `LoyaltyGifts` créée au démarrage, réglage `loyalty.enabled`. Le poids des cadeaux compte pour le colis mais pas pour le tarif de livraison.
+- Colonnes `LoyaltyGifts.Scope`, `OrderLines.IsLoyaltyGift` et `OrderLines.LoyaltyGiftId` ajoutées au démarrage ; les cadeaux existants sont basculés une seule fois sur une commande et les cadeaux déjà enregistrés sur les commandes sont marqués automatiquement.
 
 ## Retouches et nouveautés (carte unique, prestations, galerie)
 

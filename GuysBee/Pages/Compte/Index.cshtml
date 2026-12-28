@@ -3,12 +3,19 @@
 @{
     ViewData["Title"] = "Mon compte";
 }
+@section Styles {
+    <link rel="stylesheet" href="~/css/loyalty-path.css" asp-append-version="true" />
+}
 <section class="gb-section">
     <div class="gb-container gb-prose">
         <h1>Mon compte</h1>
         @if (TempData["CartMessage"] is string msg)
         {
             <p class="gb-shop-notice" role="status">@msg</p>
+        }
+        @if (Model.Journey is { } journey)
+        {
+            <partial name="_LoyaltyPath" model="journey" />
         }
         @if (Model.HistoryEnabled)
         {

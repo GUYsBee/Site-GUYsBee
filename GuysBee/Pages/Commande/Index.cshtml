@@ -6,10 +6,15 @@
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/loyalty-bee.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/loyalty-path.css" asp-append-version="true" />
 }
 <section class="gb-section">
     <div class="gb-container gb-prose gb-shop-page">
         <h1>Valider ma commande</h1>
+        @if (Model.Loyalty.Total.Bee is not null)
+        {
+            <partial name="_LoyaltyPath" model="Model.Loyalty.Total" />
+        }
         <div class="gb-checkout">
         <aside class="gb-summary" aria-label="Récapitulatif">
             <h2>Récapitulatif</h2>
@@ -18,18 +23,21 @@
                 {
                     <li><span>@i.Quantity × @i.Label</span><span>@i.LineTotal.ToString("0.00") €</span></li>
                 }
-                @if (Model.Loyalty.Gift is { } gift)
+                @foreach (var track in Model.Loyalty.Tracks)
                 {
-                    <li><span>Cadeau fidélité : @gift.Name</span><span>Offert</span></li>
+                    foreach (var gift in track.Gifts)
+                    {
+                        <li><span>@(track.Key == "order" ? "Cadeau sur la commande" : "Cadeau achats cumulés") : @gift.Name</span><span>Offert</span></li>
+                    }
                 }
             </ul>
             <p class="gb-summary-total"><span>Articles</span><strong>@Model.ItemsTotal.ToString("0.00") €</strong></p>
             <p class="gb-summary-note">@(Model.HasPhysicalItems ? "Frais de livraison ajoutés selon le mode choisi." : "Aucun frais de livraison.")</p>
-            @if (Model.Loyalty.Bee is not null)
+            @if (Model.Loyalty.Order is { Bee: not null } order)
             {
                 <div class="gb-loyalty">
-                    <partial name="_LoyaltyBee" model="Model.Loyalty" />
-                    @if (Model.Loyalty.NextText is { } nextGift)
+                    <partial name="_LoyaltyBee" model="order" />
+                    @if (order.NextText is { } nextGift)
                     {
                         <p class="gb-loyalty-next">@nextGift <a href="/Panier">Modifier mon panier</a></p>
                     }

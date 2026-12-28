@@ -1,5 +1,7 @@
 @page
 @using GuysBee.Areas.Admin.Pages.Fidelite
+@using GuysBee.Data.Entities
+@using GuysBee.Services
 @using GuysBee.Services.Shop
 @model GuysBee.Areas.Admin.Pages.Fidelite.IndexModel
 @{
@@ -10,11 +12,13 @@
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/loyalty-bee.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/loyalty-path.css" asp-append-version="true" />
 }
 <header class="gb-admin-head gb-admin-section-head">
     <h1>@ViewData["Title"]</h1>
-    <p class="gb-admin-help">@Pick("Offrez un cadeau aux clients connectés selon le montant de leur panier. Un seul cadeau par commande : celui du palier le plus élevé atteint. La livraison, les animations et les parrainages ne comptent pas.", "Give signed-in customers a free gift based on their basket amount. One gift per order: the highest tier reached. Delivery, workshops and sponsorships don’t count.")</p>
-    <p class="gb-admin-help">@Pick("Dans son panier, une abeille rejoint une ruche à chaque palier atteint.", "In the basket, a bee joins a hive at each tier reached.")</p>
+    <p class="gb-admin-help">@Pick("Offrez un cadeau aux clients connectés, sur une commande ou sur l’ensemble de leurs commandes. La livraison, les animations et les parrainages ne comptent pas.", "Give signed-in customers a free gift, for one order or for all their orders. Delivery, workshops and sponsorships don’t count.")</p>
+    <p class="gb-admin-help">@Pick("Sur une commande, le client reçoit le cadeau de chaque palier atteint. Sur les achats cumulés, chaque cadeau est offert une seule fois.", "On one order, the customer gets the gift of every tier reached. On total purchases, each gift is given only once.")</p>
+    <p class="gb-admin-help">@Pick("Côté client, une abeille rejoint une ruche à chaque palier atteint ; sur les paliers cumulés, elle avance de ruche en ruche.", "Customers see a bee join a hive at each tier reached; on total tiers, it moves from hive to hive.")</p>
     @if (!Model.AccountsEnabled)
     {
         <p class="gb-live-banner">@Pick("Les comptes clients ou la commande en ligne sont désactivés : aucun cadeau ne sera proposé. Activez-les dans", "Customer accounts or online ordering are off: no gift will be offered. Turn them on in") <a asp-page="/Boutique/Index">@Pick("Boutique en ligne", "Online shop")</a>.</p>
@@ -29,59 +33,115 @@
     <button type="submit" class="btn btn-warning btn-sm">@Pick("Enregistrer", "Save")</button>
 </form>
 
-<div class="gb-admin-card">
-    <h2 class="h5">@Pick("Vos cadeaux", "Your gifts")</h2>
-    @if (Model.Gifts.Count == 0)
-    {
-        <p class="gb-admin-help">@Pick("Aucun cadeau pour le moment. Ajoutez le premier ci-dessous.", "No gifts yet. Add the first one below.")</p>
-    }
-    <div class="gb-ux-stack">
-        @foreach (var gift in Model.Gifts)
-        {
-            var offer = LoyaltyService.ToOffer(gift);
-            var label = offer?.Name ?? (gift.ProductVariant is { } v
-                ? $"{v.Product!.Name} - {v.Label}"
-                : Pick("Cadeau à compléter", "Gift to complete"));
-            <details class="gb-admin-module" id="gb-gift-@gift.Id">
-                <summary>
-                    <span>@Pick($"Dès {gift.MinAmount:0.00} €", $"From {gift.MinAmount:0.00} €") : <strong>@label</strong> (@Condition(gift.MinPreviousOrders))</span>
-                    @if (!gift.IsActive)
-                    {
-                        <span class="gb-admin-chip gb-ux-chip-off">@Pick("Inactif", "Inactive")</span>
-                    }
-                    else if (offer is null)
-                    {
-                        <span class="gb-admin-chip gb-ux-chip-warn">@Pick("Indisponible : stock ou produit à vérifier", "Unavailable: check stock or product")</span>
-                    }
-                    else
-                    {
-                        <span class="gb-admin-chip gb-ux-chip-on">@Pick("Actif", "Active")</span>
-                    }
-                </summary>
+@foreach (var scope in new[] { LoyaltyScope.SingleOrder, LoyaltyScope.AllOrders })
+{
+    var single = scope == LoyaltyScope.SingleOrder;
+    var gifts = Model.Gifts.Where(g => g.Scope == scope).ToList();
+    var other = single ? LoyaltyScope.AllOrders : LoyaltyScope.SingleOrder;
+    var moveLabel = single ? Pick("Vers toutes les commandes", "To all orders") : Pick("Vers une commande", "To one order");
+    <div class="gb-admin-card" id="@(single ? "cadeaux-commande" : "cadeaux-cumul")">
+        <div class="gb-card-head gb-gift-head">
+            <h2 class="h5">@(single ? Pick("Cadeaux sur une commande", "Gifts for one order") : Pick("Cadeaux sur l’ensemble des commandes", "Gifts for all orders"))</h2>
+            <span class="gb-admin-chip">@gifts.Count</span>
+            @if (gifts.Count > 1)
+            {
+                <form method="post" asp-page-handler="Move" class="gb-gift-move-all" data-gb-confirm-label="@Pick("Déplacer", "Move")" data-gb-confirm="@(single
+                    ? Pick("Passer tous ces cadeaux sur l’ensemble des commandes ?", "Move all these gifts to all orders?")
+                    : Pick("Passer tous ces cadeaux sur une commande ?", "Move all these gifts to one order?"))">
+                    <input type="hidden" name="scope" value="@other" />
+                    <button type="submit" class="btn btn-link">@(single ? Pick("Tout déplacer vers toutes les commandes", "Move all to all orders") : Pick("Tout déplacer vers une commande", "Move all to one order"))</button>
+                </form>
+            }
+        </div>
+        <p class="gb-admin-help">@(single
+            ? Pick("Seul le panier en cours compte. Chaque palier atteint offre son cadeau.", "Only the current basket counts. Every tier reached gives its gift.")
+            : Pick("Les commandes payées et le panier s’additionnent. Chaque cadeau est offert une seule fois.", "Paid orders and the basket add up. Each gift is given only once."))</p>
+        <div class="gb-gift-list">
+            @if (gifts.Count == 0)
+            {
+                <p class="gb-gift-empty">@Pick("Aucun cadeau ici pour le moment.", "No gifts here yet.")</p>
+            }
+            @foreach (var gift in gifts)
+            {
+                var offer = LoyaltyService.ToOffer(gift);
+                var label = offer?.Name ?? (gift.ProductVariant is { } v
+                    ? $"{v.Product!.Name} - {v.Label}"
+                    : Pick("Cadeau à compléter", "Gift to complete"));
+                var media = gift.ProductVariant?.Product?.MainMedia ?? gift.Media;
+                <article class="gb-gift-card @(gift.IsActive ? null : "gb-gift-card-off")" aria-labelledby="gb-gift-title-@gift.Id">
+                    <p class="gb-gift-amount">
+                        <span>@Pick("Dès", "From")</span>
+                        <strong>@gift.MinAmount.ToString(gift.MinAmount % 1 == 0 ? "0" : "0.00") €</strong>
+                        <span>@(single ? Pick("par commande", "per order") : Pick("au total", "in total"))</span>
+                    </p>
+                    <span class="gb-gift-thumb" aria-hidden="true">
+                        @if (media is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image })
+                        {
+                            <img src="@MediaUrls.Src(media, 480)" alt="" width="64" height="64" loading="lazy" />
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 1 4 5 12 7Zm0 0c3-6 8-2 0 0Z" /></svg>
+                        }
+                    </span>
+                    <div class="gb-gift-text">
+                        <h3 id="gb-gift-title-@gift.Id">@label</h3>
+                        <p>@Condition(gift.MinPreviousOrders)</p>
+                        @if (!gift.IsActive)
+                        {
+                            <span class="gb-admin-chip gb-ux-chip-off">@Pick("Inactif", "Inactive")</span>
+                        }
+                        else if (offer is null)
+                        {
+                            <span class="gb-admin-chip gb-ux-chip-warn">@Pick("Indisponible : stock ou produit à vérifier", "Unavailable: check stock or product")</span>
+                        }
+                        else
+                        {
+                            <span class="gb-admin-chip gb-ux-chip-on">@Pick("Actif", "Active")</span>
+                        }
+                    </div>
+                    <div class="gb-gift-actions">
+                        <details class="gb-admin-module gb-gift-edit" id="gb-gift-@gift.Id">
+                            <summary aria-label="@Pick("Modifier", "Edit") : @label">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg>
+                                @Pick("Modifier", "Edit")
+                            </summary>
+                            <div class="gb-admin-module-content">
+                                <partial name="_GiftForm" model="@(new GiftForm($"gift-{gift.Id}", gift, Model.Variants, Model.Photos, scope))" />
+                                <form method="post" asp-page-handler="Delete" class="mt-2" data-gb-confirm="@Pick("Supprimer ce cadeau ?", "Delete this gift?")">
+                                    <input type="hidden" name="id" value="@gift.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button>
+                                </form>
+                            </div>
+                        </details>
+                        <form method="post" asp-page-handler="Move">
+                            <input type="hidden" name="id" value="@gift.Id" />
+                            <input type="hidden" name="scope" value="@other" />
+                            <button type="submit" class="btn btn-outline-dark gb-gift-btn" aria-label="@moveLabel : @label">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8h14l-4-4M19 16H5l4 4" /></svg>
+                                @moveLabel
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            }
+            <details class="gb-admin-module gb-admin-module-create" id="@(single ? "gb-gift-new-order" : "gb-gift-new")" open="@(single && Model.Gifts.Count == 0 ? "open" : null)">
+                <summary>@(single ? Pick("+ Ajouter un cadeau sur une commande", "+ Add a gift for one order") : Pick("+ Ajouter un cadeau sur l’ensemble des commandes", "+ Add a gift for all orders"))</summary>
                 <div class="gb-admin-module-content">
-                    <partial name="_GiftForm" model="@(new GiftForm($"gift-{gift.Id}", gift, Model.Variants, Model.Photos))" />
-                    <form method="post" asp-page-handler="Delete" class="mt-2" data-gb-confirm="@Pick("Supprimer ce cadeau ?", "Delete this gift?")">
-                        <input type="hidden" name="id" value="@gift.Id" />
-                        <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button>
-                    </form>
+                    <partial name="_GiftForm" model="@(new GiftForm(single ? "gift-new-order" : "gift-new", null, Model.Variants, Model.Photos, scope))" />
                 </div>
             </details>
-        }
-        <details class="gb-admin-module gb-admin-module-create" id="gb-gift-new" open="@(Model.Gifts.Count == 0 ? "open" : null)">
-            <summary>@Pick("+ Ajouter un cadeau", "+ Add a gift")</summary>
-            <div class="gb-admin-module-content">
-                <partial name="_GiftForm" model="@(new GiftForm("gift-new", null, Model.Variants, Model.Photos))" />
-            </div>
-        </details>
+        </div>
     </div>
-</div>
+}
 
 <div class="gb-admin-card" id="essai">
-    <h2 class="h5">@Pick("Essayer : quel cadeau recevra un client ?", "Try it: which gift will a customer get?")</h2>
+    <h2 class="h5">@Pick("Essayer : quels cadeaux recevra un client ?", "Try it: which gifts will a customer get?")</h2>
     <form method="get" asp-fragment="essai" class="row g-2 align-items-end mb-3">
-        <div class="col-sm-4"><label class="form-label" for="test-amount">@Pick("Montant des produits (€)", "Products amount (€)")</label><input class="form-control" id="test-amount" name="TestAmount" inputmode="decimal" value="@(Model.TestAmount ?? "45")" /></div>
+        <div class="col-sm-4"><label class="form-label" for="test-amount">@Pick("Produits dans le panier (€)", "Products in basket (€)")</label><input class="form-control" id="test-amount" name="TestAmount" inputmode="decimal" value="@(Model.TestAmount ?? "45")" /></div>
+        <div class="col-sm-4"><label class="form-label" for="test-paid">@Pick("Achats déjà payés (€)", "Already paid purchases (€)")</label><input class="form-control" id="test-paid" name="TestPaid" inputmode="decimal" value="@(Model.TestPaid ?? "0")" /></div>
         <div class="col-sm-4"><label class="form-label" for="test-orders">@Pick("Commandes déjà payées", "Previously paid orders")</label><input class="form-control" id="test-orders" name="TestOrders" inputmode="numeric" value="@(Model.TestOrders ?? "0")" /></div>
-        <div class="col-sm-4"><button type="submit" class="btn btn-outline-dark w-100">@Pick("Voir le résultat", "See the result")</button></div>
+        <div class="col-12"><button type="submit" class="btn btn-outline-dark">@Pick("Voir le résultat", "See the result")</button></div>
     </form>
     <div aria-live="polite">
         @if (Model.PreviewError is not null)
@@ -90,20 +150,29 @@
         }
         else if (Model.PreviewResult is { } preview)
         {
-            <partial name="_LoyaltyBee" model="preview" />
-            <p class="mb-1">
-                @if (preview.Gift is { } won)
-                {
-                    <span>@Pick("Cadeau offert :", "Free gift:") <strong>@won.Name</strong></span>
-                }
-                else
-                {
-                    <span>@Pick("Aucun cadeau pour ce panier.", "No gift for this basket.")</span>
-                }
-            </p>
-            @if (preview.NextText is { } next)
+            @foreach (var track in preview.Tracks)
             {
-                <p class="gb-admin-help mb-0">@next</p>
+                <h3 class="h6">@(track.Scope == LoyaltyScope.SingleOrder ? Pick("Sur cette commande", "For this order") : Pick("Sur l’ensemble des commandes", "For all orders"))</h3>
+                if (track.Scope == LoyaltyScope.AllOrders)
+                {
+                    <partial name="_LoyaltyPath" model="track" />
+                    continue;
+                }
+                <partial name="_LoyaltyBee" model="track" />
+                <p class="mb-1">
+                    @if (track.Gifts.Count > 0)
+                    {
+                        <span>@Pick("Offert :", "Free:") <strong>@string.Join(" + ", track.Gifts.Select(g => g.Name))</strong></span>
+                    }
+                    else
+                    {
+                        <span>@Pick("Aucun cadeau de ce type.", "No gift of this type.")</span>
+                    }
+                </p>
+                @if (track.NextText is { } next)
+                {
+                    <p class="gb-admin-help">@next</p>
+                }
             }
             @if (!Model.Enabled)
             {

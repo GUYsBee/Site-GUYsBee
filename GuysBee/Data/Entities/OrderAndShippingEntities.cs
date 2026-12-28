@@ -50,6 +50,10 @@ public class OrderLine
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
     public int WeightGrams { get; set; }
+    /// <summary>Cadeau de fidélité offert avec cette commande.</summary>
+    public bool IsLoyaltyGift { get; set; }
+    /// <summary>Palier de fidélité à l'origine du cadeau : sert à n'offrir un cadeau cumulé qu'une fois.</summary>
+    public int? LoyaltyGiftId { get; set; }
 }
 
 public enum ShippingKind

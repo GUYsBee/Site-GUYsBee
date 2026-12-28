@@ -13,15 +13,18 @@ public class IndexModel : PageModel
 {
     private readonly AppDbContext _db;
     private readonly ShopSettings _shop;
+    private readonly LoyaltyService _loyalty;
 
-    public IndexModel(AppDbContext db, ShopSettings shop)
+    public IndexModel(AppDbContext db, ShopSettings shop, LoyaltyService loyalty)
     {
         _db = db;
         _shop = shop;
+        _loyalty = loyalty;
     }
 
     [BindProperty] public InputModel Input { get; set; } = new();
     public bool HistoryEnabled { get; private set; }
+    public LoyaltyResult? Journey { get; private set; }
 
     public class InputModel
     {
@@ -45,6 +48,7 @@ public class IndexModel : PageModel
         var config = await _shop.GetAsync();
         if (!config.AccountsEnabled) return NotFound();
         HistoryEnabled = config.HistoryEnabled;
+        Journey = await _loyalty.JourneyAsync(User);
 
         var p = await _db.CustomerProfiles.AsNoTracking().FirstOrDefaultAsync(x => x.UserId == UserId);
         if (p is not null)
@@ -63,6 +67,7 @@ public class IndexModel : PageModel
         var config = await _shop.GetAsync();
         if (!config.AccountsEnabled) return NotFound();
         HistoryEnabled = config.HistoryEnabled;
+        Journey = await _loyalty.JourneyAsync(User);
         if (!ModelState.IsValid) return Page();
 
         var p = await _db.CustomerProfiles.FirstOrDefaultAsync(x => x.UserId == UserId);

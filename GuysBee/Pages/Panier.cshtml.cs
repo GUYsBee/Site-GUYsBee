@@ -22,8 +22,10 @@ public class PanierModel : PageModel
     public List<CartItem> Items { get; private set; } = new();
     public decimal Total => Items.Sum(i => i.LineTotal);
     public bool HasPhysicalItems => Items.Any(i => i.IsPhysical);
-    public LoyaltyResult Loyalty { get; private set; } = LoyaltyResult.None;
-    public string? GiftPhoto => Loyalty.Gift?.Media is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image } media
+    public LoyaltyOutcome Loyalty { get; private set; } = LoyaltyOutcome.None;
+    public static string? GiftPhoto(LoyaltyResult track) => track.Gifts.Reverse()
+        .Select(gift => gift.Media)
+        .FirstOrDefault(m => m is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image }) is { } media
         ? MediaUrls.Src(media, 480)
         : null;
 
@@ -86,7 +88,7 @@ public class PanierModel : PageModel
             quantity = line?.Quantity ?? 0,
             lineTotal = (line?.LineTotal ?? 0).ToString("0.00") + " €",
             total = Total.ToString("0.00") + " €",
-            loyalty = new { gift = Loyalty.GiftText, photo = GiftPhoto, next = Loyalty.NextText, bee = Loyalty.Bee }
+            loyalty = Loyalty.Tracks.Select(t => new { scope = t.Key, gift = t.GiftText, photo = GiftPhoto(t), next = t.NextText, bee = t.Bee })
         });
     }
 }

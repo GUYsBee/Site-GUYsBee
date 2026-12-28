@@ -48,7 +48,7 @@ public class IndexModel : PageModel
     public Dictionary<int, ShippingKind> Kinds { get; private set; } = new();
     public IReadOnlyList<RelayPoint> RelayPoints { get; private set; } = [];
     public decimal ItemsTotal => Items.Sum(i => i.LineTotal);
-    public LoyaltyResult Loyalty { get; private set; } = LoyaltyResult.None;
+    public LoyaltyOutcome Loyalty { get; private set; } = LoyaltyOutcome.None;
     public bool HasPhysicalItems => Items.Any(i => i.IsPhysical);
     public bool HasWorkshopItems => Items.Any(i => i.IsWorkshop);
     public bool HasSponsorshipItems => Items.Any(i => i.IsSponsorship);
@@ -121,8 +121,8 @@ public class IndexModel : PageModel
         Colissimo = await _integrations.GetColissimoAsync();
         var colissimoLines = lines.ToList();
         if (Colissimo.Enabled && Colissimo.ParcelTareGrams > 0) colissimoLines.Add(new CartLine(Colissimo.ParcelTareGrams, 1, 0m));
-        // Le cadeau pèse dans le colis mais n'augmente pas le tarif payé par le client.
-        var giftGrams = Loyalty.Gift?.WeightGrams ?? 0;
+        // Les cadeaux pèsent dans le colis mais n'augmentent pas le tarif payé par le client.
+        var giftGrams = Loyalty.Gifts.Sum(g => g.WeightGrams);
         _parcelWeightGrams = lines.Sum(l => l.WeightGrams * l.Quantity) + giftGrams;
         _colissimoWeightGrams = colissimoLines.Sum(l => l.WeightGrams * l.Quantity) + giftGrams;
         if (Colissimo.Enabled && Colissimo.MaxParcelGrams > 0 && _colissimoWeightGrams > Colissimo.MaxParcelGrams)
@@ -353,7 +353,7 @@ public class IndexModel : PageModel
             v.Stock -= i.Quantity;
             order.Lines.Add(line);
         }
-        if (Loyalty.Gift is { } gift) await AddGiftAsync(order, gift);
+        foreach (var gift in Loyalty.Gifts) await AddGiftAsync(order, gift);
         _db.Orders.Add(order);
 
         if (HasPhysicalItems && IsSignedIn && Input.SaveToProfile) await SaveProfileAsync();
@@ -393,10 +393,14 @@ public class IndexModel : PageModel
         order.Lines.Add(new OrderLine
         {
             ProductVariantId = gift.VariantId,
-            Label = SiteText.Pick($"Cadeau fidélité : {gift.Name}", $"Loyalty gift: {gift.Name}"),
+            Label = gift.Scope == LoyaltyScope.SingleOrder
+                ? SiteText.Pick($"Cadeau fidélité (sur la commande) : {gift.Name}", $"Loyalty gift (this order): {gift.Name}")
+                : SiteText.Pick($"Cadeau fidélité (achats cumulés) : {gift.Name}", $"Loyalty gift (all orders): {gift.Name}"),
             UnitPrice = 0m,
             Quantity = 1,
             WeightGrams = gift.WeightGrams,
+            IsLoyaltyGift = true,
+            LoyaltyGiftId = gift.Id,
         });
     }
 

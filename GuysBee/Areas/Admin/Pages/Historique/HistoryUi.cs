@@ -69,6 +69,19 @@ public static class HistoryUi
     // The shared release notes remain the source of the French text. New notes fall back to French until translated here.
     private static readonly Dictionary<string, string> EnglishReleases = new(StringComparer.Ordinal)
     {
+        ["Fidélité : par commande et sur l'ensemble"] = "Loyalty: per order and across orders",
+        ["Deux types de cadeaux : sur une commande, ou sur l'ensemble des commandes du client connecté."] =
+            "Two gift types: for one order, or across all of the signed-in customer’s orders.",
+        ["Programme de fidélité : deux listes de cadeaux, l'une sur une commande, l'autre sur les achats cumulés ; l'essai montre le résultat de chacune."] =
+            "Loyalty programme: two gift lists, one per order and one for total purchases; the test shows each result.",
+        ["Cadeaux déplaçables d'une liste à l'autre, un par un ou tous ensemble ; les cadeaux existants sont placés sur une commande."] =
+            "Gifts can move between lists, one at a time or all together; existing gifts are placed on one order.",
+        ["Commandes : les cadeaux à joindre sont mis en évidence, séparés des cadeaux des autres commandes du client."] =
+            "Orders: gifts to include are highlighted, separate from gifts on the customer’s other orders.",
+        ["Une commande reçoit le cadeau de chaque palier atteint ; chaque cadeau sur les achats cumulés n'est offert qu'une fois."] =
+            "An order gets the gift of every tier reached; each gift on total purchases is given only once.",
+        ["Paliers cumulés : un chemin de ruches, et l'abeille devient reine au bout."] =
+            "Total tiers: a hive path, and the bee becomes queen at the end.",
         ["Programme de fidélité"] = "Loyalty programme",
         ["Un cadeau offert aux clients connectés selon le montant de leur panier."] =
             "A free gift for signed-in customers based on their basket amount.",

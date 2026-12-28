@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace GuysBee.Areas.Admin.Pages.Fidelite;
 
 /// <summary>Formulaire d'un cadeau : ajout quand <see cref="Gift"/> est nul.</summary>
-public record GiftForm(string Id, LoyaltyGift? Gift, IReadOnlyList<ProductVariant> Variants, IReadOnlyList<MediaAsset> Photos);
+public record GiftForm(string Id, LoyaltyGift? Gift, IReadOnlyList<ProductVariant> Variants, IReadOnlyList<MediaAsset> Photos,
+    LoyaltyScope Scope);
 
 public class IndexModel : PageModel
 {
@@ -33,9 +34,10 @@ public class IndexModel : PageModel
     public List<MediaAsset> Photos { get; private set; } = new();
 
     [BindProperty(SupportsGet = true)] public string? TestAmount { get; set; }
+    [BindProperty(SupportsGet = true)] public string? TestPaid { get; set; }
     [BindProperty(SupportsGet = true)] public string? TestOrders { get; set; }
     public string? PreviewError { get; private set; }
-    public LoyaltyResult? PreviewResult { get; private set; }
+    public LoyaltyOutcome? PreviewResult { get; private set; }
 
     public async Task OnGetAsync()
     {
@@ -51,14 +53,18 @@ public class IndexModel : PageModel
     private void Preview()
     {
         var orders = 0;
+        var paid = 0m;
         if (!AdminInput.TryPrice(TestAmount, out var amount)
+            || (!string.IsNullOrWhiteSpace(TestPaid) && !AdminInput.TryPrice(TestPaid, out paid))
             || (!string.IsNullOrWhiteSpace(TestOrders) && !AdminInput.TryCount(TestOrders, out orders)))
         {
-            PreviewError = SiteText.Pick("Indiquez un montant (ex. 45) et un nombre de commandes (ex. 2).", "Enter an amount (e.g. 45) and a number of orders (e.g. 2).");
+            PreviewError = SiteText.Pick("Indiquez des montants (ex. 45) et un nombre de commandes (ex. 2).", "Enter amounts (e.g. 45) and a number of orders (e.g. 2).");
             return;
         }
-        var offers = Gifts.Where(g => g.IsActive).Select(g => LoyaltyService.ToOffer(g)).OfType<LoyaltyOffer>();
-        PreviewResult = LoyaltyRules.Evaluate(offers, amount, orders, signedIn: true);
+        var offers = Gifts.Where(g => g.IsActive).Select(g => LoyaltyService.ToOffer(g)).OfType<LoyaltyOffer>().ToList();
+        // L'essai suppose que les cadeaux cumulés atteints par les achats déjà payés ont été remis.
+        var received = offers.Where(o => o.Scope == LoyaltyScope.AllOrders && o.MinAmount <= paid).Select(o => o.Id).ToHashSet();
+        PreviewResult = LoyaltyRules.Evaluate(offers, amount, orders, signedIn: true, paid, received);
     }
 
     public async Task<IActionResult> OnPostToggleAsync(bool enabled)
@@ -74,13 +80,15 @@ public class IndexModel : PageModel
     }
 
     public async Task<IActionResult> OnPostSaveAsync(int? id, string? minAmount, string? minOrders, int? variantId,
-        string? name, string? nameEn, bool isActive, int? mediaId, IFormFile? photo)
+        string? name, string? nameEn, bool isActive, int? mediaId, IFormFile? photo, LoyaltyScope scope)
     {
         var gift = id is null ? new LoyaltyGift() : await _db.LoyaltyGifts.FindAsync(id);
         if (gift is null) return NotFound();
 
+        if (!Enum.IsDefined(scope))
+            return Fail(SiteText.Pick("Choisissez sur quoi porte le cadeau.", "Choose what the gift applies to."));
         if (!AdminInput.TryPrice(minAmount, out var amount) || amount <= 0)
-            return Fail(SiteText.Pick("Indiquez le montant du panier à atteindre (ex. 30).", "Enter the basket amount to reach (e.g. 30)."));
+            return Fail(SiteText.Pick("Indiquez le montant d'achats à atteindre (ex. 50).", "Enter the purchase amount to reach (e.g. 50)."));
         var orders = 0;
         if (!string.IsNullOrWhiteSpace(minOrders) && !AdminInput.TryCount(minOrders, out orders))
             return Fail(SiteText.Pick("Le nombre de commandes doit être un nombre entier.", "The number of orders must be a whole number."));
@@ -104,6 +112,7 @@ public class IndexModel : PageModel
             gift.MediaId = newMedia;
         }
 
+        gift.Scope = scope;
         gift.MinAmount = amount;
         gift.MinPreviousOrders = orders;
         gift.ProductVariantId = variantId;
@@ -112,6 +121,23 @@ public class IndexModel : PageModel
         await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick("Cadeau enregistré.", "Gift saved.");
         return RedirectToPage();
+    }
+
+    /// <summary>Change le type d'un cadeau, ou de tous les cadeaux de l'autre type si <paramref name="id"/> est nul.</summary>
+    public async Task<IActionResult> OnPostMoveAsync(int? id, LoyaltyScope? scope)
+    {
+        if (scope is not { } target || !Enum.IsDefined(target)) return BadRequest();
+        var gifts = await _db.LoyaltyGifts.Where(g => g.Scope != target && (id == null || g.Id == id)).ToListAsync();
+        foreach (var gift in gifts) gift.Scope = target;
+        await _db.SaveChangesAsync();
+
+        var list = target == LoyaltyScope.SingleOrder
+            ? SiteText.Pick("Cadeaux sur une commande", "Gifts for one order")
+            : SiteText.Pick("Cadeaux sur l’ensemble des commandes", "Gifts for all orders");
+        TempData["Message"] = gifts.Count > 1
+            ? SiteText.Pick($"{gifts.Count} cadeaux déplacés dans « {list} ».", $"{gifts.Count} gifts moved to ‘{list}’.")
+            : SiteText.Pick($"Cadeau déplacé dans « {list} ».", $"Gift moved to ‘{list}’.");
+        return RedirectToPage(null, null, null, target == LoyaltyScope.SingleOrder ? "cadeaux-commande" : "cadeaux-cumul");
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(int id)

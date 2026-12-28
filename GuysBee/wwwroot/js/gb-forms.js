@@ -143,15 +143,17 @@
         var submitter = e.submitter || null;
         var message = (submitter && submitter.getAttribute('data-gb-confirm')) || form.getAttribute('data-gb-confirm');
         if (!message || !window.HTMLDialogElement) return;
+        var label = (submitter && submitter.getAttribute('data-gb-confirm-label')) || form.getAttribute('data-gb-confirm-label');
         e.preventDefault();
         e.stopImmediatePropagation();
-        openConfirm(message, function () {
+        openConfirm(message, label, function () {
             form.setAttribute('data-gb-confirmed', '');
             try { form.requestSubmit(submitter || undefined); } finally { form.removeAttribute('data-gb-confirmed'); }
         });
     }, true);
 
-    function openConfirm(message, onOk) {
+    // Sans libellé précisé, la confirmation est celle d'une suppression.
+    function openConfirm(message, label, onOk) {
         var opener = document.activeElement;
         var dialog = document.createElement('dialog');
         dialog.className = 'gb-notice-dialog gb-notice-dialog-confirm';
@@ -168,8 +170,8 @@
         cancel.textContent = english ? 'Cancel' : 'Annuler';
         var ok = document.createElement('button');
         ok.type = 'button';
-        ok.className = 'gb-notice-dialog-ok-btn gb-notice-dialog-danger-btn';
-        ok.textContent = english ? 'Delete' : 'Supprimer';
+        ok.className = label ? 'gb-notice-dialog-ok-btn' : 'gb-notice-dialog-ok-btn gb-notice-dialog-danger-btn';
+        ok.textContent = label || (english ? 'Delete' : 'Supprimer');
         var confirmed = false;
         cancel.addEventListener('click', function () { dialog.close(); });
         ok.addEventListener('click', function () { confirmed = true; dialog.close(); });

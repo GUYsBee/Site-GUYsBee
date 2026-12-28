@@ -1,0 +1,76 @@
+@using GuysBee.Services.Shop
+@using GuysBee.Services
+@model LoyaltyResult
+@{
+    var bee = Model.Bee;
+    var photo = GuysBee.Pages.PanierModel.GiftPhoto(Model);
+    var filled = bee?.Filled ?? 0;
+    var complete = bee is not null && filled == bee.Hives.Count;
+    var beeImage = Url.Content("~/media/loyalty-bee-complete-480.webp");
+    var hiveId = $"gb-path-hive-{Guid.NewGuid():N}";
+    Func<(LoyaltyHive Hive, int Fill, int? Bee), Microsoft.AspNetCore.Html.IHtmlContent> renderStep =
+        @<li class="gb-path-step" data-state="@item.Hive.State" data-hive-tier="@item.Hive.TierKey" data-fill="@item.Fill" data-bee="@item.Bee">
+            <span class="gb-path-link" aria-hidden="true"><img class="gb-path-bee" src="@beeImage" alt="" width="480" height="389" /></span>
+            <span class="gb-path-hive" aria-hidden="true">
+                <svg class="gb-path-hive-box" viewBox="0 0 92 72" focusable="false"><use href="@($"#{hiveId}")" /></svg>
+                <img class="gb-path-resident" src="@beeImage" alt="" width="480" height="389" />
+                <span class="gb-path-badge">
+                    <svg class="gb-path-lock" viewBox="0 0 24 24" focusable="false"><path d="M7 11V8a5 5 0 0 1 10 0v3h1v10H6V11Zm2.5 0h5V8a2.5 2.5 0 0 0-5 0Z" /></svg>
+                    <svg class="gb-path-check" viewBox="0 0 24 24" focusable="false"><path d="M9.5 18 3.5 12l2.6-2.6 3.4 3.4 8.4-8.4L20.500 7Z" /></svg>
+                </span>
+            </span>
+            <span class="gb-path-threshold" data-hive-threshold>@item.Hive.Threshold</span>
+            <span class="gb-path-name" data-hive-name>@item.Hive.Name</span>
+            <span class="gb-path-status" data-hive-status>@item.Hive.Status</span>
+        </li>;
+}
+<section class="gb-path" data-cart-loyalty="@Model.Key" aria-label="@SiteText.Pick("Programme de fidélité", "Loyalty programme")" hidden="@(bee is null)">
+    <svg class="gb-path-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs><partial name="_LoyaltyHiveDefs" model="hiveId" /></defs>
+    </svg>
+    <div class="gb-path-banner" data-path>
+        <div class="gb-path-head">
+            <p class="gb-path-title" data-bee-title>@bee?.Title</p>
+            <p class="gb-path-progress" data-bee-progress>@bee?.Progress</p>
+            <p class="gb-path-total" data-bee-total hidden="@(bee?.Total is null)">@bee?.Total</p>
+        </div>
+        <ol class="gb-path-steps" data-path-steps>
+            <li class="gb-path-start" aria-hidden="true"></li>
+            @if (bee is not null)
+            {
+                for (var i = 0; i < bee.Hives.Count; i++)
+                {
+                    var current = i == filled;
+                    @renderStep((bee.Hives[i], i < filled ? 6 : current ? bee.Step : 0, current ? bee.Step : null))
+                }
+            }
+            <li class="gb-path-gift" aria-hidden="true" data-fill="@(complete ? 6 : 0)" data-bee="@(complete ? 4 : (int?)null)">
+                <span class="gb-path-link">
+                    <span class="gb-path-bee gb-path-queen">
+                        <img src="@beeImage" alt="" width="480" height="389" />
+                        <svg class="gb-path-crown" viewBox="0 0 48 34" focusable="false">
+                            <path class="gb-path-crown-band" d="M6 31 3 9l12 9L24 3l9 15 12-9-3 22Z" />
+                            <circle class="gb-path-crown-jewel" cx="24" cy="24" r="3.5" />
+                        </svg>
+                    </span>
+                </span>
+                <span class="gb-path-box">
+                    <svg viewBox="0 0 64 64" focusable="false">
+                        <path class="gb-path-box-body" d="M10 28h44v30H10Z" />
+                        <path class="gb-path-box-lid" d="M6 18h52v12H6Z" />
+                        <path class="gb-path-ribbon" d="M28 18h8v40h-8Z" />
+                        <path class="gb-path-bow" d="M32 18C24 2 8 8 20 18Zm0 0C40 2 56 8 44 18Z" />
+                    </svg>
+                </span>
+            </li>
+        </ol>
+        <template data-path-step-template>@renderStep((new LoyaltyHive("", "", "", "", ""), 0, null))</template>
+    </div>
+    <div class="gb-path-messages" aria-live="polite">
+        <div class="gb-loyalty-gift" data-loyalty-gift hidden="@(Model.GiftText is null)">
+            <img class="gb-loyalty-photo" data-loyalty-photo src="@photo" alt="" width="40" height="40" hidden="@(photo is null)" />
+            <p data-loyalty-gift-text>@Model.GiftText</p>
+        </div>
+        <p class="gb-loyalty-next" data-loyalty-next hidden="@(Model.NextText is null)">@Model.NextText</p>
+    </div>
+</section>

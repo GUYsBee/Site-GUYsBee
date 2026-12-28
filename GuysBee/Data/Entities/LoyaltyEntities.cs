@@ -1,10 +1,14 @@
 namespace GuysBee.Data.Entities;
 
-/// <summary>Palier de fidélité : un cadeau offert au client connecté dont le panier atteint un montant.</summary>
+/// <summary>Ce que mesure le montant d'un palier : l'ensemble des commandes du client, ou la seule commande en cours.</summary>
+public enum LoyaltyScope { AllOrders = 0, SingleOrder = 1 }
+
+/// <summary>Palier de fidélité : un cadeau offert au client connecté qui atteint un montant d'achats.</summary>
 public class LoyaltyGift
 {
     public int Id { get; set; }
-    /// <summary>Montant minimum des produits du panier (hors livraison, animations et parrainages).</summary>
+    public LoyaltyScope Scope { get; set; }
+    /// <summary>Montant minimum de produits selon <see cref="Scope"/> (hors livraison, animations et parrainages).</summary>
     public decimal MinAmount { get; set; }
     /// <summary>Nombre de commandes déjà payées exigé (0 = dès la première).</summary>
     public int MinPreviousOrders { get; set; }

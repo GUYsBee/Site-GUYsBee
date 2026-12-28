@@ -13,6 +13,8 @@ public class IndexModel : PageModel
     public IndexModel(AppDbContext db) => _db = db;
 
     public List<Order> Orders { get; private set; } = new();
+    /// <summary>Historique payé des clients connectés affichés, par identifiant de compte.</summary>
+    public Dictionary<string, List<Order>> PaidByCustomer { get; private set; } = new();
 
     [BindProperty(SupportsGet = true)] public OrderStatus? Status { get; set; }
 
@@ -21,6 +23,14 @@ public class IndexModel : PageModel
         var query = _db.Orders.AsNoTracking().Include(o => o.Lines).AsQueryable();
         if (Status is { } s) query = query.Where(o => o.Status == s);
         Orders = await query.OrderByDescending(o => o.CreatedUtc).Take(200).ToListAsync();
+
+        var userIds = Orders.Where(o => o.UserId != null).Select(o => o.UserId).Distinct().ToList();
+        PaidByCustomer = (await _db.Orders.AsNoTracking().Include(o => o.Lines)
+                .Where(o => o.UserId != null && userIds.Contains(o.UserId) && Accounting.PaidStatuses.Contains(o.Status))
+                .OrderByDescending(o => o.CreatedUtc)
+                .ToListAsync())
+            .GroupBy(o => o.UserId!)
+            .ToDictionary(g => g.Key, g => g.ToList());
     }
 
     public async Task<IActionResult> OnPostAsync(int id, OrderStatus status, string? trackingNumber)

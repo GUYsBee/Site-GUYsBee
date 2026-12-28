@@ -1,16 +1,29 @@
 @model GuysBee.Areas.Admin.Pages.Fidelite.GiftForm
+@using GuysBee.Data.Entities
 @{
     var gift = Model.Gift;
     var id = Model.Id;
+    var scope = gift?.Scope ?? Model.Scope;
 }
 <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
     @if (gift is not null)
     {
         <input type="hidden" name="id" value="@gift.Id" />
     }
+    <fieldset class="gb-admin-fieldset mb-3">
+        <legend>@Pick("Ce cadeau porte sur", "This gift applies to")</legend>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" id="@(id)-scope-order" name="scope" value="@LoyaltyScope.SingleOrder" checked="@(scope == LoyaltyScope.SingleOrder)" />
+            <label class="form-check-label" for="@(id)-scope-order">@Pick("Une commande : le montant du panier en cours", "One order: the current basket amount")</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" id="@(id)-scope-total" name="scope" value="@LoyaltyScope.AllOrders" checked="@(scope == LoyaltyScope.AllOrders)" />
+            <label class="form-check-label" for="@(id)-scope-total">@Pick("L’ensemble des commandes : achats déjà payés + panier", "All orders: paid purchases + basket")</label>
+        </div>
+    </fieldset>
     <div class="row g-2 mb-2">
         <div class="col-sm-6">
-            <label class="form-label" for="@(id)-amount">@Pick("Dès que le panier atteint (€)", "When the basket reaches (€)")</label>
+            <label class="form-label" for="@(id)-amount">@Pick("Dès que ce montant atteint (€)", "When this amount reaches (€)")</label>
             <input class="form-control" id="@(id)-amount" name="minAmount" inputmode="decimal" value="@gift?.MinAmount.ToString("0.00")" />
         </div>
         <div class="col-sm-6">
