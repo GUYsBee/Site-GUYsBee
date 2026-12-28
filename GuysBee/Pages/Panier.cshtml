@@ -4,6 +4,22 @@
 @model GuysBee.Pages.PanierModel
 @{
     ViewData["Title"] = SiteText.Pick("Mon panier", "My basket");
+    Func<GuysBee.Pages.CartGift, Microsoft.AspNetCore.Html.IHtmlContent> renderGift =
+        @<li class="gb-cart-item gb-cart-gift" data-cart-gift>
+            <div class="gb-cart-media">
+                <img class="gb-cart-gift-photo" data-gift-photo src="@item.Photo" alt="" width="480" height="480" hidden="@(item.Photo is null)" />
+                <span class="gb-cart-placeholder" data-gift-icon hidden="@(item.Photo is not null)">
+                    <svg class="gb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 1 4 5 12 7Zm0 0c3-6 8-2 0 0Z" /></svg>
+                </span>
+            </div>
+            <div class="gb-cart-info">
+                <span class="gb-cart-kind" data-gift-source>@item.Source</span>
+                <h2 data-gift-name>@item.Name</h2>
+            </div>
+            <div class="gb-cart-line">
+                <strong>@SiteText.Pick("Offert", "Free")</strong>
+            </div>
+        </li>;
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/loyalty-bee.css" asp-append-version="true" />
@@ -33,7 +49,7 @@
         }
         else
         {
-            <partial name="_LoyaltyPath" model="Model.Loyalty.Total" />
+            <partial name="_LoyaltyCard" model="new[] { Model.Loyalty.Total }" />
             <div class="gb-cart">
                 <ul class="gb-cart-list">
                     @foreach (var i in Model.Items)
@@ -96,6 +112,11 @@
                             </div>
                         </li>
                     }
+                    @foreach (var gift in Model.CartGifts)
+                    {
+                        @renderGift(gift)
+                    }
+                    <template data-cart-gift-template>@renderGift(new GuysBee.Pages.CartGift("", "", null))</template>
                 </ul>
                 <aside class="gb-summary">
                     <p class="gb-summary-kicker">@SiteText.Pick("Votre commande", "Your order")</p>
@@ -104,18 +125,7 @@
                     <p class="gb-summary-note">@(Model.HasPhysicalItems
                         ? SiteText.Pick("Les frais de livraison sont calculés à l'étape suivante.", "Delivery costs are calculated at the next step.")
                         : SiteText.Pick("Aucun frais de livraison pour ce panier.", "No delivery costs for this basket."))</p>
-                    @{
-                        var order = Model.Loyalty.Order;
-                        var photo = GuysBee.Pages.PanierModel.GiftPhoto(order);
-                    }
-                    <div class="gb-loyalty" data-cart-loyalty="@order.Key" aria-live="polite" hidden="@(order.GiftText is null && order.NextText is null)">
-                        <partial name="_LoyaltyBee" model="order" />
-                        <div class="gb-loyalty-gift" data-loyalty-gift hidden="@(order.GiftText is null)">
-                            <img class="gb-loyalty-photo" data-loyalty-photo src="@photo" alt="" width="64" height="64" hidden="@(photo is null)" />
-                            <p data-loyalty-gift-text>@order.GiftText</p>
-                        </div>
-                        <p class="gb-loyalty-next" data-loyalty-next hidden="@(order.NextText is null)">@order.NextText</p>
-                    </div>
+                    <partial name="_LoyaltyRucher" model="Model.Loyalty.Order" />
                     <a class="gb-btn" href="/Commande">@SiteText.Pick("Passer la commande", "Continue to checkout")</a>
                     <a class="gb-cart-continue" href="/Produits">@SiteText.Pick("Continuer mes achats", "Continue shopping")</a>
                 </aside>

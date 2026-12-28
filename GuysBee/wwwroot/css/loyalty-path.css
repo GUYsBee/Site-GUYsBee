@@ -1,32 +1,32 @@
-/* Chemin de fidélité sur l'ensemble des commandes : même carte que le panier, l'abeille avance de ruche en ruche. */
+/* Carte « Votre programme de fidélité » : l'abeille avance de ruche en ruche. */
 .gb-path {
     container-type: inline-size;
     margin: 0 0 1.5rem;
     overflow: hidden;
     border: 1px solid rgba(95, 68, 25, .13);
-    border-radius: 1.25rem;
+    border-radius: 1rem;
     background: #fffaf0;
-    box-shadow: 0 8px 28px rgba(72, 45, 9, .09);
     color: var(--gb-brown, #2b2118);
     line-height: 1.3;
     text-align: center;
 }
-.gb-path[hidden], .gb-path [hidden], .gb-path .gb-path-total[hidden], .gb-path .gb-loyalty-gift[hidden], .gb-path .gb-loyalty-gift .gb-loyalty-photo[hidden] { display: none; }
+.gb-path[hidden], .gb-path [hidden], .gb-path .gb-path-row[hidden] { display: none; }
 .gb-path p { margin: 0; }
-.gb-path .gb-visually-hidden, .gb-path-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* Palier atteint : on dit s'il est offert maintenant ou déjà reçu. */
-.gb-path-step[data-state="filled"] .gb-path-status { position: static; width: auto; height: auto; clip: auto; margin-top: .15rem; padding: 0 .45rem; border-radius: 1rem; background: #e6f4ea; color: #1e5133; font-size: .68rem; font-weight: 800; }
+.gb-path .gb-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.gb-path-banner { padding: .85rem 1.25rem .75rem; }
-.gb-path .gb-path-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .9rem; text-align: left; }
-.gb-path .gb-path-title { margin-inline-end: auto; font-family: var(--gb-font-title, Georgia, serif); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
-.gb-path .gb-path-progress, .gb-path .gb-path-total { color: var(--gb-muted, #6b6253); font-size: .85rem; font-weight: 600; }
+.gb-path-body { padding: .75rem 1.25rem; }
+.gb-path-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem 1rem; text-align: left; }
+.gb-path .gb-path-body h2.gb-path-title { margin: 0; font-family: var(--gb-font-title, Georgia, serif); font-size: 1.25rem; font-weight: 700; line-height: 1.3; text-align: left; }
+.gb-path .gb-path-scope { color: var(--gb-muted, #6d5a45); font-size: .8rem; }
 
-/* Une colonne par arrêt ; le trait d'une colonne relie le centre précédent au sien. */
-.gb-path .gb-path-steps { display: flex; align-items: flex-start; max-width: 44rem; margin: 0 auto; padding: 2.25rem 0 0; list-style: none; }
+/* Une colonne par arrêt ; le trait d'une colonne relie le centre précédent au sien. La marge droite accueille la reine. */
+.gb-path .gb-path-steps { display: flex; align-items: flex-start; margin: 0; padding: 1.25rem 2.5rem 0 0; list-style: none; text-align: center; }
 .gb-path .gb-path-steps > li { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; min-width: 0; margin: 0; line-height: 1.25; }
-.gb-path .gb-path-steps > .gb-path-start { height: 2.5rem; }
-.gb-path-link { position: absolute; top: 1.4rem; right: 50%; width: 100%; height: .25rem; border-radius: 1rem; background: #eee0bd; }
+/* Point de départ : un fanion posé au début du trait, à la hauteur des ruches. */
+.gb-path-origin { position: relative; z-index: 1; display: grid; place-items: center; height: 2.2rem; }
+.gb-path-origin > span { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid #fff; border-radius: 50%; background: #2b2118; box-shadow: 0 2px 6px rgba(72, 45, 9, .25); }
+.gb-path-origin svg { width: 1rem; height: 1rem; fill: none; stroke: #ffd25e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gb-path-link { position: absolute; top: .98rem; right: 50%; width: 100%; height: .25rem; border-radius: 1rem; background: #eee0bd; }
 .gb-path-link::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--gb-amber, #f5b700); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
 [data-fill="1"] > .gb-path-link::before { transform: scaleX(.17); }
 [data-fill="2"] > .gb-path-link::before { transform: scaleX(.33); }
@@ -41,7 +41,7 @@
     bottom: .2rem;
     left: 28%;
     display: none;
-    width: 2.6rem;
+    width: 2.2rem;
     max-width: none;
     height: auto;
     margin: 0;
@@ -58,30 +58,32 @@
 .gb-path .gb-path-steps [data-bee="5"] > .gb-path-link > .gb-path-bee { left: 63%; }
 
 /* Au bout du chemin, l'abeille devient la reine. */
-.gb-path .gb-path-steps .gb-path-queen { width: 3.4rem; }
+.gb-path .gb-path-steps .gb-path-queen { width: 2.6rem; }
 .gb-path .gb-path-steps .gb-path-queen img { display: block; width: 100%; max-width: none; height: auto; margin: 0; border-radius: 0; }
-.gb-path .gb-path-queen .gb-path-crown { position: absolute; top: -12%; left: 70%; width: 46%; height: auto; transform: translateX(-50%) rotate(10deg); animation: gb-path-crown .7s ease-out; }
+.gb-path .gb-path-queen .gb-path-crown { position: absolute; top: -12%; left: 70%; width: 46%; height: auto; transform: translateX(-50%) rotate(10deg); }
 .gb-path-crown-band { fill: #ffc83d; stroke: #6b3a10; stroke-width: 2.5; stroke-linejoin: round; }
 .gb-path-crown-jewel { fill: #d9534f; }
+/* La reine file vers la droite et se pose après le cadeau ; la couronne arrive ensuite. */
+.gb-path .gb-path-steps .gb-path-gift[data-bee="4"] > .gb-path-link > .gb-path-queen { left: calc(100% + 2.4rem); animation: gb-path-arrive 1.4s ease-in-out; }
+.gb-path .gb-path-gift .gb-path-crown { animation: gb-path-crown .7s 1.2s ease-out backwards; }
 
 .gb-path-defs { position: absolute; }
-.gb-path-hive, .gb-path-box { position: relative; z-index: 1; display: block; width: 3.6rem; height: 2.85rem; }
+.gb-path-hive, .gb-path-box { position: relative; z-index: 1; display: block; width: 2.75rem; height: 2.2rem; }
 .gb-path-hive > .gb-path-hive-box, .gb-path-box > svg { display: block; width: 100%; height: 100%; }
-/* Comme le rucher d'une commande : ruche terne tant que verrouillée, abeille installée une fois peuplée. */
+/* Ruche terne tant que verrouillée, abeille installée une fois peuplée. */
 .gb-path-step[data-state="locked"] .gb-path-hive-box { filter: saturate(.56); }
-.gb-path .gb-path-steps .gb-path-resident { position: absolute; top: -.35rem; right: -.2rem; display: none; width: 1.75rem; height: auto; margin: 0; border-radius: 0; }
+.gb-path .gb-path-steps .gb-path-resident { position: absolute; top: -.3rem; right: -.2rem; display: none; width: 1.35rem; height: auto; margin: 0; border-radius: 0; }
 .gb-path .gb-path-steps [data-state="filled"] .gb-path-resident { display: block; }
-.gb-path-badge { position: absolute; right: -.3rem; bottom: -.3rem; display: grid; place-items: center; width: 1.15rem; height: 1.15rem; border: 2px solid #fff; border-radius: 50%; background: #c8860d; }
-.gb-path-badge svg { width: .7rem; height: .7rem; fill: #fff; }
+.gb-path-badge { position: absolute; right: -.25rem; bottom: -.2rem; display: grid; place-items: center; width: 1rem; height: 1rem; border: 2px solid #fff; border-radius: 50%; background: #c8860d; }
+.gb-path-badge svg { width: .6rem; height: .6rem; fill: #fff; }
 .gb-path-check, .gb-path-step[data-state="filled"] .gb-path-lock { display: none; }
 .gb-path-step[data-state="filled"] .gb-path-check { display: block; }
 .gb-path-step[data-state="filled"] .gb-path-badge { background: #2e6b30; }
 
-.gb-path-threshold { margin-top: .3rem; font-size: .8rem; font-weight: 800; white-space: nowrap; }
-.gb-path-name { padding: 0 .2rem; font-size: .75rem; overflow-wrap: anywhere; }
-.gb-path-step[data-state="next"] .gb-path-threshold { color: #8a5207; text-decoration: underline dashed 2px; text-underline-offset: .2em; }
+.gb-path-threshold { margin-top: .2rem; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.gb-path-step[data-state="next"] .gb-path-threshold { color: #8a5207; }
 
-.gb-path-box { width: 2.6rem; }
+.gb-path-box { width: 2rem; }
 .gb-path-box-body { fill: #ffc93c; stroke: #6b3a10; stroke-width: 3; }
 .gb-path-box-lid { fill: #ffdb70; stroke: #6b3a10; stroke-width: 3; }
 .gb-path-ribbon { fill: #e58a00; }
@@ -89,51 +91,40 @@
 
 .gb-path-step.gb-path-reached .gb-path-hive { animation: gb-path-open .5s ease-out; }
 
-.gb-path .gb-path-messages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .15rem .9rem; padding: .6rem 1.25rem; border-top: 1px solid rgba(95, 68, 25, .13); font-size: .9rem; line-height: 1.35; }
-.gb-path .gb-loyalty-gift { display: flex; align-items: center; gap: .5rem; font-weight: 800; }
-.gb-path .gb-path-messages .gb-loyalty-next { margin: 0; }
-.gb-path .gb-loyalty-gift .gb-loyalty-photo { flex: none; width: 2.5rem; height: 2.5rem; margin: 0; border-radius: .5rem; object-fit: cover; }
+/* Sous le chemin, une seule ligne : ce qui est gagné à gauche, le prochain objectif à droite. */
+.gb-path-message { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1.5rem; margin-top: .6rem; padding-top: .6rem; border-top: 1px solid rgba(95, 68, 25, .13); font-size: .85rem; line-height: 1.35; text-align: left; }
+.gb-path .gb-path-won:not([hidden]), .gb-path .gb-path-next:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; }
+.gb-path .gb-path-next:not([hidden]) { gap: .15rem .4rem; margin-left: auto; }
+.gb-path .gb-path-label { color: var(--gb-muted, #6d5a45); }
+.gb-path .gb-path-label::after { content: " :"; }
+.gb-path:lang(en) .gb-path-label::after { content: ":"; }
+.gb-path .gb-path-won ul { display: flex; flex-wrap: wrap; gap: .15rem .75rem; margin: 0; padding: 0; list-style: none; }
+.gb-path .gb-path-won li { margin: 0; font-size: inherit; }
+.gb-path-won li::before { content: "\2713\00a0"; color: #2e6b30; font-weight: 900; }
+.gb-path .gb-path-next-name { font-weight: 700; }
+.gb-path .gb-path-next-amount::before { content: "\00b7\00a0"; }
+.gb-path-next-amount strong { white-space: nowrap; }
+.gb-path .gb-path-done { font-weight: 700; }
+.gb-path .gb-path-signin { padding: .55rem 1.25rem; border-top: 1px solid rgba(95, 68, 25, .13); font-size: .9rem; }
+.gb-path .gb-path-signin a { font-weight: 800; }
 
-/* Écrans étroits : le chemin descend, abeille à gauche, paliers à droite. */
-@container (max-width: 30rem) {
-    .gb-path .gb-path-steps { flex-direction: column; align-items: stretch; padding-top: .25rem; text-align: left; }
-    .gb-path .gb-path-steps > li {
-        display: grid;
-        flex: none;
-        grid-template-columns: 3rem 3.6rem minmax(0, 1fr);
-        grid-template-rows: auto auto;
-        align-content: center;
-        column-gap: .6rem;
-        height: 3.75rem;
-    }
-    .gb-path .gb-path-steps > .gb-path-start { height: 1.25rem; }
-    .gb-path-hive, .gb-path-box { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: center; }
-    .gb-path-threshold { grid-column: 3; grid-row: 1; align-self: end; justify-self: start; margin: 0; }
-    .gb-path-name { grid-column: 3; grid-row: 2; align-self: start; padding: 0; }
-    .gb-path-step[data-state="filled"] .gb-path-status { grid-column: 3; grid-row: 3; justify-self: start; }
-    .gb-path-link { top: -50%; right: auto; left: 5.3rem; width: .25rem; height: 100%; }
-    .gb-path .gb-path-steps > .gb-path-start + li > .gb-path-link { top: -.6rem; height: calc(50% + .6rem); }
-    .gb-path-link::before { transform: scaleY(0); transform-origin: top; }
-    [data-fill="1"] > .gb-path-link::before { transform: scaleY(.17); }
-    [data-fill="2"] > .gb-path-link::before { transform: scaleY(.33); }
-    [data-fill="3"] > .gb-path-link::before { transform: scaleY(.5); }
-    [data-fill="4"] > .gb-path-link::before { transform: scaleY(.67); }
-    [data-fill="5"] > .gb-path-link::before { transform: scaleY(.83); }
-    [data-fill="6"] > .gb-path-link::before { transform: scaleY(1); }
-    .gb-path .gb-path-steps .gb-path-bee { top: 12%; right: .5rem; bottom: auto; left: auto; width: 2.4rem; transform: translateY(-50%); }
-    .gb-path .gb-path-steps [data-bee] > .gb-path-link > .gb-path-bee { left: auto; }
-    .gb-path .gb-path-steps [data-bee="1"] > .gb-path-link > .gb-path-bee { top: 24%; }
-    .gb-path .gb-path-steps [data-bee="2"] > .gb-path-link > .gb-path-bee { top: 37%; }
-    .gb-path .gb-path-steps [data-bee="3"] > .gb-path-link > .gb-path-bee { top: 50%; }
-    .gb-path .gb-path-steps [data-bee="4"] > .gb-path-link > .gb-path-bee { top: 63%; }
-    .gb-path .gb-path-steps [data-bee="5"] > .gb-path-link > .gb-path-bee { top: 76%; }
+/* Écrans étroits : chemin resserré. */
+@container (max-width: 34rem) {
+    .gb-path-body { padding-inline: .75rem; }
+    .gb-path .gb-path-next:not([hidden]) { margin-left: 0; }
+    .gb-path .gb-path-steps { padding-right: 2rem; }
+    .gb-path-hive { width: 2.25rem; }
+    .gb-path-threshold { font-size: .7rem; }
+    .gb-path .gb-path-steps .gb-path-gift[data-bee="4"] > .gb-path-link > .gb-path-queen { left: calc(100% + 2rem); width: 2.3rem; }
 }
 
 @keyframes gb-path-open { 50% { transform: scale(1.2); } }
 @keyframes gb-path-crown { from { opacity: 0; transform: translate(-50%, -80%) rotate(-25deg) scale(1.4); } }
+@keyframes gb-path-arrive { from { left: 0; } 50% { transform: translate(-50%, -30%) rotate(-8deg); } }
 
 @media (prefers-reduced-motion: reduce) {
     .gb-path-link::before { transition: none; }
     .gb-path-step.gb-path-reached .gb-path-hive { animation: none; }
-    .gb-path .gb-path-queen .gb-path-crown { animation: none; }
+    .gb-path .gb-path-gift .gb-path-crown { animation: none; }
+    .gb-path .gb-path-steps .gb-path-gift[data-bee="4"] > .gb-path-link > .gb-path-queen { animation: none; }
 }

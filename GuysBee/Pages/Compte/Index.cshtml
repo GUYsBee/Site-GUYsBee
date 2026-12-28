@@ -15,7 +15,7 @@
         }
         @if (Model.Journey is { } journey)
         {
-            <partial name="_LoyaltyPath" model="journey" />
+            <partial name="_LoyaltyCard" model="new[] { journey }" />
         }
         @if (Model.HistoryEnabled)
         {

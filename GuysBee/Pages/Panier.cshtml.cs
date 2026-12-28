@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace GuysBee.Pages;
 
+public record CartGift(string Name, string Source, string? Photo);
+
 public class PanierModel : PageModel
 {
     private readonly CartService _cart;
@@ -23,11 +25,15 @@ public class PanierModel : PageModel
     public decimal Total => Items.Sum(i => i.LineTotal);
     public bool HasPhysicalItems => Items.Any(i => i.IsPhysical);
     public LoyaltyOutcome Loyalty { get; private set; } = LoyaltyOutcome.None;
-    public static string? GiftPhoto(LoyaltyResult track) => track.Gifts.Reverse()
-        .Select(gift => gift.Media)
-        .FirstOrDefault(m => m is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image }) is { } media
-        ? MediaUrls.Src(media, 480)
-        : null;
+
+    /// <summary>Cadeaux débloqués, affichés comme des lignes offertes du panier.</summary>
+    public IReadOnlyList<CartGift> CartGifts => Loyalty.Tracks.SelectMany(track => track.Gifts.Select(gift => new CartGift(
+        gift.Name,
+        track.Key == "order"
+            ? SiteText.Pick("Cadeau · ce panier", "Gift · this basket")
+            : SiteText.Pick("Cadeau · vos commandes", "Gift · your orders"),
+        gift.Media is { Status: not MediaStatus.Hidden, Kind: MediaKind.Image } media ? MediaUrls.Src(media, 480) : null)))
+        .ToArray();
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -88,7 +94,8 @@ public class PanierModel : PageModel
             quantity = line?.Quantity ?? 0,
             lineTotal = (line?.LineTotal ?? 0).ToString("0.00") + " €",
             total = Total.ToString("0.00") + " €",
-            loyalty = Loyalty.Tracks.Select(t => new { scope = t.Key, gift = t.GiftText, photo = GiftPhoto(t), next = t.NextText, bee = t.Bee })
+            loyalty = Loyalty.Tracks.Select(t => new { scope = t.Key, summary = t.Summary, bee = t.Bee }),
+            gifts = CartGifts
         });
     }
 }

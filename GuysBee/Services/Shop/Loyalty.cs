@@ -19,22 +19,15 @@ public record LoyaltyOffer(int Id, decimal MinAmount, int MinPreviousOrders, str
 
 public record LoyaltyHive(string TierKey, string Name, string Threshold, string State, string Status);
 
-public record LoyaltyBee(int Step, int Filled, IReadOnlyList<LoyaltyHive> Hives, string? Total = null,
-    LoyaltyScope Scope = LoyaltyScope.AllOrders)
+public record LoyaltyBee(int Step, int Filled, IReadOnlyList<LoyaltyHive> Hives)
 {
     public const int Parts = 6;
     public bool Complete => Step == Parts;
 
-    // Paliers d'une commande : rucher. Paliers cumulés : chemin de ruches.
-    private bool Hive => Scope == LoyaltyScope.SingleOrder;
-
-    public string Title => Hive
-        ? Complete
-            ? SiteText.Pick("Bzz ! Votre rucher est complet", "Buzz! Your apiary is full")
-            : SiteText.Pick("Le rucher de cette commande", "This order’s apiary")
-        : Complete
-            ? SiteText.Pick("Bzz ! Vous devenez la reine abeille", "Buzz! You’re now the queen bee")
-            : SiteText.Pick("Programme de fidélité", "Loyalty programme");
+    // Titre et compteur du rucher d'une commande (récapitulatif du panier).
+    public string Title => Complete
+        ? SiteText.Pick("Bzz ! Votre rucher est complet", "Buzz! Your apiary is full")
+        : SiteText.Pick("Le rucher de cette commande", "This order’s apiary");
 
     public string Progress => SiteText.Pick(
         $"{Filled} / {Hives.Count} {(Hives.Count == 1 ? "ruche peuplée" : "ruches peuplées")}",
@@ -47,22 +40,14 @@ public record LoyaltyBee(int Step, int Filled, IReadOnlyList<LoyaltyHive> Hives,
 }
 
 /// <summary>Avancement d'un des deux types de paliers.</summary>
-/// <param name="Amount">Montant mesuré : le panier, ou le panier et les commandes déjà payées (<paramref name="Paid"/>).</param>
-public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, decimal Amount, decimal Paid = 0m,
+/// <param name="Amount">Montant mesuré : le panier, ou le panier et les commandes déjà payées.</param>
+public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, decimal Amount,
     LoyaltyScope Scope = LoyaltyScope.AllOrders)
 {
     private bool SingleOrder => Scope == LoyaltyScope.SingleOrder;
     public string Key => SingleOrder ? "order" : "total";
     /// <summary>Vrai hors panier (Mon compte) : seuls les achats payés comptent et le cadeau vise la prochaine commande.</summary>
     public bool Upcoming { get; init; }
-
-    private string? TotalText => !SignedIn || SingleOrder ? null
-        : Upcoming
-            ? SiteText.Pick($"Achats payés : {Amount:0.00} €", $"Paid purchases: {Amount:0.00} €")
-        : Paid > 0
-            ? SiteText.Pick($"Vos achats : {Amount:0.00} € (dont {Paid:0.00} € payés)",
-                $"Your purchases: {Amount:0.00} € ({Paid:0.00} € paid)")
-            : SiteText.Pick($"Vos achats : {Amount:0.00} €", $"Your purchases: {Amount:0.00} €");
 
     /// <summary>Paliers cumulés dont le client a déjà reçu le cadeau.</summary>
     public IReadOnlySet<int> Received { get; init; } = new HashSet<int>();
@@ -86,7 +71,7 @@ public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, de
                 i < filled ? FilledStatus(tier)
                     : i == filled ? SiteText.Pick("Prochaine ruche", "Next hive")
                     : SiteText.Pick("À peupler", "To fill"))).ToArray();
-            return new LoyaltyBee(step, filled, hives, TotalText, Scope);
+            return new LoyaltyBee(step, filled, hives);
         }
     }
 
@@ -97,68 +82,38 @@ public record LoyaltyResult(bool SignedIn, IReadOnlyList<LoyaltyOffer> Tiers, de
         : SiteText.Pick("Offert", "Free");
 
     // Sur le chemin, les montants ronds s'écrivent sans centimes pour tenir sous les ruches.
-    private string Threshold(decimal amount)
-    {
-        var text = amount.ToString(!SingleOrder && amount % 1 == 0 ? "0" : "0.00");
-        return SiteText.Pick($"Dès {text} €", $"From {text} €");
-    }
+    private string Threshold(decimal amount) => SingleOrder
+        ? SiteText.Pick($"Dès {amount:0.00} €", $"From {amount:0.00} €")
+        : $"{amount.ToString(amount % 1 == 0 ? "0" : "0.00")} €";
 
-    private static string Names(IEnumerable<LoyaltyOffer> offers) => string.Join(" + ", offers.Select(o => o.Name));
-
-    public string? GiftText
+    /// <summary>Résumé sous le chemin : les cadeaux gagnés, puis le prochain à atteindre.</summary>
+    public LoyaltySummary Summary
     {
         get
         {
-            if (Gifts.Count == 0) return null;
-            var names = Names(Gifts);
-            var many = Gifts.Count > 1;
-            var french = many ? "Cadeaux offerts" : "Cadeau offert";
-            var english = many ? "Free gifts" : "Free gift";
-            return Upcoming
-                ? SiteText.Pick($"Offert à votre prochaine commande : {names}", $"Free with your next order: {names}")
-                : SingleOrder
-                    ? SiteText.Pick($"{french} sur cette commande : {names}", $"{english} on this order: {names}")
-                    : SiteText.Pick($"{french} : {names}", $"{english}: {names}");
-        }
-    }
-
-    public string? NextText
-    {
-        get
-        {
-            var reached = Reached;
+            // Sans compte, rien n'est encore joint : on montre les paliers atteints.
+            var won = (SignedIn ? Gifts : Reached).Select(o => o.Name).ToArray();
             var next = Next;
-            var signIn = SignedIn ? null : reached.Count > 0
-                ? SiteText.Pick($"Connectez-vous pour recevoir « {Names(reached)} » en cadeau.",
-                    $"Sign in to get ‘{Names(reached)}’ for free.")
-                : next is null ? null
-                : SingleOrder
-                    ? SiteText.Pick("Connectez-vous pour profiter des cadeaux sur votre commande.", "Sign in to claim gifts on your order.")
-                    : SiteText.Pick("Connectez-vous pour profiter des cadeaux fidélité : vos achats déjà payés comptent aussi.",
-                        "Sign in to claim your loyalty gifts: your past purchases count too.");
-            if (next is null) return signIn;
-            var remaining = next.MinAmount - Amount;
-            var progress = SingleOrder
-                ? reached.Count == 0
-                    ? SiteText.Pick($"Encore {remaining:0.00} € de produits dans ce panier pour peupler la première ruche et débloquer « {next.Name} ».",
-                        $"Spend {remaining:0.00} € more in this basket to fill your first hive and unlock ‘{next.Name}’.")
-                    : SiteText.Pick($"Encore {remaining:0.00} € de produits dans ce panier pour peupler la prochaine ruche et recevoir aussi « {next.Name} ».",
-                        $"Spend {remaining:0.00} € more in this basket to fill the next hive and also get ‘{next.Name}’.")
-                : reached.Count == 0
-                    ? SiteText.Pick($"Encore {remaining:0.00} € d’achats pour débloquer « {next.Name} ».",
-                        $"Spend {remaining:0.00} € more to unlock ‘{next.Name}’.")
-                    : SiteText.Pick($"Encore {remaining:0.00} € d’achats pour obtenir aussi « {next.Name} ».",
-                        $"Spend {remaining:0.00} € more to also get ‘{next.Name}’.");
-            return signIn is null ? progress : $"{progress} {signIn}";
+            return new LoyaltySummary(
+                Upcoming ? SiteText.Pick("À votre prochaine commande", "With your next order")
+                    : SiteText.Pick("Débloqué", "Unlocked"),
+                won,
+                next?.Name,
+                next is null ? null : $"{next.MinAmount - Amount:0.00} €",
+                won.Length == 0 && next is null && Tiers.Count > 0
+                    ? SiteText.Pick("Tous vos cadeaux ont été reçus.", "You’ve received all your gifts.")
+                    : null);
         }
     }
 }
+
+public record LoyaltySummary(string WonTitle, IReadOnlyList<string> Won, string? NextName, string? NextAmount, string? Done);
 
 /// <summary>Les deux types de cadeaux d'un même panier : sur la commande et sur l'ensemble des commandes.</summary>
 public record LoyaltyOutcome(LoyaltyResult Order, LoyaltyResult Total)
 {
     public static readonly LoyaltyOutcome None = new(
-        new LoyaltyResult(false, [], 0m, Scope: LoyaltyScope.SingleOrder), new LoyaltyResult(false, [], 0m));
+        new LoyaltyResult(false, [], 0m, LoyaltyScope.SingleOrder), new LoyaltyResult(false, [], 0m));
 
     public IReadOnlyList<LoyaltyResult> Tracks => [Order, Total];
     public IReadOnlyList<LoyaltyOffer> Gifts => Tracks.SelectMany(t => t.Gifts).ToArray();
@@ -182,17 +137,17 @@ public static class LoyaltyRules
             return true;
         }
 
-        LoyaltyResult Track(LoyaltyScope scope, decimal amount, decimal paid)
+        LoyaltyResult Track(LoyaltyScope scope, decimal amount)
         {
-            var result = new LoyaltyResult(signedIn, Tiers(eligible, scope), amount, paid, scope);
+            var result = new LoyaltyResult(signedIn, Tiers(eligible, scope), amount, scope);
             if (scope == LoyaltyScope.AllOrders && received is not null) result = result with { Received = received };
             return signedIn
                 ? result with { Gifts = result.Reached.Where(t => !result.Received.Contains(t.Id) && Reserve(t)).ToArray() }
                 : result;
         }
 
-        var order = Track(LoyaltyScope.SingleOrder, cartAmount, 0m);
-        return new LoyaltyOutcome(order, Track(LoyaltyScope.AllOrders, paidAmount + cartAmount, paidAmount));
+        var order = Track(LoyaltyScope.SingleOrder, cartAmount);
+        return new LoyaltyOutcome(order, Track(LoyaltyScope.AllOrders, paidAmount + cartAmount));
     }
 
     private static LoyaltyOffer[] Tiers(IEnumerable<LoyaltyOffer> offers, LoyaltyScope scope) =>

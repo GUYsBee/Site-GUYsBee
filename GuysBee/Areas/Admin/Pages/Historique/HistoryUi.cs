@@ -82,6 +82,10 @@ public static class HistoryUi
             "An order gets the gift of every tier reached; each gift on total purchases is given only once.",
         ["Paliers cumulés : un chemin de ruches, et l'abeille devient reine au bout."] =
             "Total tiers: a hive path, and the bee becomes queen at the end.",
+        ["Carte « Votre programme de fidélité » pour les achats cumulés, avec un point de départ ; le panier en cours garde son abeille à compléter."] =
+            "“Your loyalty programme” card for total purchases, with a starting point; the current basket keeps its fill-in bee.",
+        ["Cadeaux débloqués ajoutés au panier avec la mention « Offert »."] =
+            "Unlocked gifts are added to the basket, marked as free.",
         ["Programme de fidélité"] = "Loyalty programme",
         ["Un cadeau offert aux clients connectés selon le montant de leur panier."] =
             "A free gift for signed-in customers based on their basket amount.",

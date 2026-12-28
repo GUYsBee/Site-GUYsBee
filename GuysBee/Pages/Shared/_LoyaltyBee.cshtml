@@ -59,7 +59,6 @@
         <div>
             <p class="gb-bee-title" data-bee-title>@bee?.Title</p>
             <p class="gb-bee-progress" data-bee-progress>@bee?.Progress</p>
-            <p class="gb-bee-total" data-bee-total hidden="@(bee?.Total is null)">@bee?.Total</p>
         </div>
     </div>
     <ol class="gb-bee-hives" data-bee-hives>
@@ -68,6 +67,5 @@
             @renderHive(hive)
         }
     </ol>
-    <p class="gb-bee-rule">@SiteText.Pick("Seul ce panier compte. Chaque palier atteint offre son cadeau.", "Only this basket counts. Every tier reached gives its gift.")</p>
     <template data-bee-hive-template>@renderHive(new LoyaltyHive("", "", "", "", ""))</template>
 </div>

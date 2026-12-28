@@ -1,0 +1,13 @@
+@* Récapitulatif : le rucher de la commande en cours, avec son abeille à compléter et le prochain cadeau. *@
+@using GuysBee.Services.Shop
+@using GuysBee.Services
+@model LoyaltyResult
+@{
+    var summary = Model.Summary;
+}
+<div class="gb-loyalty" data-cart-loyalty="@Model.Key" aria-live="polite" hidden="@(Model.Tiers.Count == 0)">
+    <partial name="_LoyaltyBee" model="Model" />
+    <p class="gb-loyalty-next" data-loyalty-next hidden="@(summary.NextName is null)">
+        @SiteText.Pick("Plus que", "Only") <strong data-loyalty-next-amount>@summary.NextAmount</strong> @SiteText.Pick("pour", "more for") « <span data-loyalty-next-name>@summary.NextName</span> ».
+    </p>
+</div>

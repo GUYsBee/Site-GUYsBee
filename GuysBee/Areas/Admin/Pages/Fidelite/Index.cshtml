@@ -18,7 +18,7 @@
     <h1>@ViewData["Title"]</h1>
     <p class="gb-admin-help">@Pick("Offrez un cadeau aux clients connectés, sur une commande ou sur l’ensemble de leurs commandes. La livraison, les animations et les parrainages ne comptent pas.", "Give signed-in customers a free gift, for one order or for all their orders. Delivery, workshops and sponsorships don’t count.")</p>
     <p class="gb-admin-help">@Pick("Sur une commande, le client reçoit le cadeau de chaque palier atteint. Sur les achats cumulés, chaque cadeau est offert une seule fois.", "On one order, the customer gets the gift of every tier reached. On total purchases, each gift is given only once.")</p>
-    <p class="gb-admin-help">@Pick("Côté client, une abeille rejoint une ruche à chaque palier atteint ; sur les paliers cumulés, elle avance de ruche en ruche.", "Customers see a bee join a hive at each tier reached; on total tiers, it moves from hive to hive.")</p>
+    <p class="gb-admin-help">@Pick("Côté client, l’abeille du panier se colore à l’approche d’un palier de commande ; sur les achats cumulés, elle avance de ruche en ruche.", "In the basket, the bee fills in as an order tier gets closer; on total purchases, it moves from hive to hive.")</p>
     @if (!Model.AccountsEnabled)
     {
         <p class="gb-live-banner">@Pick("Les comptes clients ou la commande en ligne sont désactivés : aucun cadeau ne sera proposé. Activez-les dans", "Customer accounts or online ordering are off: no gift will be offered. Turn them on in") <a asp-page="/Boutique/Index">@Pick("Boutique en ligne", "Online shop")</a>.</p>
@@ -150,29 +150,11 @@
         }
         else if (Model.PreviewResult is { } preview)
         {
-            @foreach (var track in preview.Tracks)
+            <partial name="_LoyaltyCard" model="new[] { preview.Total }" />
+            <partial name="_LoyaltyRucher" model="preview.Order" />
+            @if (preview.Gifts.Count == 0)
             {
-                <h3 class="h6">@(track.Scope == LoyaltyScope.SingleOrder ? Pick("Sur cette commande", "For this order") : Pick("Sur l’ensemble des commandes", "For all orders"))</h3>
-                if (track.Scope == LoyaltyScope.AllOrders)
-                {
-                    <partial name="_LoyaltyPath" model="track" />
-                    continue;
-                }
-                <partial name="_LoyaltyBee" model="track" />
-                <p class="mb-1">
-                    @if (track.Gifts.Count > 0)
-                    {
-                        <span>@Pick("Offert :", "Free:") <strong>@string.Join(" + ", track.Gifts.Select(g => g.Name))</strong></span>
-                    }
-                    else
-                    {
-                        <span>@Pick("Aucun cadeau de ce type.", "No gift of this type.")</span>
-                    }
-                </p>
-                @if (track.NextText is { } next)
-                {
-                    <p class="gb-admin-help">@next</p>
-                }
+                <p>@Pick("Aucun cadeau pour ce panier.", "No gift for this basket.")</p>
             }
             @if (!Model.Enabled)
             {

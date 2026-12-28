@@ -11,10 +11,7 @@
 <section class="gb-section">
     <div class="gb-container gb-prose gb-shop-page">
         <h1>Valider ma commande</h1>
-        @if (Model.Loyalty.Total.Bee is not null)
-        {
-            <partial name="_LoyaltyPath" model="Model.Loyalty.Total" />
-        }
+        <partial name="_LoyaltyCard" model="new[] { Model.Loyalty.Total }" />
         <div class="gb-checkout">
         <aside class="gb-summary" aria-label="Récapitulatif">
             <h2>Récapitulatif</h2>
@@ -33,16 +30,7 @@
             </ul>
             <p class="gb-summary-total"><span>Articles</span><strong>@Model.ItemsTotal.ToString("0.00") €</strong></p>
             <p class="gb-summary-note">@(Model.HasPhysicalItems ? "Frais de livraison ajoutés selon le mode choisi." : "Aucun frais de livraison.")</p>
-            @if (Model.Loyalty.Order is { Bee: not null } order)
-            {
-                <div class="gb-loyalty">
-                    <partial name="_LoyaltyBee" model="order" />
-                    @if (order.NextText is { } nextGift)
-                    {
-                        <p class="gb-loyalty-next">@nextGift <a href="/Panier">Modifier mon panier</a></p>
-                    }
-                </div>
-            }
+            <partial name="_LoyaltyRucher" model="Model.Loyalty.Order" />
         </aside>
 
         <form method="post" class="gb-form" novalidate>

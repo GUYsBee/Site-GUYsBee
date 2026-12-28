@@ -22,7 +22,9 @@ public static class ChangeLog
                 new(Admin, "Cadeaux déplaçables d'une liste à l'autre, un par un ou tous ensemble ; les cadeaux existants sont placés sur une commande."),
                 new(Admin, "Commandes : les cadeaux à joindre sont mis en évidence, séparés des cadeaux des autres commandes du client."),
                 new(Shop, "Une commande reçoit le cadeau de chaque palier atteint ; chaque cadeau sur les achats cumulés n'est offert qu'une fois."),
-                new(Shop, "Paliers cumulés : un chemin de ruches, et l'abeille devient reine au bout.")
+                new(Shop, "Paliers cumulés : un chemin de ruches, et l'abeille devient reine au bout."),
+                new(Shop, "Carte « Votre programme de fidélité » pour les achats cumulés, avec un point de départ ; le panier en cours garde son abeille à compléter."),
+                new(Shop, "Cadeaux débloqués ajoutés au panier avec la mention « Offert ».")
             }),
         new("Programme de fidélité", new DateOnly(2026, 12, 27),
             "Un cadeau offert aux clients connectés selon le montant de leur panier.",

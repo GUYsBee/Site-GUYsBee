@@ -206,11 +206,8 @@
 .gb-summary .gb-btn { display: block; text-align: center; }
 .gb-loyalty { background: #fff8e1; border: 1px dashed #c8901a; border-radius: 12px; padding: .75rem 1rem; margin: 0 0 1rem; }
 .gb-loyalty p { margin: 0; }
-.gb-loyalty-gift { display: flex; align-items: center; gap: .75rem; font-weight: 700; }
-.gb-loyalty .gb-loyalty-gift .gb-loyalty-photo { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; margin: 0; flex: 0 0 auto; }
 .gb-loyalty-next { font-size: .9rem; }
-.gb-loyalty-gift:not([hidden]) + .gb-loyalty-next { margin-top: .5rem; }
-.gb-loyalty[hidden], .gb-loyalty-gift[hidden], .gb-loyalty .gb-loyalty-gift .gb-loyalty-photo[hidden], .gb-loyalty-next[hidden] { display: none; }
+.gb-loyalty[hidden], .gb-loyalty-next[hidden] { display: none; }
 .gb-fieldset { background: #fff; }
 .gb-container.gb-shop-page { max-width: 1120px; }
 .gb-shop-page .gb-input, .gb-shop-page input.gb-input, .gb-shop-page textarea.gb-input { display: block; width: 100%; padding: .75rem 1rem; border: 1.5px solid rgba(43, 33, 24, .2); border-radius: 12px; background: #fffdf7; font: inherit; line-height: 1.4; box-shadow: inset 0 1px 2px rgba(43, 33, 24, .05); transition: border-color .15s, box-shadow .15s; }
@@ -299,11 +296,16 @@ body.theme-modern .gb-toast-show { opacity: 1; }
 
 body.theme-modern .gb-cart-page {
     max-width: 1180px;
+    padding-block: 0;
+}
+
+body.theme-modern .gb-section:has(> .gb-cart-page) {
+    padding-block: 1.5rem 3rem;
 }
 
 body.theme-modern .gb-cart-intro {
     max-width: 48rem;
-    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: 1.25rem;
 }
 
 body.theme-modern .gb-cart-kicker,
@@ -318,15 +320,15 @@ body.theme-modern .gb-summary-kicker {
 
 body.theme-modern .gb-cart-intro h1 {
     margin: 0;
-    font-size: clamp(2.15rem, 6vw, 4rem);
+    font-size: clamp(2rem, 4vw, 2.6rem);
     line-height: 1.05;
 }
 
 body.theme-modern .gb-cart-intro > p:last-child {
     max-width: 42rem;
-    margin: .8rem 0 0;
+    margin: .35rem 0 0;
     color: var(--gb-muted);
-    font-size: clamp(1rem, 2vw, 1.12rem);
+    font-size: 1rem;
 }
 
 body.theme-modern .gb-cart-page .gb-cart {
@@ -649,11 +651,7 @@ body.theme-modern .gb-cart-page .gb-path {
     margin-bottom: clamp(1.25rem, 3vw, 2rem);
 }
 
-body.theme-modern .gb-cart-page .gb-path .gb-path-steps {
-    max-width: 64rem;
-}
-
-body.theme-modern .gb-cart-page .gb-summary :is(.gb-loyalty-gift, .gb-loyalty-next) {
+body.theme-modern .gb-cart-page .gb-summary .gb-loyalty-next {
     font-size: .9rem;
     line-height: 1.35;
 }
@@ -668,4 +666,64 @@ body.theme-modern .gb-cart-page .gb-summary :is(.gb-bee-heading::before, .gb-bee
 
 body.theme-modern .gb-cart-page .gb-summary .gb-bee-hive-art {
     width: min(100%, 3.6rem);
+}
+
+/* Cadeau de fidélité débloqué : une ligne compacte du panier, sans prix ni quantité à modifier. */
+body.theme-modern .gb-cart-page .gb-cart-gift {
+    padding-block: .7rem;
+    border: 2px dashed #dfb24a;
+    background: #fff6da;
+}
+
+body.theme-modern .gb-cart-page .gb-cart-gift .gb-cart-media {
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    min-height: 0;
+}
+
+body.theme-modern .gb-cart-page .gb-cart-gift :is(.gb-cart-gift-photo, .gb-cart-placeholder) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    border-radius: 0;
+    object-fit: cover;
+}
+
+body.theme-modern .gb-cart-page .gb-cart-gift .gb-cart-placeholder .gb-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+body.theme-modern .gb-cart-page .gb-cart-gift [hidden] {
+    display: none;
+}
+
+@media (max-width: 599.98px) {
+    body.theme-modern .gb-cart-page .gb-cart-gift {
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+        row-gap: .35rem;
+    }
+
+    body.theme-modern .gb-cart-page .gb-cart-gift .gb-cart-media {
+        grid-row: 1 / span 2;
+    }
+
+    body.theme-modern .gb-cart-page .gb-cart-gift .gb-cart-line {
+        grid-column: 2;
+        justify-content: flex-start;
+        padding: 0;
+    }
+}
+
+body.theme-modern .gb-cart-page .gb-cart-gift .gb-cart-line strong {
+    padding: .15rem .7rem;
+    border-radius: 999px;
+    background: #2e6b30;
+    color: #fff;
+    font-size: 1rem;
+    text-transform: uppercase;
 }

@@ -85,7 +85,6 @@
 .gb-bee-hive-threshold { font-size: .8rem; font-weight: 700; }
 .gb-bee-hive-name, .gb-bee-hive-status { font-size: .75rem; }
 .gb-bee-hive-status { color: #6d491c; }
-.gb-bee .gb-bee-rule { margin: .5rem 0 0; font-size: .75rem; }
 
 .gb-bee-hive-art { position: relative; width: min(100%, 4.75rem); aspect-ratio: 92 / 72; margin: 0 auto; }
 .gb-bee-hive-box {

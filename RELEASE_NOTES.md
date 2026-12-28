@@ -9,10 +9,11 @@
 ### Boutique
 - Les clients connectés reçoivent des cadeaux de deux types : sur une commande (montant du panier en cours) et sur l'ensemble des commandes (achats déjà payés et panier). Hors livraison, animations, parrainages, commandes annulées ou remboursées.
 - Sur une commande, le client reçoit le cadeau de chaque palier atteint. Sur les achats cumulés, chaque cadeau est offert une seule fois ; une commande en attente le réserve, une commande annulée ou remboursée le libère.
-- Le panier annonce les cadeaux obtenus, le total des achats et le montant manquant pour le palier suivant ; la commande les ajoute à 0 €.
-- Rucher de fidélité (paliers d'une commande) : la mascotte GUYsBee se colore à mesure que le panier approche du prochain palier. À chaque seuil franchi en modifiant le panier, elle apparaît entière dans un éclat doré, puis reprend sa progression vers le seuil suivant. Chaque ruche en bois complétée garde son abeille. Animations coupées si le visiteur a demandé moins de mouvement.
-- Chemin de fidélité (paliers cumulés) : carte assortie au panier, une ruche par palier (la même que sur une commande) avec cadenas puis abeille installée et coche ; au bout, l'abeille reçoit une couronne et devient reine. Affiché dans le panier, à la commande, dans « Mon compte » (achats payés) et dans l'essai de l'administration ; vertical sur téléphone.
-- Panier plus réactif : les quantités sont envoyées plus vite et les animations les plus lourdes du rucher sont retirées.
+- Le panier et la commande ajoutent les cadeaux obtenus à 0 €.
+- Carte « Votre programme de fidélité » (achats cumulés) : un point de départ, un chemin de ruches (une par palier, abeille installée et coche une fois atteint), la liste des cadeaux débloqués et le prochain cadeau avec le montant restant. Au bout, l'abeille file à droite du cadeau, reçoit une couronne et devient reine. Affichée dans le panier, à la commande, dans « Mon compte » (achats payés) et dans l'essai de l'administration.
+- Panier en cours : le rucher du récapitulatif, avec son abeille qui se colore à l'approche d'un palier et sa célébration quand il est atteint. Animations coupées si le visiteur a demandé moins de mouvement.
+- Chaque cadeau débloqué apparaît dans le panier avec la mention « Offert », sans quantité à modifier ; il disparaît si le panier repasse sous le palier.
+- Panier plus réactif : les quantités sont envoyées plus vite.
 
 ### Administration
 - Plus d'outils > Programme de fidélité : activation, deux listes de paliers (sur une commande, sur l'ensemble des commandes) avec bascule d'un cadeau ou de toute une liste dans les deux sens, nombre de commandes déjà payées, produit de la boutique (le stock diminue) ou cadeau personnalisé avec photo, essai avec des achats passés et un panier test.
