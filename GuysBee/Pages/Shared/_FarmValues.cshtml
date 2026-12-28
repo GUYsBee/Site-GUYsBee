@@ -1,0 +1,19 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@model IReadOnlyList<FarmValue>
+
+<section class="gb-section gb-farm-values-section" aria-labelledby="gb-farm-values-title">
+    <h2 id="gb-farm-values-title" class="gb-visually-hidden">@SiteText.Pick("Nos engagements", "Our commitments")</h2>
+    <ul class="gb-container gb-farm-values">
+        @foreach (var value in Model)
+        {
+            <li class="gb-farm-value">
+                <span class="gb-farm-value-icon">
+                    <partial name="_HomeIcon" model="@value.Icon" />
+                </span>
+                <h3>@SiteText.Pick(value.Title, value.TitleEn)</h3>
+                <div class="gb-farm-value-text">@RichText.Render(SiteText.Pick(value.Text, value.TextEn))</div>
+            </li>
+        }
+    </ul>
+</section>

@@ -21,9 +21,25 @@ public class IndexModel : PageModel
     }
 
     public List<TeamMember> Members { get; private set; } = new();
+    public List<FarmValue> Values { get; private set; } = new();
+    public static readonly IReadOnlyDictionary<string, string> ValueIcons = new Dictionary<string, string>
+    {
+        ["quality"] = "Médaille",
+        ["fingerprint"] = "Authenticité",
+        ["handshake"] = "Engagement",
+        ["sprout"] = "Nature",
+        ["bee"] = "Abeille",
+        ["leaf"] = "Feuille",
+        ["pin"] = "Localisation",
+        ["flower"] = "Fleur"
+    };
 
-    public async Task OnGetAsync() => Members = await _db.TeamMembers.AsNoTracking().Include(m => m.Media)
-        .OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
+    public async Task OnGetAsync()
+    {
+        Values = await _db.FarmValues.AsNoTracking().OrderBy(v => v.SortOrder).ThenBy(v => v.Id).ToListAsync();
+        Members = await _db.TeamMembers.AsNoTracking().Include(m => m.Media)
+            .OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
+    }
 
     public async Task<IActionResult> OnPostAddAsync()
     {
@@ -32,6 +48,69 @@ public class IndexModel : PageModel
         await _db.SaveChangesAsync();
         TempData["Message"] = SiteText.Pick("Personne ajoutée, encore masquée : ajoutez son prénom et sa photo, puis cochez « Visible sur le site ».",
             "Person added but still hidden: add their name and photo, then tick ‘Show on the site’.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostAddValueAsync()
+    {
+        var order = (await _db.FarmValues.MaxAsync(v => (int?)v.SortOrder) ?? 0) + 1;
+        _db.FarmValues.Add(new FarmValue
+        {
+            Title = "Nouvel engagement",
+            Text = "",
+            Icon = "quality",
+            IsVisible = false,
+            SortOrder = order
+        });
+        await _db.SaveChangesAsync();
+        TempData["Message"] = SiteText.Pick("Carte ajoutée, encore masquée : complétez-la puis cochez « Visible sur le site ».",
+            "Card added but still hidden: fill it in, then tick ‘Show on the site’.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostSaveValueAsync(int id, string? title, string? titleEn,
+        string? text, string? textEn, string? icon, bool isVisible)
+    {
+        var value = await _db.FarmValues.FindAsync(id);
+        if (value is null) return NotFound();
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            TempData["Error"] = SiteText.Pick("Indiquez un titre pour la carte.", "Enter a title for the card.");
+            return RedirectToPage();
+        }
+
+        value.Title = title.Trim();
+        value.TitleEn = NullIfWhite(titleEn);
+        value.Text = _cleaner.Clean(text);
+        value.TextEn = string.IsNullOrWhiteSpace(textEn) ? null : _cleaner.Clean(textEn);
+        value.Icon = ValueIcons.ContainsKey(icon ?? "") ? icon! : "quality";
+        value.IsVisible = isVisible;
+        await _db.SaveChangesAsync();
+        TempData["Message"] = SiteText.Pick($"Carte « {value.Title} » enregistrée.", $"‘{value.Title}’ card saved.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostMoveValueAsync(int id, int direction)
+    {
+        var all = await _db.FarmValues.OrderBy(v => v.SortOrder).ThenBy(v => v.Id).ToListAsync();
+        var index = all.FindIndex(v => v.Id == id);
+        var target = index + Math.Sign(direction);
+        if (index >= 0 && target >= 0 && target < all.Count)
+            (all[index], all[target]) = (all[target], all[index]);
+        for (var i = 0; i < all.Count; i++) all[i].SortOrder = i + 1;
+        await _db.SaveChangesAsync();
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostDeleteValueAsync(int id)
+    {
+        var value = await _db.FarmValues.FindAsync(id);
+        if (value is not null)
+        {
+            _db.FarmValues.Remove(value);
+            await _db.SaveChangesAsync();
+            TempData["Message"] = SiteText.Pick("Carte supprimée.", "Card deleted.");
+        }
         return RedirectToPage();
     }
 

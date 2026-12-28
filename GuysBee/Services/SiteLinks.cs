@@ -9,7 +9,29 @@ public record SiteLink(string Group, string Label, string Url);
 public static class SiteLinks
 {
     public static string PublicUrl(string slug) =>
-        string.Equals(slug, "fidelite", StringComparison.OrdinalIgnoreCase) ? "/Fidelite" : "/p/" + slug;
+        slug.Trim('/').ToLowerInvariant() switch
+        {
+            "fidelite" => "/Fidelite",
+            "prestations" => "/Prestations",
+            var contentSlug => "/" + contentSlug
+        };
+
+    public static string NormalizePublicUrl(string url)
+    {
+        if (!url.StartsWith("/p/", StringComparison.OrdinalIgnoreCase))
+            return url;
+
+        var suffix = url[3..];
+        var separator = suffix.IndexOfAny('?', '#');
+        var slug = separator < 0 ? suffix : suffix[..separator];
+        var trailing = separator < 0 ? "" : suffix[separator..];
+        return PublicUrl(slug) + trailing;
+    }
+
+    public static string NormalizeHtmlPublicUrls(string html) =>
+        html.Replace("href=\"/p/", "href=\"/", StringComparison.OrdinalIgnoreCase)
+            .Replace("href='/p/", "href='/", StringComparison.OrdinalIgnoreCase)
+            .Replace("href=/p/", "href=/", StringComparison.OrdinalIgnoreCase);
 
     public static async Task<List<SiteLink>> LoadAsync(AppDbContext db)
     {

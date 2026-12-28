@@ -55,6 +55,7 @@ public static class HistoryUi
         nameof(CustomerProfile) => SiteText.Pick("Profil client", "Customer profile"),
         nameof(LoyaltyGift) => SiteText.Pick("Cadeau fidélité", "Loyalty gift"),
         nameof(TeamMember) => SiteText.Pick("Membre de l'équipe", "Team member"),
+        nameof(FarmValue) => SiteText.Pick("Carte de l'exploitation", "Farm card"),
         nameof(NewsletterSubscriber) => SiteText.Pick("Inscrit à la newsletter", "Newsletter subscriber"),
         nameof(HomeHighlight) => SiteText.Pick("Carte à la une", "Featured card"),
         nameof(Testimonial) => SiteText.Pick("Avis client", "Customer review"),

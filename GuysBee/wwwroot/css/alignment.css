@@ -6,6 +6,7 @@ body.theme-modern .gb-header-inner { width: var(--gb-showcase-width); }
 /* Pages de texte (exploitation, CGV, connexion…) : mêmes marges latérales sur mobile. */
 body.theme-modern .gb-main > .gb-prose,
 body.theme-modern .gb-main .gb-container.gb-prose:not(.gb-shop-page) { width: var(--gb-showcase-width); }
+body.theme-modern .gb-main > .gb-content-page { max-width: none; }
 
 /* Photo éditoriale : le texte s'habille autour d'elle sans perdre sa largeur de lecture. */
 body.theme-modern .gb-content-page { display: flow-root; }

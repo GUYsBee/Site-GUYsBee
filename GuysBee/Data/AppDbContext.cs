@@ -41,6 +41,7 @@ public class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<CustomerProfile> CustomerProfiles => Set<CustomerProfile>();
     public DbSet<LoyaltyGift> LoyaltyGifts => Set<LoyaltyGift>();
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
+    public DbSet<FarmValue> FarmValues => Set<FarmValue>();
     public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
     public DbSet<HomeHighlight> HomeHighlights => Set<HomeHighlight>();
     public DbSet<Testimonial> Testimonials => Set<Testimonial>();

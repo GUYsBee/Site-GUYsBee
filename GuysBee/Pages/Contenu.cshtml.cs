@@ -15,6 +15,7 @@ public class ContenuModel : PageModel
 
     public ContentPage PageData { get; private set; } = null!;
     public List<TeamMember> Team { get; private set; } = new();
+    public List<FarmValue> FarmValues { get; private set; } = new();
 
     public async Task<IActionResult> OnGetAsync(string slug)
     {
@@ -28,8 +29,12 @@ public class ContenuModel : PageModel
         if (page is null || (!page.IsPublished && !DraftPreview.Requested(HttpContext))) return NotFound();
         PageData = page;
         if (page.Key == "histoire")
+        {
+            FarmValues = await _db.FarmValues.AsNoTracking()
+                .Where(v => v.IsVisible).OrderBy(v => v.SortOrder).ThenBy(v => v.Id).ToListAsync();
             Team = await _db.TeamMembers.AsNoTracking().Include(m => m.Media)
                 .Where(m => m.IsVisible).OrderBy(m => m.SortOrder).ThenBy(m => m.Id).ToListAsync();
+        }
         return Page();
     }
 }

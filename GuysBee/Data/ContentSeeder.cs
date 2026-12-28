@@ -18,12 +18,12 @@ public static class ContentSeeder
                 new MenuItem { Label = "Nos produits", Url = "/Produits", SortOrder = 2 },
                 new MenuItem { Label = "La ruche au fil des saisons", Url = "/Calendrier", SortOrder = 3 },
                 new MenuItem { Label = "Galerie", Url = "/Galerie", SortOrder = 4 },
-                new MenuItem { Label = "L'exploitation", Url = "/p/histoire", SortOrder = 5 },
+                new MenuItem { Label = "L'exploitation", Url = "/histoire", SortOrder = 5 },
                 new MenuItem { Label = "Où nous trouver", Url = "/OuNousTrouver", SortOrder = 6 },
                 new MenuItem { Label = "Contact", Url = "/Contact", SortOrder = 7 },
-                new MenuItem { Label = "Conditions de vente", Url = "/p/cgv", IsFooter = true, SortOrder = 1 },
-                new MenuItem { Label = "Mentions légales", Url = "/p/mentions-legales", IsFooter = true, SortOrder = 2 },
-                new MenuItem { Label = "Confidentialité", Url = "/p/confidentialite", IsFooter = true, SortOrder = 3 });
+                new MenuItem { Label = "Conditions de vente", Url = "/cgv", IsFooter = true, SortOrder = 1 },
+                new MenuItem { Label = "Mentions légales", Url = "/mentions-legales", IsFooter = true, SortOrder = 2 },
+                new MenuItem { Label = "Confidentialité", Url = "/confidentialite", IsFooter = true, SortOrder = 3 });
         }
 
         if (!await db.ContentPages.AnyAsync())
@@ -124,8 +124,16 @@ public static class ContentSeeder
         // Renommages demandés par l'apiculteur, appliqués seulement aux libellés d'origine non modifiés.
         foreach (var m in await db.MenuItems.Where(m => m.Label == "Nos miels" || m.Label == "Notre histoire").ToListAsync())
             m.Label = m.Label == "Nos miels" ? "Nos produits" : "L'exploitation";
+        foreach (var m in await db.MenuItems.ToListAsync())
+            m.Url = Services.SiteLinks.NormalizePublicUrl(m.Url);
         foreach (var p in await db.ContentPages.Where(p => p.Key == "histoire" && p.Title == "Notre histoire").ToListAsync())
             p.Title = "L'exploitation";
+        foreach (var p in await db.ContentPages.ToListAsync())
+        {
+            p.BodyHtml = Services.SiteLinks.NormalizeHtmlPublicUrls(p.BodyHtml);
+            if (p.BodyHtmlEn is not null)
+                p.BodyHtmlEn = Services.SiteLinks.NormalizeHtmlPublicUrls(p.BodyHtmlEn);
+        }
         // Complète les CGV d'une base existante, tant que l'ancien modèle inachevé est encore en place.
         foreach (var p in await db.ContentPages.Where(p => p.Key == "cgv" && p.BodyHtml.Contains("À compléter selon la réglementation en vigueur.")).ToListAsync())
         {
@@ -137,6 +145,12 @@ public static class ContentSeeder
 
         foreach (var h in await db.HomeSections.Where(h => h.Kind != "Etapes").ToListAsync())
         {
+            if (h.ButtonUrl is not null)
+                h.ButtonUrl = Services.SiteLinks.NormalizePublicUrl(h.ButtonUrl);
+            if (h.BodyHtml is not null)
+                h.BodyHtml = Services.SiteLinks.NormalizeHtmlPublicUrls(h.BodyHtml);
+            if (h.BodyHtmlEn is not null)
+                h.BodyHtmlEn = Services.SiteLinks.NormalizeHtmlPublicUrls(h.BodyHtmlEn);
             if (string.IsNullOrWhiteSpace(h.TitleEn))
                 h.TitleEn = (h.Kind, h.Title) switch
                 {
@@ -178,8 +192,6 @@ public static class ContentSeeder
                     + "<p>Chaque demande est unique : <a href=\"/Contact\">écrivez-nous</a> pour en parler.</p>"
             });
         }
-        foreach (var m in await db.MenuItems.Where(m => m.Url == "/p/prestations").ToListAsync())
-            m.Url = "/Prestations";
         if (!await db.MenuItems.AnyAsync(m => m.Url == "/Prestations"))
         {
             db.MenuItems.Add(new MenuItem { Label = "Prestations", Url = "/Prestations", SortOrder = 6 });
@@ -209,6 +221,16 @@ public static class ContentSeeder
             {
                 Label = "Fidélité", LabelEn = "Loyalty", Url = "/Fidelite", IsVisible = true, SortOrder = 7
             });
+        }
+        foreach (var h in await db.HomeHighlights.ToListAsync())
+            h.Url = Services.SiteLinks.NormalizePublicUrl(h.Url);
+        foreach (var message in await db.SeasonalMessages.ToListAsync())
+        {
+            if (message.LinkUrl is not null)
+                message.LinkUrl = Services.SiteLinks.NormalizePublicUrl(message.LinkUrl);
+            message.Message = Services.SiteLinks.NormalizeHtmlPublicUrls(message.Message);
+            if (message.MessageEn is not null)
+                message.MessageEn = Services.SiteLinks.NormalizeHtmlPublicUrls(message.MessageEn);
         }
 
         await db.SaveChangesAsync();

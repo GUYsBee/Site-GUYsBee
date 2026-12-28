@@ -115,6 +115,7 @@ public static class DbInitializer
             await AddColumnIfMissingAsync(db, "OrderLines", "LoyaltyGiftId", "INTEGER NULL");
         }
 
+        await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS FarmValues (Id INTEGER NOT NULL CONSTRAINT PK_FarmValues PRIMARY KEY AUTOINCREMENT, Title TEXT NOT NULL, TitleEn TEXT NULL, Text TEXT NOT NULL, TextEn TEXT NULL, Icon TEXT NOT NULL, IsVisible INTEGER NOT NULL, SortOrder INTEGER NOT NULL)");
         await DbSeeder.SeedAsync(db);
         var legacyEmail = await db.SiteSettings.FirstOrDefaultAsync(s => s.Key == "business.email" && s.Value == "GUYsBee@hotmail.com");
         if (legacyEmail is not null)
@@ -123,6 +124,7 @@ public static class DbInitializer
             await db.SaveChangesAsync();
         }
         await ContentSeeder.SeedAsync(db);
+        await RunOnceAsync(db, "content.farmValues.v1", SeedFarmValuesAsync);
         await SeedSponsorshipAsync(db);
         await RunOnceAsync(db, "shop.sponsorshipOnlineDefault.v1", EnableSponsorshipOrderingAsync);
         await SeedWorkshopsAsync(db);
@@ -139,6 +141,40 @@ public static class DbInitializer
         await RunOnceAsync(db, "loyalty.repeatableCycles.v1", MarkCompletedLoyaltyCyclesAsync);
         await MigrateFooterNavigationAsync(db);
         await SeedAdminAsync(services, logger);
+    }
+
+    private static async Task SeedFarmValuesAsync(AppDbContext db)
+    {
+        if (await db.FarmValues.AnyAsync()) return;
+        db.FarmValues.AddRange(
+            new FarmValue
+            {
+                Title = "L'exigence", TitleEn = "High standards",
+                Text = "Le souci du travail bien fait, jusque dans les moindres détails.",
+                TextEn = "Care for a job well done, right down to the smallest detail.",
+                Icon = "quality", SortOrder = 1
+            },
+            new FarmValue
+            {
+                Title = "L'authenticité", TitleEn = "Authenticity",
+                Text = "Des produits sincères et un savoir-faire artisanal préservé.",
+                TextEn = "Honest products and a preserved artisanal know-how.",
+                Icon = "fingerprint", SortOrder = 2
+            },
+            new FarmValue
+            {
+                Title = "La transparence", TitleEn = "Transparency",
+                Text = "Partager notre métier avec honnêteté et sans artifices.",
+                TextEn = "Sharing our craft with honesty and without pretence.",
+                Icon = "handshake", SortOrder = 3
+            },
+            new FarmValue
+            {
+                Title = "La proximité", TitleEn = "Local roots",
+                Text = "Un ancrage local et une qualité qui reste accessible.",
+                TextEn = "Strong local roots and quality that stays accessible.",
+                Icon = "sprout", SortOrder = 4
+            });
     }
 
     private static async Task RunOnceAsync(AppDbContext db, string key, Func<AppDbContext, Task> action)

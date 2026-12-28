@@ -1,4 +1,4 @@
-@page "/p/{slug}"
+@page "/{slug}"
 @model GuysBee.Pages.ContenuModel
 @{
     var title = GuysBee.Services.SiteText.Pick(Model.PageData.Title, Model.PageData.TitleEn);
@@ -32,6 +32,10 @@
     }
     @Html.Raw(content)
 </article>
+@if (Model.FarmValues.Count > 0)
+{
+    <partial name="_FarmValues" model="Model.FarmValues" />
+}
 @if (Model.Team.Count > 0)
 {
     <partial name="_Team" model="@((GuysBee.Services.SiteText.Pick("L'équipe", "Our team"), "", (IReadOnlyList<GuysBee.Data.Entities.TeamMember>)Model.Team))" />

@@ -15,6 +15,19 @@ public class TeamMember
     public int SortOrder { get; set; }
 }
 
+/// <summary>Engagement ou valeur présenté en carte sur la page de l'exploitation.</summary>
+public class FarmValue
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string? TitleEn { get; set; }
+    public string Text { get; set; } = "";
+    public string? TextEn { get; set; }
+    public string Icon { get; set; } = "quality";
+    public bool IsVisible { get; set; } = true;
+    public int SortOrder { get; set; }
+}
+
 public class NewsletterSubscriber
 {
     public int Id { get; set; }

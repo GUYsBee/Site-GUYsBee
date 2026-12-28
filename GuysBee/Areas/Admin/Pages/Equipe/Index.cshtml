@@ -1,16 +1,92 @@
 @page
 @model GuysBee.Areas.Admin.Pages.Equipe.IndexModel
 @{
-    ViewData["Title"] = Pick("L’équipe", "The team");
+    ViewData["Title"] = Pick("L’exploitation", "The farm");
 }
 <header class="gb-admin-head gb-admin-section-head">
     <h1>@ViewData["Title"]</h1>
-    <p class="gb-admin-help">@Pick("Les personnes affichées avec leur photo sur l’accueil et sur la page « L’exploitation ». Demandez l’accord de chacun avant de publier sa photo.", "People shown with their photo on the home page and on the ‘The farm’ page. Ask each person’s permission before publishing their photo.") <a href="/p/histoire" target="_blank" rel="noopener">@Pick("Voir la page", "View page")</a></p>
+    <p class="gb-admin-help">@Pick("Ajoutez ici vos engagements et les personnes qui incarnent l’exploitation. Demandez l’accord de chacun avant de publier sa photo.", "Add your commitments and the people behind the farm here. Ask each person’s permission before publishing their photo.") <a href="/histoire" target="_blank" rel="noopener">@Pick("Voir la page", "View page")</a></p>
     <p class="gb-admin-help">@Pick("Le titre du bloc d’accueil et son affichage se règlent dans", "The home page block title and visibility are set in") <a asp-page="/Accueil/Index">@Pick("Page d’accueil", "Home page")</a>.</p>
 </header>
 
+<section class="mb-4" aria-labelledby="gb-farm-values-admin-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div>
+            <h2 id="gb-farm-values-admin-title" class="h4 mb-1">@Pick("Nos engagements", "Our commitments")</h2>
+            <p class="gb-admin-help mb-0">@Pick("Ces cartes en icônes apparaissent sur la page « L’exploitation ».", "These icon cards appear on the ‘The farm’ page.")</p>
+        </div>
+        <form method="post" asp-page-handler="AddValue"><button type="submit" class="btn btn-warning">@Pick("+ Ajouter une carte", "+ Add a card")</button></form>
+    </div>
+    @if (Model.Values.Count == 0)
+    {
+        <p class="gb-admin-help">@Pick("Aucune carte pour le moment.", "No cards yet.")</p>
+    }
+    <div class="gb-cal-grid">
+    @for (var i = 0; i < Model.Values.Count; i++)
+    {
+        var value = Model.Values[i];
+        <div class="gb-admin-card @(value.IsVisible ? "" : "gb-muted-card")">
+            <div class="gb-admin-record-head">
+                <partial name="_HomeIcon" model="@value.Icon" />
+                <h3 class="h5 mb-0">@value.Title @if (!value.IsVisible) { <span class="badge text-bg-secondary">@Pick("masquée", "hidden")</span> }</h3>
+            </div>
+            <p class="gb-admin-help">@RichText.PlainText(value.Text)</p>
+            <gb-edit-popup id="gb-farm-value-@value.Id" preview="/histoire?gbApercu=1" label="@Pick("Modifier la carte", "Edit card")" heading="@value.Title" form-id="gb-farm-value-form-@value.Id">
+                <form id="gb-farm-value-form-@value.Id" method="post" asp-page-handler="SaveValue">
+                    <input type="hidden" name="id" value="@value.Id" />
+                    <div class="form-check form-switch mb-3">
+                        <input id="fv-visible-@value.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@value.IsVisible" />
+                        <input type="hidden" name="isVisible" value="false" />
+                        <label class="form-check-label" for="fv-visible-@value.Id">@Pick("Visible sur le site", "Show on the site")</label>
+                    </div>
+                    <label class="form-label" for="fv-title-@value.Id">@Pick("Titre", "Title")</label>
+                    <input id="fv-title-@value.Id" name="title" class="form-control mb-2" value="@value.Title" maxlength="80" required lang="fr" />
+                    <label class="form-label" for="fv-text-@value.Id">@Pick("Une ou deux phrases", "One or two sentences")</label>
+                    <textarea id="fv-text-@value.Id" name="text" class="form-control mb-2 gb-richtext-compact" rows="3" lang="fr">@value.Text</textarea>
+                    <label class="form-label" for="fv-icon-@value.Id">@Pick("Icône", "Icon")</label>
+                    <select id="fv-icon-@value.Id" name="icon" class="form-select mb-3">
+                        @foreach (var icon in GuysBee.Areas.Admin.Pages.Equipe.IndexModel.ValueIcons)
+                        {
+                            <option value="@icon.Key" selected="@(icon.Key == value.Icon)">@Pick(icon.Value, icon.Key switch {
+                                "quality" => "Medal",
+                                "fingerprint" => "Fingerprint",
+                                "handshake" => "Commitment",
+                                "sprout" => "Nature",
+                                "bee" => "Bee",
+                                "leaf" => "Leaf",
+                                "pin" => "Location",
+                                _ => "Flower"
+                            })</option>
+                        }
+                    </select>
+                    <details class="gb-admin-module" id="gb-farm-value-en-@value.Id">
+                        <summary>@Pick("Version anglaise (facultative)", "English version (optional)")</summary>
+                        <div class="gb-admin-module-content">
+                            <label class="form-label" for="fv-title-en-@value.Id">@Pick("Titre", "Title")</label>
+                            <input id="fv-title-en-@value.Id" name="titleEn" class="form-control mb-2" value="@value.TitleEn" maxlength="80" lang="en-GB" />
+                            <label class="form-label" for="fv-text-en-@value.Id">@Pick("Texte", "Text")</label>
+                            <textarea id="fv-text-en-@value.Id" name="textEn" class="form-control gb-richtext-compact" rows="3" lang="en-GB">@value.TextEn</textarea>
+                        </div>
+                    </details>
+                </form>
+            </gb-edit-popup>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <form method="post" asp-page-handler="MoveValue"><input type="hidden" name="id" value="@value.Id" /><input type="hidden" name="direction" value="-1" />
+                    <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == 0)">&uarr; @Pick("Monter", "Move up")</button></form>
+                <form method="post" asp-page-handler="MoveValue"><input type="hidden" name="id" value="@value.Id" /><input type="hidden" name="direction" value="1" />
+                    <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == Model.Values.Count - 1)">&darr; @Pick("Descendre", "Move down")</button></form>
+                <form method="post" asp-page-handler="DeleteValue" class="ms-auto" data-gb-confirm="@Pick("Supprimer cette carte ?", "Delete this card?")">
+                    <input type="hidden" name="id" value="@value.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">@Pick("Supprimer", "Delete")</button></form>
+            </div>
+        </div>
+    }
+    </div>
+</section>
+
+<h2 class="h4 mb-2">@Pick("L’équipe", "The team")</h2>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-    <h2 class="h4 mb-0">@Pick("Les personnes", "People") (@Model.Members.Count)</h2>
+    <p class="gb-admin-help mb-0">@Pick("Les personnes", "People") (@Model.Members.Count)</p>
     <form method="post" asp-page-handler="Add"><button type="submit" class="btn btn-warning">@Pick("+ Ajouter une personne", "+ Add a person")</button></form>
 </div>
 @if (Model.Members.Count == 0)
@@ -31,7 +107,7 @@
         {
             <p class="gb-admin-help">@Pick("Pas encore de photo.", "No photo yet.")</p>
         }
-        <gb-edit-popup id="gb-team-edit-@m.Id" preview="/p/histoire?gbApercu=1" label="@Pick("Modifier la fiche", "Edit profile")" heading="@m.Name" form-id="gb-team-form-@m.Id">
+        <gb-edit-popup id="gb-team-edit-@m.Id" preview="/histoire?gbApercu=1" label="@Pick("Modifier la fiche", "Edit profile")" heading="@m.Name" form-id="gb-team-form-@m.Id">
             <form id="gb-team-form-@m.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="@m.Id" />
                 <div class="form-check form-switch mb-3">

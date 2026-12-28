@@ -1,5 +1,6 @@
 using GuysBee.Components;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using static GuysBee.Services.SiteText;
 
 namespace GuysBee.Areas.Admin.Pages;
@@ -24,13 +25,15 @@ public static class AdminMenu
             ? [new("/Textes/Edit", Pick("Texte de la page", "Page text"), id)]
             : [];
 
-        if (path.StartsWith("/p/"))
+        List<AdminLink> Content(string slug)
         {
-            var slug = path[3..];
             var links = Text(slug);
-            if (slug == "histoire") links.Add(new("/Equipe/Index", Pick("L’équipe", "The team")));
+            if (slug == "histoire") links.Add(new("/Equipe/Index", Pick("Engagements et équipe", "Commitments and team")));
             return links;
         }
+
+        if (path.StartsWith("/p/"))
+            return Content(path[3..]);
 
         return path switch
         {
@@ -62,7 +65,7 @@ public static class AdminMenu
             "/actualites" => [new("/Actualites/Index", Pick("Actualités", "News"))],
             "/faq" => [new("/Faq/Index", Pick("Questions fréquentes", "Frequently asked questions"))],
             "/contact" => [new("/Reglages/Index", Pick("Coordonnées et réglages", "Contact details and settings"))],
-            _ => []
+            _ => Content(path.StartsWith('/') ? path[1..] : path)
         };
 
         static List<AdminLink> LoyaltyLinks(List<AdminLink> links)
@@ -113,7 +116,7 @@ public static class AdminMenu
         Add(Pick("Bas de page", "Footer"), visible.Where(m => m.IsFooter).SelectMany(m => Take(m.Url, Name(m))).ToList());
         // Une page retirée du menu du site reste modifiable.
         Add(Pick("Pages hors menu", "Pages not in the menu"),
-            Paths.Concat(pages.Keys.Where(slug => slug == "histoire").Select(slug => "/p/" + slug))
+            Paths.Concat(pages.Keys.Where(slug => slug == "histoire").Select(SiteLinks.PublicUrl))
                 .SelectMany(path => Take(path, null)).ToList());
         return sections;
     }

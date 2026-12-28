@@ -84,7 +84,7 @@ public static class LegalTexts
         <p>Nous sommes responsables de la bonne exécution de votre commande. Nous ne le sommes pas lorsque le problème vient de vous, d'un tiers de façon imprévisible et insurmontable, ou d'un cas de force majeure. Cela ne limite pas les droits que la loi vous accorde.</p>
 
         <h2>14. Données personnelles</h2>
-        <p>Les informations saisies servent à traiter votre commande, à la livrer et à respecter nos obligations. Le détail et vos droits sont expliqués dans la <a href="/p/confidentialite">politique de confidentialité</a>.</p>
+        <p>Les informations saisies servent à traiter votre commande, à la livrer et à respecter nos obligations. Le détail et vos droits sont expliqués dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
 
         <h2>15. Textes et images</h2>
         <p>Les textes, photos, vidéos et logos de ce site ne peuvent pas être réutilisés sans notre accord écrit ou celui de leurs auteurs.</p>
