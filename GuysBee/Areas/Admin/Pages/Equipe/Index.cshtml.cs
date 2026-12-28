@@ -25,7 +25,7 @@ public class IndexModel : PageModel
     public static readonly IReadOnlyDictionary<string, string> ValueIcons = new Dictionary<string, string>
     {
         ["quality"] = "Médaille",
-        ["fingerprint"] = "Authenticité",
+        ["fingerprint"] = "Empreinte digitale",
         ["handshake"] = "Engagement",
         ["sprout"] = "Nature",
         ["bee"] = "Abeille",

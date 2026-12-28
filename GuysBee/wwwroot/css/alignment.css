@@ -70,15 +70,148 @@ body.theme-modern .gb-main :is(
     .gb-bee-hives,
     .gb-find-cartes .gb-agenda-list
 ) {
+    --gb-public-grid-gap: 1rem;
+    --gb-public-grid-gap-half: .5rem;
     grid-template-columns: repeat(var(--gb-public-grid-columns), minmax(0, 1fr));
+}
+
+body.theme-modern .gb-main .gb-grid { --gb-public-grid-gap: 1.75rem; --gb-public-grid-gap-half: .875rem; }
+body.theme-modern .gb-main .gb-featured .gb-featured-grid { --gb-public-grid-gap: .85rem; --gb-public-grid-gap-half: .425rem; }
+body.theme-modern .gb-main .gb-steps { --gb-public-grid-gap: 1.5rem; --gb-public-grid-gap-half: .75rem; }
+body.theme-modern .gb-main .gb-team-grid { --gb-public-grid-gap: 2rem; --gb-public-grid-gap-half: 1rem; }
+body.theme-modern .gb-main :is(.gb-highlight-grid, .gb-review-grid, .gb-news-grid) {
+    --gb-public-grid-gap: 1.25rem;
+    --gb-public-grid-gap-half: .625rem;
+}
+body.theme-modern .gb-main .gb-presta-grid { --gb-public-grid-gap: 1.5rem; --gb-public-grid-gap-half: .75rem; }
+body.theme-modern .gb-main .gb-bee-hives { --gb-public-grid-gap: .45rem; --gb-public-grid-gap-half: .225rem; }
+
+@media (min-width: 64rem) {
+    body.theme-modern .gb-main :is(
+        .gb-grid,
+        .gb-gallery,
+        .gb-calendar,
+        .gb-steps,
+        .gb-team-grid,
+        .gb-highlight-grid,
+        .gb-week-list,
+        .gb-review-grid,
+        .gb-news-grid,
+        .gb-loyalty-page-gifts,
+        .gb-marketing-idea-grid,
+        .gb-presta-grid,
+        .gb-bee-hives,
+        .gb-find-cartes .gb-agenda-list
+    ) > :is(:nth-child(4n + 1):nth-last-child(3), :nth-child(4n + 2):nth-last-child(2), :nth-child(4n + 3):nth-last-child(1)) {
+        translate: calc(50% + var(--gb-public-grid-gap-half)) 0;
+    }
+
+    body.theme-modern .gb-main :is(
+        .gb-grid,
+        .gb-gallery,
+        .gb-calendar,
+        .gb-steps,
+        .gb-team-grid,
+        .gb-highlight-grid,
+        .gb-week-list,
+        .gb-review-grid,
+        .gb-news-grid,
+        .gb-loyalty-page-gifts,
+        .gb-marketing-idea-grid,
+        .gb-presta-grid,
+        .gb-bee-hives,
+        .gb-find-cartes .gb-agenda-list
+    ) > :is(:nth-child(4n + 1):nth-last-child(2), :nth-child(4n + 2):nth-last-child(1)) {
+        translate: calc(100% + var(--gb-public-grid-gap)) 0;
+    }
+
+    body.theme-modern .gb-main :is(
+        .gb-grid,
+        .gb-gallery,
+        .gb-calendar,
+        .gb-steps,
+        .gb-team-grid,
+        .gb-highlight-grid,
+        .gb-week-list,
+        .gb-review-grid,
+        .gb-news-grid,
+        .gb-loyalty-page-gifts,
+        .gb-marketing-idea-grid,
+        .gb-presta-grid,
+        .gb-bee-hives,
+        .gb-find-cartes .gb-agenda-list
+    ) > :nth-child(4n + 1):nth-last-child(1) {
+        translate: calc(150% + var(--gb-public-grid-gap) + var(--gb-public-grid-gap-half)) 0;
+    }
 }
 
 @media (max-width: 63.99rem) {
     body.theme-modern .gb-main { --gb-public-grid-columns: 3; }
 }
 
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+    body.theme-modern .gb-main :is(
+        .gb-grid,
+        .gb-gallery,
+        .gb-calendar,
+        .gb-steps,
+        .gb-team-grid,
+        .gb-highlight-grid,
+        .gb-week-list,
+        .gb-review-grid,
+        .gb-news-grid,
+        .gb-loyalty-page-gifts,
+        .gb-marketing-idea-grid,
+        .gb-presta-grid,
+        .gb-bee-hives,
+        .gb-find-cartes .gb-agenda-list
+    ) > :is(:nth-child(3n + 1):nth-last-child(2), :nth-child(3n + 2):nth-last-child(1)) {
+        translate: calc(50% + var(--gb-public-grid-gap-half)) 0;
+    }
+
+    body.theme-modern .gb-main :is(
+        .gb-grid,
+        .gb-gallery,
+        .gb-calendar,
+        .gb-steps,
+        .gb-team-grid,
+        .gb-highlight-grid,
+        .gb-week-list,
+        .gb-review-grid,
+        .gb-news-grid,
+        .gb-loyalty-page-gifts,
+        .gb-marketing-idea-grid,
+        .gb-presta-grid,
+        .gb-bee-hives,
+        .gb-find-cartes .gb-agenda-list
+    ) > :nth-child(3n + 1):nth-last-child(1) {
+        translate: calc(100% + var(--gb-public-grid-gap)) 0;
+    }
+}
+
 @media (max-width: 47.99rem) {
     body.theme-modern .gb-main { --gb-public-grid-columns: 2; }
+}
+
+@media (min-width: 30rem) and (max-width: 47.99rem) {
+    body.theme-modern .gb-main :is(
+        .gb-grid,
+        .gb-gallery,
+        .gb-calendar,
+        .gb-steps,
+        .gb-team-grid,
+        .gb-highlight-grid,
+        .gb-week-list,
+        .gb-review-grid,
+        .gb-news-grid,
+        .gb-loyalty-page-gifts,
+        .gb-marketing-idea-grid,
+        .gb-presta-grid,
+        .gb-bee-hives,
+        .gb-find-cartes .gb-agenda-list
+    ) > :nth-child(2n + 1):nth-last-child(1) {
+        translate: calc(50% + var(--gb-public-grid-gap-half)) 0;
+    }
 }
 
 @media (max-width: 29.99rem) {
